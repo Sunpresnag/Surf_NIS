@@ -1,0 +1,100 @@
+{
+  "passed": true,
+  "initial_conditions": {
+    "stock": 11,
+    "incoming_units": 23,
+    "incoming_shipments": 12
+  },
+  "calibration_pairs": 1200,
+  "evaluation_pairs": 7479,
+  "forecast_checks": {
+    "weekday_median_fifo": 7300,
+    "weekday_median_economic": 7300,
+    "weekday_median_economic_diagnostic": 7300,
+    "seasonal_naive_fifo": 7300,
+    "seasonal_naive_economic": 7300,
+    "seasonal_naive_economic_diagnostic": 7300
+  },
+  "baseline_reproduction": {
+    "matching_day_sku_rows": 7665,
+    "matching_positive_orders": 7018,
+    "matching_movement_fields": [
+      "opening_stock_qty",
+      "received_qty",
+      "sold_before_arrival_qty",
+      "sold_after_arrival_qty",
+      "sold_qty",
+      "wasted_qty",
+      "closing_stock_qty"
+    ]
+  },
+  "candidate_journal_replay_skus": {
+    "weekday_median_economic_diagnostic": 20,
+    "seasonal_naive_economic_diagnostic": 20
+  },
+  "unit_cost_checks": [
+    {
+      "sku_id": "SURF_001",
+      "Cu_kopecks": 26000,
+      "Co_kopecks": 25000,
+      "q": 0.5098039215686274,
+      "minimum_order_in_equal_0_1_demand": 1
+    },
+    {
+      "sku_id": "SURF_005",
+      "Cu_kopecks": 25065,
+      "Co_kopecks": 25935,
+      "q": 0.4914705882352941,
+      "minimum_order_in_equal_0_1_demand": 0
+    }
+  ],
+  "selected_2024": "weekday_median_economic",
+  "decision_after_2025": "baseline",
+  "primary_active_skus": [],
+  "diagnostic_radius": 1,
+  "primary_unmet_delta": 0,
+  "primary_writeoff_delta": 0,
+  "primary_result_delta_rub": "0.00",
+  "guard_with_starter_result_delta_rub": "2780.00",
+  "version": {
+    "python": "3.12.3",
+    "pandas": "2.2.3",
+    "numpy": "2.2.4",
+    "sklearn": "1.9.1"
+  },
+  "inputs_sha256": {
+    "outputs/surf_seasons_d2_procurement_econ/protocol.json": "5de6940196091d11585002db813d3f2addf03fa7edb53508c68ec5dca78124dc",
+    "outputs/surf_seasons_finance/rates_sku_constant.json": "53d6a7c6e074d2b39ca236594db65939fa309fd322d8b0351fa0e3ce905c572d",
+    "outputs/surf_seasons_forecast_comparison/predictions.csv": "bbbbb3a80d5e24e05a9cd2567c028620ed911719c379255378280283062643f1",
+    "outputs/surf_seasons_forecast_comparison/verification.json": "390e00251bf7fbdc7731819eeec562901c4ac45359ca0dbb3b46e6cdcb543819",
+    "outputs/surf_seasons_d2_procurement/run_procurement.py": "80fa1844b423aafee6df6bd9be1c731d158a363b4eef392518917e33ce2e3126",
+    "outputs/surf_seasons_d2_procurement/recommend_order.py": "7dd51bf43923ce436c3560ca8422c3962ac90cbe44408872acbf24e2aad66e5b",
+    "outputs/surf_seasons_d2_procurement/compare_median.py": "d690982cbcb233a60bccd746d3869a4cbe864800503c4cce2509b40d2e65bff2",
+    "outputs/surf_seasons_d2_procurement/movements.csv": "279a4c1d6be9f1b48e469e0ac9427f5699452076fed69dc709cea3cb86c3badb",
+    "outputs/surf_seasons_d2_procurement_guard/movements.csv": "170d1182c81393b5a0bca1956766c1051859f1f87e1e64ed126d23c842e69fa8",
+    "outputs/surf_seasons_finance/priced_policies_2025.json": "162f814db23e3188967e93841cfafe6345b231207c595bc8ffb3b4780507cbdb",
+    "outputs/surf_seasons_d2_procurement_econ/policy.py": "8bfae2046dd68316c29c5b1fe738a687087085dcd933e618808f8ac5da37ccd9",
+    "outputs/surf_seasons_d2_procurement_econ/run.py": "cdfe666960d673e20d2af64a88559691cc8b07ed8832315a618889aa46a29b1a"
+  },
+  "forecast_release_hashes": {
+    "daily.csv": "3a25aa34cd9762a3957d284ac8b9dcdc6429b3eaee6eb97a85a18a7a8885366c",
+    "receipts.csv": "2aed082cb4388c4aae7333efd9c482d8330f9d2f2421fe85f9d52c934eb8b60f",
+    "features_d2.csv": "e3118706809df705b354a0e716d3772d5cf4c8dd49498bdeec9d06379884ae52",
+    "Event_Facts.csv": "e2592875e7c429b66876f200689a0dc6e986e7061aaee185ea510cbb5c3c1c50"
+  },
+  "frozen_sha256": "aca746d08b9d9a8fff1293906850a49a09bbb554bc51dfd90d4ca8fd2a5c6ff2",
+  "outputs_sha256": {
+    "by_sku_2025.csv": "14190b4e4f265257354ae5eae3938ce498ce839fcbfecf23b7fb1bcbce6ca14c",
+    "calibration.csv": "71da418dff337c19c52b2a4cc787ca2bbfc7e5bc0ff570f8df7e572ddc406e98",
+    "candidate_expectations.csv.gz": "b645636926d5d925bc95e33104f38b91cd284001757ff0a5c835aa82286355ce",
+    "decision_inputs.csv.gz": "b614d4416956edb15fcfbb089621e2288580bf0de0bf0506a988bd066a0424f8",
+    "decisions.csv.gz": "71df92f5d33ed073a9cd2a5f5f97af033a775aa57e8c6a6452cbf74049699e30",
+    "frozen_2024.json": "aca746d08b9d9a8fff1293906850a49a09bbb554bc51dfd90d4ca8fd2a5c6ff2",
+    "movements.csv.gz": "c617c80d3117329f42a3f7dd4348f7085324d700eed3f6a590c6b0dfff7dea46",
+    "policies_2025.csv": "e43ff2bad5b47c5a3411eacd95389945333cf2cd15a86568b285601a3fb0e4e0",
+    "quantile_diagnostic_2024.csv": "4af17282fc02d0967590d9fd82e67086d9089dfda2bf2c6fce4de4be89186fb0",
+    "service_2025.csv": "7cd9c09d014cbaee7a1d2014f2fc2797f708da94e9fce300dac4e09329142a7d",
+    "trace_example.json": "6c0967df87b388da486202e31431c7b5473c296a4f08ae2b9b2e52a6b18efe1f",
+    "unit_costs.csv": "1573b6d86e4404ebaf4d3df171c7e82d2594062e6273f0392e69058928a1af1c"
+  }
+}

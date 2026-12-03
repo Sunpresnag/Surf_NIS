@@ -1,0 +1,5 @@
+﻿sku_id,product_name,category,shelf_life_days,placed_qty,received_qty,potential_demand_qty,unmet_demand_qty,max_quantity_before_rounding,rounds_to_zero_all_days
+SURF_016,Омлет с ветчиной и сыром,Омлеты,1,0,0,726,726,0.41729909,True
+SURF_017,Омлет с курицей и грибами,Омлеты,1,0,0,681,681,0.41729909,True
+SURF_020,Сэндвич 4 сыра,Плоские сэндвичи,2,0,0,716,716,0.16881365,True
+SURF_019,Паста птитим с курицей и вешенками,Салаты и боулы,1,0,0,1243,1243,0.47174264,True

@@ -1,0 +1,28 @@
+{
+  "residual_target_window": [
+    "2024-09-01",
+    "2024-10-29"
+  ],
+  "profile_last_closed_day": "2024-10-29",
+  "calibration_target_window": [
+    "2024-11-01",
+    "2024-12-30"
+  ],
+  "test_target_window": [
+    "2025-01-01",
+    "2025-12-31"
+  ],
+  "primary_forecast": "weekday_median",
+  "comparison_forecast": "seasonal_naive",
+  "scenario_count": 9,
+  "candidate_calendar_radius_units": [
+    1,
+    2
+  ],
+  "decision_constraint": "Under the same forecast scenarios and current state, total uncovered units across scenarios cannot increase relative to the calendar quantity.",
+  "sku_selection": "For the primary forecast, choose the smallest modeled loss among radii with strictly lower loss and no more stockout units or writeoff units in calibration than calendar. Tie break on smaller radius. Freeze these same SKU/radius choices for the second forecast.",
+  "confirmation": "On 2025, the primary policy must increase product result, strictly reduce stockout share, and not increase writeoff units vs calendar. The second forecast is a diagnostic comparison and cannot replace it on the 2025 outcomes.",
+  "fallback": "Calendar for SKU without eligible calibration radius and for confirmed late admission SURF_028. No orders outside the supplied and admitted assortment.",
+  "price_basis": "Constant per SKU, amount in kopecks. Zero salvage in the supplied base; optional salvage_price can be supplied by SKU.",
+  "diagnostic": "Choose one common radius by lowest total modeled loss among the two unrestricted 2024 calibration replays, with smaller radius on tie. Apply to the core assortment with both forecast methods and the same within-decision availability constraint. Report outside the primary eligibility gate, regardless of 2025 result."
+}

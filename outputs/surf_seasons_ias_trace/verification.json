@@ -1,0 +1,251 @@
+{
+  "passed": true,
+  "sku_id": "SURF_003",
+  "release_id": "1fe9f75cd748863f0ce0a41c06034ae6a6535cb96ab28563a6b38259629e13a5",
+  "as_of_at": "2024-12-30T23:00:00+03:00",
+  "target": "2025-01-01",
+  "historical_day": {
+    "sold_qty": 0,
+    "received_qty": 1,
+    "wasted_qty": 1,
+    "closing_stock_qty": 1
+  },
+  "features_source": {
+    "release_id": "1fe9f75cd748863f0ce0a41c06034ae6a6535cb96ab28563a6b38259629e13a5",
+    "as_of_date": "2024-12-30",
+    "as_of_at": "2024-12-30T23:00:00+03:00",
+    "target_date": "2025-01-01",
+    "sku_id": "SURF_003",
+    "closing_stock_as_of_qty": 1,
+    "sold_as_of_qty": 0,
+    "sold_7_days_before_as_of_qty": 0,
+    "known_receipt_d1_qty": 1,
+    "target_weekday": 2,
+    "target_month": 1,
+    "target_is_day_off": 1,
+    "target_is_holiday": 1,
+    "target_long_weekend": 1,
+    "target_tourism_season_prior": 0.95,
+    "target_nearby_announced_events": 1,
+    "target_announced_road_closure": 0,
+    "target_announced_metro_restriction": 0,
+    "source_row": 9103
+  },
+  "known_events": [
+    {
+      "event_id": "NY2425",
+      "event_name": "Путешествие в Рождество: Манежная 2024/25",
+      "start_date": "2024-12-14",
+      "end_date": "2025-01-12",
+      "announced_date": "2024-12-14",
+      "distance_m": 188,
+      "major_event_flag": 0,
+      "road_closure_flag": 0,
+      "metro_exit_restriction_flag": 0,
+      "source_id": "NY24",
+      "source_url": "https://www.m24.ru/news/14122024/752263",
+      "source_row": 3
+    }
+  ],
+  "calendar": {
+    "release_id": "1fe9f75cd748863f0ce0a41c06034ae6a6535cb96ab28563a6b38259629e13a5",
+    "date": "2025-01-01",
+    "is_weekend": 0,
+    "is_public_holiday": 1,
+    "is_day_off": 1,
+    "is_working_saturday": 0,
+    "is_long_weekend": 1,
+    "is_school_holiday": 1,
+    "school_holiday_status": "recommended_calendar_proxy",
+    "holiday_name": "Новогодние каникулы",
+    "source_row": 368
+  },
+  "weather_proxy": {
+    "date": "2024-12-23",
+    "temp_open_mean": -2.993,
+    "precip_open_mm": 0.0,
+    "wind_open_mean_ms": 1.529
+  },
+  "archived_weather_available": false,
+  "features_recomputed": {
+    "sales_d_minus_0": 0,
+    "sales_d_minus_5": 0,
+    "sales_d_minus_7": 0,
+    "sales_d_minus_14": 0,
+    "sales_d_minus_27": 0,
+    "sales_mean_7": 0.7142857142857143,
+    "sales_mean_28": 0.7857142857142857
+  },
+  "forecast_rows": {
+    "seasonal_naive": 0,
+    "weekday_median": 1.0,
+    "sarima_one_sku_refit": 0.6545622269890066,
+    "boosting_events_v1_refit": 0.8642077420880097,
+    "boost_history_calendar": 0.8946640265655741,
+    "boost_events": 1.0,
+    "boost_weather": 0.9969393623825844
+  },
+  "weekly_reference_date": "2024-12-25",
+  "weekday_observations": 52,
+  "sarima": {
+    "n_train": 365,
+    "theta": -0.9958833593628312,
+    "fit_status": "lbfgs",
+    "residual_ljung_box_p2024_lag14": 0.0426897862169108,
+    "fitted_forecast": 0.6545622269890066,
+    "training_ends": "2024-12-30"
+  },
+  "boost": {
+    "n_train": 6720,
+    "training_ends": "2024-12-30",
+    "loss": "absolute_error",
+    "matches_registry": true
+  },
+  "perturbation_check": {
+    "all_future_sales_shift_qty": 1000,
+    "target_features_identical": true,
+    "training_rows_identical": true
+  },
+  "test_metrics": [
+    {
+      "model": "seasonal_naive",
+      "n": 7300,
+      "mae": 1.306164383561644,
+      "wape": 0.6655266280449501,
+      "seasonal_mase": 1.0462326583153778,
+      "rmse": 1.970362597879712,
+      "bias": 0.0047945205479452
+    },
+    {
+      "model": "weekday_median",
+      "n": 7300,
+      "mae": 0.971917808219178,
+      "wape": 0.4952188176170866,
+      "seasonal_mase": 0.8134874406935617,
+      "rmse": 1.47636632793036,
+      "bias": -0.100958904109589
+    },
+    {
+      "model": "sarima",
+      "n": 7300,
+      "mae": 1.0143632393938085,
+      "wape": 0.5168459305908286,
+      "seasonal_mase": 0.8886928463024052,
+      "rmse": 1.4374717710355194,
+      "bias": -0.0435436933850635
+    },
+    {
+      "model": "boost_history_calendar",
+      "n": 7300,
+      "mae": 0.9893633864848383,
+      "wape": 0.5041078188971396,
+      "seasonal_mase": 0.8289076106379806,
+      "rmse": 1.4758533626059036,
+      "bias": -0.0907174623107058
+    },
+    {
+      "model": "boost_events",
+      "n": 7300,
+      "mae": 0.9895460325779384,
+      "wape": 0.5042008820980631,
+      "seasonal_mase": 0.8295331610618903,
+      "rmse": 1.4759748046100811,
+      "bias": -0.0910827978256835
+    },
+    {
+      "model": "boost_weather",
+      "n": 7300,
+      "mae": 0.993949930697554,
+      "wape": 0.5064447891458187,
+      "seasonal_mase": 0.8336517559838639,
+      "rmse": 1.471407378806045,
+      "bias": -0.0945003461121952
+    }
+  ],
+  "ui": {
+    "recommended": 1,
+    "manager_choice_in_test": 0,
+    "conditional_new_batch_waste": 0.0,
+    "known_receipt_d1": 1,
+    "receipt_at": "2025-01-01T11:00:00+03:00",
+    "status": "recommended"
+  },
+  "base_realized_target": {
+    "date": "2025-01-01",
+    "sku_id": "SURF_003",
+    "available_at": "2025-01-01T23:00:00+03:00",
+    "sold_qty": 0,
+    "received_qty": 0,
+    "wasted_qty": 1,
+    "closing_stock_qty": 0,
+    "potential_demand_qty": 0,
+    "unmet_demand_qty": 0,
+    "source_row": 9153,
+    "demand_source_row": 9153
+  },
+  "economic_comparison": {
+    "selected_policy": "baseline",
+    "diagnostic_run": "weekday_median_economic_diagnostic",
+    "cost": {
+      "purchase": 25000,
+      "sale": 51000,
+      "disposal": 0,
+      "salvage": 0
+    },
+    "diagnostic_decision": {
+      "quantity": 1,
+      "unmet_sum": 9,
+      "waste_sum": 7,
+      "shortage_loss_kopecks_sum": 234000,
+      "writeoff_loss_kopecks_sum": 175000,
+      "total_loss_kopecks_sum": 409000,
+      "admissible": true
+    },
+    "options": [
+      {
+        "quantity": 0,
+        "unmet_sum": 15,
+        "waste_sum": 4,
+        "shortage_loss_kopecks_sum": 390000,
+        "writeoff_loss_kopecks_sum": 100000,
+        "total_loss_kopecks_sum": 490000,
+        "admissible": true
+      },
+      {
+        "quantity": 1,
+        "unmet_sum": 9,
+        "waste_sum": 7,
+        "shortage_loss_kopecks_sum": 234000,
+        "writeoff_loss_kopecks_sum": 175000,
+        "total_loss_kopecks_sum": 409000,
+        "admissible": true
+      }
+    ],
+    "scenarios": 9,
+    "realized_evaluation": {
+      "potential_demand_qty": 0,
+      "sold_qty": 0,
+      "wasted_qty": 1,
+      "unmet_demand_qty": 0,
+      "received_qty": 1,
+      "unmet_before_arrival_qty": 0,
+      "unmet_after_arrival_qty": 0
+    },
+    "annual_sku_policies": [
+      {
+        "policy": "baseline",
+        "sold_qty": 343,
+        "unmet_demand_qty": 66,
+        "wasted_qty": 104,
+        "result_delta_rub": "0.00"
+      },
+      {
+        "policy": "weekday_median_economic_diagnostic",
+        "sold_qty": 368,
+        "unmet_demand_qty": 41,
+        "wasted_qty": 170,
+        "result_delta_rub": "-10000.00"
+      }
+    ]
+  }
+}

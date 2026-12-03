@@ -1,0 +1,334 @@
+{
+  "period": [
+    "2025-01-01",
+    "2025-12-31"
+  ],
+  "source": "outputs/surf_seasons_d2_procurement_guard/finance_volumes.csv",
+  "rates_source": "outputs/surf_seasons_finance/rates_sku_constant.json",
+  "scope_skus": [
+    "SURF_001",
+    "SURF_003",
+    "SURF_004",
+    "SURF_005",
+    "SURF_006",
+    "SURF_007",
+    "SURF_013",
+    "SURF_014",
+    "SURF_015",
+    "SURF_018",
+    "SURF_023",
+    "SURF_024",
+    "SURF_025",
+    "SURF_026",
+    "SURF_027",
+    "SURF_028",
+    "SURF_029",
+    "SURF_030",
+    "SURF_031",
+    "SURF_035",
+    "SURF_036"
+  ],
+  "uncompared_skus": [
+    "SURF_016",
+    "SURF_017",
+    "SURF_019",
+    "SURF_020"
+  ],
+  "status": "Ретроспективная симуляция, постоянные цены по SKU, до дополнительных затрат",
+  "cost_source": "Стоимость реализации списанного товара принята равной нулю. Отдельная утилизация, внедрение и сопровождение исключены из сравнения товарного результата по отсутствию сумм. Нули служат параметрами расчёта до этих расходов.",
+  "units": "RUB",
+  "unit_error_costs": {
+    "SURF_001": {
+      "name": "Сэндвич Sando с ветчиной",
+      "sale_price": "510",
+      "purchase_price": "250",
+      "shortage": "260",
+      "writeoff": "250",
+      "quantile_reference": "0.5098039215686274509803921569"
+    },
+    "SURF_003": {
+      "name": "Сэндвич Sando с индейкой",
+      "sale_price": "510",
+      "purchase_price": "250",
+      "shortage": "260",
+      "writeoff": "250",
+      "quantile_reference": "0.5098039215686274509803921569"
+    },
+    "SURF_004": {
+      "name": "Сэндвич Sando с красной рыбой",
+      "sale_price": "510",
+      "purchase_price": "250",
+      "shortage": "260",
+      "writeoff": "250",
+      "quantile_reference": "0.5098039215686274509803921569"
+    },
+    "SURF_005": {
+      "name": "Сэндвич Sando с креветкой",
+      "sale_price": "510",
+      "purchase_price": "259.35",
+      "shortage": "250.65",
+      "writeoff": "259.35",
+      "quantile_reference": "0.4914705882352941176470588235"
+    },
+    "SURF_006": {
+      "name": "Сэндвич Sando с курицей",
+      "sale_price": "510",
+      "purchase_price": "233.10",
+      "shortage": "276.90",
+      "writeoff": "233.10",
+      "quantile_reference": "0.5429411764705882352941176471"
+    },
+    "SURF_007": {
+      "name": "Сэндвич Sando с ростбифом",
+      "sale_price": "510",
+      "purchase_price": "250",
+      "shortage": "260",
+      "writeoff": "250",
+      "quantile_reference": "0.5098039215686274509803921569"
+    },
+    "SURF_013": {
+      "name": "Каша овсяная с персиком и сушеной вишней",
+      "sale_price": "330",
+      "purchase_price": "165",
+      "shortage": "165",
+      "writeoff": "165",
+      "quantile_reference": "0.5"
+    },
+    "SURF_014": {
+      "name": "Каша рисовая на кокосовом молоке",
+      "sale_price": "310",
+      "purchase_price": "180",
+      "shortage": "130",
+      "writeoff": "180",
+      "quantile_reference": "0.4193548387096774193548387097"
+    },
+    "SURF_015": {
+      "name": "Омлет с брокколи",
+      "sale_price": "380",
+      "purchase_price": "200",
+      "shortage": "180",
+      "writeoff": "200",
+      "quantile_reference": "0.4736842105263157894736842105"
+    },
+    "SURF_016": {
+      "name": "Омлет с ветчиной и сыром",
+      "sale_price": "380",
+      "purchase_price": "210",
+      "shortage": "170",
+      "writeoff": "210",
+      "quantile_reference": "0.4473684210526315789473684211"
+    },
+    "SURF_017": {
+      "name": "Омлет с курицей и грибами",
+      "sale_price": "380",
+      "purchase_price": "210",
+      "shortage": "170",
+      "writeoff": "210",
+      "quantile_reference": "0.4473684210526315789473684211"
+    },
+    "SURF_018": {
+      "name": "Омлет с сыром и томатами",
+      "sale_price": "380",
+      "purchase_price": "210",
+      "shortage": "170",
+      "writeoff": "210",
+      "quantile_reference": "0.4473684210526315789473684211"
+    },
+    "SURF_019": {
+      "name": "Паста птитим с курицей и вешенками",
+      "sale_price": "440",
+      "purchase_price": "227",
+      "shortage": "213",
+      "writeoff": "227",
+      "quantile_reference": "0.4840909090909090909090909091"
+    },
+    "SURF_020": {
+      "name": "Сэндвич 4 сыра",
+      "sale_price": "475",
+      "purchase_price": "245",
+      "shortage": "230",
+      "writeoff": "245",
+      "quantile_reference": "0.4842105263157894736842105263"
+    },
+    "SURF_023": {
+      "name": "Сэндвич с ветчиной и омлетом",
+      "sale_price": "475",
+      "purchase_price": "245",
+      "shortage": "230",
+      "writeoff": "245",
+      "quantile_reference": "0.4842105263157894736842105263"
+    },
+    "SURF_024": {
+      "name": "Сэндвич с курицей и грибами",
+      "sale_price": "475",
+      "purchase_price": "245",
+      "shortage": "230",
+      "writeoff": "245",
+      "quantile_reference": "0.4842105263157894736842105263"
+    },
+    "SURF_025": {
+      "name": "Сэндвич с курицей и песто",
+      "sale_price": "475",
+      "purchase_price": "245",
+      "shortage": "230",
+      "writeoff": "245",
+      "quantile_reference": "0.4842105263157894736842105263"
+    },
+    "SURF_026": {
+      "name": "Сэндвич с пепперони",
+      "sale_price": "475",
+      "purchase_price": "245",
+      "shortage": "230",
+      "writeoff": "245",
+      "quantile_reference": "0.4842105263157894736842105263"
+    },
+    "SURF_027": {
+      "name": "Сэндвич с рыбным муссом",
+      "sale_price": "475",
+      "purchase_price": "245",
+      "shortage": "230",
+      "writeoff": "245",
+      "quantile_reference": "0.4842105263157894736842105263"
+    },
+    "SURF_028": {
+      "name": "Сэндвич с тунцом",
+      "sale_price": "475",
+      "purchase_price": "245",
+      "shortage": "230",
+      "writeoff": "245",
+      "quantile_reference": "0.4842105263157894736842105263"
+    },
+    "SURF_029": {
+      "name": "Боул Цезарь",
+      "sale_price": "465",
+      "purchase_price": "251",
+      "shortage": "214",
+      "writeoff": "251",
+      "quantile_reference": "0.4602150537634408602150537634"
+    },
+    "SURF_030": {
+      "name": "Боул с курицей",
+      "sale_price": "455",
+      "purchase_price": "238",
+      "shortage": "217",
+      "writeoff": "238",
+      "quantile_reference": "0.4769230769230769230769230769"
+    },
+    "SURF_031": {
+      "name": "Боул с тунцом",
+      "sale_price": "555",
+      "purchase_price": "291",
+      "shortage": "264",
+      "writeoff": "291",
+      "quantile_reference": "0.4756756756756756756756756757"
+    },
+    "SURF_035": {
+      "name": "Сэндвич-ролл с курицей",
+      "sale_price": "410",
+      "purchase_price": "200",
+      "shortage": "210",
+      "writeoff": "200",
+      "quantile_reference": "0.5121951219512195121951219512"
+    },
+    "SURF_036": {
+      "name": "Сэндвич-ролл с лососем",
+      "sale_price": "425",
+      "purchase_price": "230",
+      "shortage": "195",
+      "writeoff": "230",
+      "quantile_reference": "0.4588235294117647058823529412"
+    }
+  },
+  "policies": {
+    "baseline": {
+      "revenue": "6616375",
+      "received_cost": "4156170.70",
+      "depletion_cost": "4154590.70",
+      "waste_value": "773545.25",
+      "disposal_cost": "0",
+      "unmet_margin": "1488531.55",
+      "operating_cost": "0",
+      "setup_cost": "0",
+      "operating_result": "2461784.30",
+      "net_result": "2461784.30",
+      "sold_qty": 14334,
+      "wasted_qty": 3285,
+      "unmet_demand_qty": 7471,
+      "potential_demand_qty": 21805,
+      "total_modeled_loss": "2262076.80",
+      "delta_vs_baseline": "0.00"
+    },
+    "boosting_v1": {
+      "revenue": "4014910",
+      "received_cost": "2352619.90",
+      "depletion_cost": "2351747.45",
+      "waste_value": "288801.70",
+      "disposal_cost": "0",
+      "unmet_margin": "2771896.85",
+      "operating_cost": "0",
+      "setup_cost": "0",
+      "operating_result": "1663162.55",
+      "net_result": "1663162.55",
+      "sold_qty": 8744,
+      "wasted_qty": 1287,
+      "unmet_demand_qty": 13061,
+      "potential_demand_qty": 21805,
+      "total_modeled_loss": "3060698.55",
+      "delta_vs_baseline": "-798621.75"
+    },
+    "weekday_median_v2": {
+      "revenue": "4658115",
+      "received_cost": "2643272.55",
+      "depletion_cost": "2641420.10",
+      "waste_value": "255469.90",
+      "disposal_cost": "0",
+      "unmet_margin": "2451696.30",
+      "operating_cost": "0",
+      "setup_cost": "0",
+      "operating_result": "2016694.90",
+      "net_result": "2016694.90",
+      "sold_qty": 10134,
+      "wasted_qty": 1125,
+      "unmet_demand_qty": 11671,
+      "potential_demand_qty": 21805,
+      "total_modeled_loss": "2707166.20",
+      "delta_vs_baseline": "-445089.40"
+    },
+    "guard_only": {
+      "revenue": "6623260",
+      "received_cost": "4161200.70",
+      "depletion_cost": "4159370.70",
+      "waste_value": "774755.25",
+      "disposal_cost": "0",
+      "unmet_margin": "1485216.55",
+      "operating_cost": "0",
+      "setup_cost": "0",
+      "operating_result": "2463889.30",
+      "net_result": "2463889.30",
+      "sold_qty": 14349,
+      "wasted_qty": 3290,
+      "unmet_demand_qty": 7456,
+      "potential_demand_qty": 21805,
+      "total_modeled_loss": "2259971.80",
+      "delta_vs_baseline": "2105.00"
+    },
+    "guard_with_starter": {
+      "revenue": "6625160",
+      "received_cost": "4162425.70",
+      "depletion_cost": "4160595.70",
+      "waste_value": "775000.25",
+      "disposal_cost": "0",
+      "unmet_margin": "1484296.55",
+      "operating_cost": "0",
+      "setup_cost": "0",
+      "operating_result": "2464564.30",
+      "net_result": "2464564.30",
+      "sold_qty": 14353,
+      "wasted_qty": 3291,
+      "unmet_demand_qty": 7452,
+      "potential_demand_qty": 21805,
+      "total_modeled_loss": "2259296.80",
+      "delta_vs_baseline": "2780.00"
+    }
+  }
+}

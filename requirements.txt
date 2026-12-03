@@ -1,0 +1,4 @@
+-r outputs/surf_seasons_d2_models/requirements.txt
+-r outputs/surf_seasons_ias/requirements-ui.txt
+matplotlib==3.11.2
+openpyxl==3.1.5

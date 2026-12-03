@@ -1,0 +1,4 @@
+scenario,gross_product_gain_rub,writeoff_cost_delta_rub,writeoffs_qty_delta,stockout_qty_delta
+demand_minus_10_percent,78273.2,-19963.9,-75,-285
+demand_plus_10_percent,67315.1,-19048.1,-75,-251
+earlier_demand,69479.4,-16221.9,-65,-267

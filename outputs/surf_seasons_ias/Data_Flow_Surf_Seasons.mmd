@@ -1,0 +1,35 @@
+flowchart TD
+    FILES["Выпуск D+2, события, цены<br/>Архив прогнозов погоды при наличии"]:::source
+    FUTURE["Касса, склад, поставщики<br/>Будущие выгрузки"]:::future
+    IMPORT["Импорт и сверка<br/>SHA-256, ключи, D+2, FIFO и балансы"]:::system
+    STORE[("SQLite<br/>Выпуски, источники и движения")]:::system
+    EVAL[("Контур оценки<br/>Скрытый спрос и итоговые факты")]:::source
+    CUT["Срез на закрытие D<br/>Продажи, партии, очередь и известные признаки"]:::system
+    FORECAST["Прогноз продаж на D+2"]:::system
+    ORDER["Рекомендация по заказу"]:::system
+    LOG[("Журнал расчётов<br/>run_id, as_of_at, target_date, sku_id")]:::system
+    MANAGER["Управляющий<br/>Проверка и решение"]:::person
+    PORTAL["Действующий портал<br/>Ручное оформление"]:::person
+    COMPARE["Ретроспективная оценка"]:::source
+
+    FILES -->|1| IMPORT
+    FUTURE -.->|10| IMPORT
+    IMPORT -->|2| STORE
+    IMPORT -->|3| EVAL
+    STORE -->|4| CUT
+    CUT -->|5| FORECAST
+    CUT -->|5| ORDER
+    FORECAST -->|6| ORDER
+    FORECAST -->|7| LOG
+    ORDER -->|7| LOG
+    LOG -->|8| MANAGER
+    MANAGER -->|8| LOG
+    MANAGER -->|9| PORTAL
+    EVAL -->|11| COMPARE
+    STORE -->|11| COMPARE
+    LOG -->|11| COMPARE
+
+    classDef future fill:#F2F2F2,stroke:#6A727B,color:#283341
+    classDef source fill:#FFF3E2,stroke:#926736,color:#48311A
+    classDef system fill:#EAF0F7,stroke:#365C83,color:#1D2D3E
+    classDef person fill:#EAF5F2,stroke:#206B64,color:#173631

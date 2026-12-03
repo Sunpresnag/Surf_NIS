@@ -1,0 +1,32 @@
+{
+  "historical_period_previously_used": true,
+  "calibration_selects_before_2025_replay": true,
+  "compared_pairs_per_policy": 7479,
+  "reproduced_calendar": {
+    "matching_day_sku_rows": 7665,
+    "matching_positive_orders": 7018,
+    "matching_movement_fields": [
+      "opening_stock_qty",
+      "received_qty",
+      "sold_before_arrival_qty",
+      "sold_after_arrival_qty",
+      "sold_qty",
+      "wasted_qty",
+      "closing_stock_qty"
+    ]
+  },
+  "common_initial_state": {
+    "stock": 11,
+    "incoming_units": 23,
+    "incoming_shipments": 12
+  },
+  "skus_adjusted": 15,
+  "writeoffs_qty_delta": 19,
+  "stockout_qty_delta": -406,
+  "stockout_percentage_points_delta": -1.8619582664526457,
+  "writeoff_cost_delta_rub": 1836.0,
+  "gross_product_gain_rub": 79911.0,
+  "additional_cost_rub": null,
+  "net_gain_rub": null,
+  "passes_retro_operational_gates": false
+}

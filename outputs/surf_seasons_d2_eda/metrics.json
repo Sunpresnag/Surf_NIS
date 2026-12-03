@@ -1,0 +1,58 @@
+{
+  "daily_rows": 18275,
+  "feature_rows": 18225,
+  "first_receipt": "2024-01-03",
+  "startup_days": 2,
+  "calendar_profile_days": 729,
+  "totals": {
+    "sold_qty": 27988,
+    "potential_demand_qty": 46147,
+    "wasted_qty": 6523,
+    "received_qty": 34525,
+    "unmet_demand_qty": 18159,
+    "lost_before_qty": 5504,
+    "lost_after_qty": 12655,
+    "demand_before_arrival_qty": 7481,
+    "demand_after_arrival_qty": 38666,
+    "zero_sales_row": 6868,
+    "zero_demand_row": 3762,
+    "zero_sales_positive_demand_row": 3106,
+    "shortage_row": 7537
+  },
+  "feature_dates": 729,
+  "missing_lag_rows": 175,
+  "announced_nearby_event_dates": 128,
+  "announced_road_closure_dates": 9,
+  "announced_metro_restriction_dates": 2,
+  "median_sku_lag_correlation": {
+    "sold_qty_r_lag_2": 0.04420322109315421,
+    "sold_qty_r_lag_7": 0.12943247878017813,
+    "potential_demand_qty_r_lag_2": 0.03838265199372938,
+    "potential_demand_qty_r_lag_7": 0.054647437327538385
+  },
+  "sku_lag_correlation_defined": {
+    "sold_qty_r_lag_2": 21,
+    "sold_qty_r_lag_7": 21,
+    "potential_demand_qty_r_lag_2": 25,
+    "potential_demand_qty_r_lag_7": 25
+  },
+  "zero_supply_skus": [
+    "SURF_016",
+    "SURF_017",
+    "SURF_020",
+    "SURF_019"
+  ],
+  "zero_supply_demand_qty": 3366,
+  "anomalies_by_series": {
+    "potential_demand_qty": 22,
+    "sold_qty": 15
+  },
+  "input_csv_hashes": {
+    "daily.csv": "3a25aa34cd9762a3957d284ac8b9dcdc6429b3eaee6eb97a85a18a7a8885366c",
+    "simulation_truth.csv": "1ed055797ef7bf4da64ab0cb489fc4b39a4c2d8e1a7451d1f8c80e239ca104d0",
+    "Product_Dictionary.csv": "ce20a619a6b477b97ebd7cdbdc0c5614924af21641d0cc8e42cf7a89ef0873a5",
+    "features_d2.csv": "e3118706809df705b354a0e716d3772d5cf4c8dd49498bdeec9d06379884ae52",
+    "orders.csv": "09dd48a1bd76903a2bbea5776684bbf4f846d76f459639638ae7bbfa97da03bd",
+    "receipts.csv": "2aed082cb4388c4aae7333efd9c482d8330f9d2f2421fe85f9d52c934eb8b60f"
+  }
+}

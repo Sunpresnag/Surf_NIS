@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "release_id": "1fe9f75cd748863f0ce0a41c06034ae6a6535cb96ab28563a6b38259629e13a5",
+  "counts": {
+    "verification": 1,
+    "inputs_sha256": 1,
+    "assumptions": 1,
+    "External_Factors.csv": 731,
+    "Product_Dictionary.csv": 25,
+    "batches.csv": 13942,
+    "daily.csv": 18275,
+    "features_d2.csv": 18225,
+    "orders.csv": 13972,
+    "receipts.csv": 13942,
+    "simulation_truth.csv": 18275,
+    "Event_Facts.csv": 35,
+    "prices": 25
+  },
+  "control_snapshot": {
+    "as_of_at": "2025-07-07T23:00:00+03:00",
+    "target_date": "2025-07-09",
+    "sku_count": 25,
+    "pending_orders": 20,
+    "usable_lots": 9,
+    "announced_events": 1,
+    "weather_available": false,
+    "SURF_004": {
+      "sold_as_of_qty": 2,
+      "closing_stock_as_of_qty": 3,
+      "known_receipt_d1_qty": 6,
+      "source_row": 13829
+    }
+  },
+  "rejected_inputs": {
+    "checksum": "daily.csv: SHA-256 отличается от подтверждённого выпуска.",
+    "unknown_sku": "daily.csv, запись 2: SKU SURF_UNKNOWN отсутствует в справочнике.",
+    "unbalanced_day": "daily.csv, 2024-01-01, SURF_001: не сходится дневной баланс."
+  },
+  "concurrent_repeat": "одна версия и неизменное число строк",
+  "weather_validation": "проверены публикации до отсечения, в отсечение и после него, включая доли секунды",
+  "activation": "вторая версия активирована, исходная затем восстановлена, старый расчёт доступен",
+  "control_run": {
+    "run_id": "demo-2024-12-30-1fe9f75cd748863f",
+    "sku_count": 21,
+    "sku": "SURF_004",
+    "forecast": 2.8251939397244787,
+    "recommendation": 4,
+    "test_manager_order": 3,
+    "daily_source_sha256": "3a25aa34cd9762a3957d284ac8b9dcdc6429b3eaee6eb97a85a18a7a8885366c"
+  }
+}

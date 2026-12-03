@@ -1,0 +1,2 @@
+-r outputs/surf_seasons_forecast_comparison/requirements.txt
+matplotlib==3.11.1

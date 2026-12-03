@@ -1,0 +1,495 @@
+{
+  "version": "3.0-merged-sku-WX01",
+  "seed": 20261115,
+  "location": {
+    "store": "Surf Coffee Seasons",
+    "address": "Россия, Москва, ул. Охотный Ряд, д. 2",
+    "latitude": 55.757274,
+    "longitude": 37.61823,
+    "coordinate_system": "WGS84",
+    "pin_accuracy_m_assumed": 25,
+    "entrances": [
+      {
+        "coordinates": [
+          37.6171885,
+          55.75657228
+        ],
+        "azimuth": 131.60316434426602,
+        "tilt": 0
+      },
+      {
+        "coordinates": [
+          37.61602845,
+          55.75705952
+        ],
+        "azimuth": 311.5726022433587,
+        "tilt": 0
+      },
+      {
+        "coordinates": [
+          37.61831372,
+          55.75723353
+        ],
+        "azimuth": 131.6031636347484,
+        "tilt": 0
+      },
+      {
+        "coordinates": [
+          37.61834527,
+          55.75787733
+        ],
+        "azimuth": 72.91740805398297,
+        "tilt": 0
+      }
+    ],
+    "primary_candidate_entrance": {
+      "latitude": 55.75723353,
+      "longitude": 37.61831372,
+      "status": "Ближайший опубликованный вход здания, не исторически подтверждённая отдельная дверь кафе"
+    },
+    "location_sources": [
+      "G01",
+      "G02",
+      "G03",
+      "G04",
+      "G05"
+    ],
+    "opening_hours_model": {
+      "weekday": [
+        8,
+        23
+      ],
+      "weekend": [
+        10,
+        23
+      ]
+    },
+    "hours_caveat": "На странице Surf встречается 09:00 по выходным, в графике сети и у галереи 10:00. Взято 10:00 как аналитическое окно; исторический режим не доказан.",
+    "historic_entrance_caveat": "Схема и карточка актуальны на дату исследования. Не установлено, менялись ли двери в 2024–2025. Подходы и часы — явная часть сценария, не журнал работы.",
+    "routes": [
+      {
+        "name": "Площадь Революции / Театральная → восточная сторона Seasons",
+        "mechanism": "Короткий подход к ближайшему картографическому входу, обход от Театрального проезда.",
+        "sources": [
+          "G03",
+          "G05"
+        ]
+      },
+      {
+        "name": "Манежная → Исторический музей → южные входы галереи",
+        "mechanism": "Основной туристический путь; доступ к Красной площади и подход к Seasons различаются.",
+        "sources": [
+          "G02",
+          "G04"
+        ]
+      },
+      {
+        "name": "Тверская / Охотный Ряд → галерея",
+        "mechanism": "Офисный и пересадочный поток; чувствителен к закрытию переходов.",
+        "sources": [
+          "G04",
+          "G05"
+        ]
+      }
+    ]
+  },
+  "locations": {
+    "manezhnaya": {
+      "name": "Манежная площадь: фестивальная зона",
+      "geometry": [
+        [
+          55.7569,
+          37.6153
+        ]
+      ],
+      "accuracy_m": 80
+    },
+    "red_square": {
+      "name": "Красная площадь: северный вход / площадка",
+      "geometry": [
+        [
+          55.7557,
+          37.6188
+        ],
+        [
+          55.7534,
+          37.6215
+        ]
+      ],
+      "accuracy_m": 80
+    },
+    "spass_arena": {
+      "name": "Красная площадь: концертная площадка",
+      "geometry": [
+        [
+          55.7536,
+          37.6211
+        ]
+      ],
+      "accuracy_m": 100
+    },
+    "okhotny_route": {
+      "name": "Охотный Ряд — Тверская — Моховая",
+      "geometry": [
+        [
+          55.7515,
+          37.6098
+        ],
+        [
+          55.7562,
+          37.6146
+        ],
+        [
+          55.75775,
+          37.6156
+        ],
+        [
+          55.7582,
+          37.6178
+        ],
+        [
+          55.75875,
+          37.6207
+        ]
+      ],
+      "accuracy_m": 100
+    },
+    "kamergersky": {
+      "name": "Камергерский переулок",
+      "geometry": [
+        [
+          55.7603,
+          37.6125
+        ],
+        [
+          55.761,
+          37.6155
+        ]
+      ],
+      "accuracy_m": 100
+    },
+    "kremlin_bank": {
+      "name": "Кремлёвская набережная",
+      "geometry": [
+        [
+          55.747,
+          37.6116
+        ],
+        [
+          55.7481,
+          37.615
+        ],
+        [
+          55.7497,
+          37.6213
+        ],
+        [
+          55.7501,
+          37.6258
+        ]
+      ],
+      "accuracy_m": 120
+    },
+    "half25_route": {
+      "name": "Остоженка — Пречистенская набережная (ближний участок трассы)",
+      "geometry": [
+        [
+          55.7394,
+          37.5925
+        ],
+        [
+          55.7442,
+          37.5984
+        ],
+        [
+          55.7473,
+          37.603
+        ],
+        [
+          55.7458,
+          37.6076
+        ],
+        [
+          55.7434,
+          37.6048
+        ]
+      ],
+      "accuracy_m": 180
+    },
+    "garden_ring": {
+      "name": "Садовое кольцо (схематичная замкнутая линия)",
+      "geometry": [
+        [
+          55.7724,
+          37.5958
+        ],
+        [
+          55.7732,
+          37.6118
+        ],
+        [
+          55.7734,
+          37.6328
+        ],
+        [
+          55.7698,
+          37.6508
+        ],
+        [
+          55.7578,
+          37.6578
+        ],
+        [
+          55.7416,
+          37.6521
+        ],
+        [
+          55.7318,
+          37.6293
+        ],
+        [
+          55.7305,
+          37.6063
+        ],
+        [
+          55.7362,
+          37.5925
+        ],
+        [
+          55.7479,
+          37.5844
+        ],
+        [
+          55.7611,
+          37.5806
+        ],
+        [
+          55.7724,
+          37.5958
+        ]
+      ],
+      "accuracy_m": 250
+    },
+    "luzhniki": {
+      "name": "Лужники: стартовый городок",
+      "geometry": [
+        [
+          55.7165,
+          37.5539
+        ]
+      ],
+      "accuracy_m": 150
+    },
+    "citywide": {
+      "name": "Вся Москва; origin — Crocus City Hall, не место потока к кафе",
+      "geometry": [
+        [
+          55.8258,
+          37.3909
+        ]
+      ],
+      "accuracy_m": 250
+    },
+    "cascade": {
+      "name": "Манежная площадь: фонтан Каскад",
+      "geometry": [
+        [
+          55.7555,
+          37.6138
+        ]
+      ],
+      "accuracy_m": 100
+    }
+  },
+  "tourist_month_index": [
+    0.95,
+    0.82,
+    0.88,
+    1.0,
+    1.07,
+    1.13,
+    1.18,
+    1.17,
+    1.05,
+    0.96,
+    0.86,
+    1.04
+  ],
+  "tourist_index_status": "сценарный сезонный индекс, не измеренный пешеходный поток; годовой рост v1 повторно не добавляется",
+  "school_calendar_status": "прокси рекомендуемого четвертного календаря, не факт для всех школ Москвы; январь и лето — общие интервалы сценария, даты других лет не выдуманы",
+  "school_intervals": [
+    [
+      "2024-01-01",
+      "2024-01-08",
+      "праздничная часть зимних каникул"
+    ],
+    [
+      "2024-06-01",
+      "2024-08-31",
+      "летний прокси"
+    ],
+    [
+      "2024-10-28",
+      "2024-11-04",
+      "CS24"
+    ],
+    [
+      "2024-12-30",
+      "2025-01-12",
+      "CS24"
+    ],
+    [
+      "2025-03-24",
+      "2025-03-31",
+      "CS24"
+    ],
+    [
+      "2025-06-01",
+      "2025-08-31",
+      "летний прокси"
+    ],
+    [
+      "2025-10-25",
+      "2025-11-04",
+      "CS25"
+    ],
+    [
+      "2025-12-31",
+      "2025-12-31",
+      "CS25"
+    ]
+  ],
+  "school_unknown_intervals": [
+    [
+      "2024-01-09",
+      "2024-05-31"
+    ]
+  ],
+  "category_coefficients": {
+    "Sando": {
+      "tourist_share": 0.5,
+      "office_share": 0.3,
+      "shopping_share": 0.2,
+      "morning_share": 0.18,
+      "lunch_share": 0.48,
+      "evening_share": 0.34,
+      "rain_beta": -0.12,
+      "snow_beta": -0.035,
+      "wind_beta": -0.03,
+      "heat_beta": -0.025,
+      "cold_beta": -0.025,
+      "temp_anomaly_beta": 0.012,
+      "tourist_beta": 0.2,
+      "student_beta": 0.015,
+      "competition_beta": 0.65
+    },
+    "Плоские сэндвичи": {
+      "tourist_share": 0.42,
+      "office_share": 0.38,
+      "shopping_share": 0.2,
+      "morning_share": 0.2,
+      "lunch_share": 0.5,
+      "evening_share": 0.3,
+      "rain_beta": -0.11,
+      "snow_beta": -0.035,
+      "wind_beta": -0.03,
+      "heat_beta": -0.035,
+      "cold_beta": -0.02,
+      "temp_anomaly_beta": 0.008,
+      "tourist_beta": 0.17,
+      "student_beta": 0.012,
+      "competition_beta": 0.75
+    },
+    "Сэндвич-роллы": {
+      "tourist_share": 0.56,
+      "office_share": 0.24,
+      "shopping_share": 0.2,
+      "morning_share": 0.12,
+      "lunch_share": 0.48,
+      "evening_share": 0.4,
+      "rain_beta": -0.14,
+      "snow_beta": -0.045,
+      "wind_beta": -0.035,
+      "heat_beta": -0.01,
+      "cold_beta": -0.035,
+      "temp_anomaly_beta": 0.014,
+      "tourist_beta": 0.23,
+      "student_beta": 0.018,
+      "competition_beta": 0.68
+    },
+    "Салаты и боулы": {
+      "tourist_share": 0.36,
+      "office_share": 0.44,
+      "shopping_share": 0.2,
+      "morning_share": 0.08,
+      "lunch_share": 0.66,
+      "evening_share": 0.26,
+      "rain_beta": -0.09,
+      "snow_beta": -0.05,
+      "wind_beta": -0.025,
+      "heat_beta": 0.045,
+      "cold_beta": -0.055,
+      "temp_anomaly_beta": 0.028,
+      "tourist_beta": 0.13,
+      "student_beta": 0.009,
+      "competition_beta": 0.8
+    },
+    "Каши": {
+      "tourist_share": 0.24,
+      "office_share": 0.54,
+      "shopping_share": 0.22,
+      "morning_share": 0.75,
+      "lunch_share": 0.2,
+      "evening_share": 0.05,
+      "rain_beta": -0.055,
+      "snow_beta": -0.015,
+      "wind_beta": -0.02,
+      "heat_beta": -0.065,
+      "cold_beta": 0.025,
+      "temp_anomaly_beta": -0.018,
+      "tourist_beta": 0.07,
+      "student_beta": 0.005,
+      "competition_beta": 0.3
+    },
+    "Омлеты": {
+      "tourist_share": 0.3,
+      "office_share": 0.48,
+      "shopping_share": 0.22,
+      "morning_share": 0.68,
+      "lunch_share": 0.27,
+      "evening_share": 0.05,
+      "rain_beta": -0.065,
+      "snow_beta": -0.02,
+      "wind_beta": -0.025,
+      "heat_beta": -0.055,
+      "cold_beta": 0.018,
+      "temp_anomaly_beta": -0.012,
+      "tourist_beta": 0.09,
+      "student_beta": 0.007,
+      "competition_beta": 0.35
+    }
+  },
+  "coefficient_status": "Все коэффициенты внешнего влияния — ограниченные исследовательские гипотезы, не регрессия по отсутствующим фактическим продажам Surf.",
+  "distance_decay_m": 1500,
+  "audience_overlap_other_groups": 0.25,
+  "attraction_cap_log": 0.45,
+  "access_cap_log": 1.0,
+  "event_factor_limits": [
+    0.5,
+    1.4
+  ],
+  "weather_factor_limits": [
+    0.62,
+    1.25
+  ],
+  "unknown_restriction_end_sensitivity_hours": [
+    12,
+    14,
+    18
+  ],
+  "effect_strength_sensitivity": [
+    0.5,
+    1.0,
+    1.5
+  ]
+}

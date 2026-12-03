@@ -1,0 +1,15 @@
+﻿check,result,detail
+release_hashes,pass,Six CSV inputs match the verified release SHA-256 manifest.
+unique_full_daily_grid,pass,731 dates × 25 SKUs = 18275 rows.
+daily_no_missing,pass,No missing values in the daily panel.
+truth_keys,pass,Demand diagnostics join every daily row at the exact date–SKU key.
+nonnegative_integer_flows,pass,Daily quantities are nonnegative integers.
+stock_balance,pass,Opening + receipts − sales − waste = closing for all rows.
+stock_continuity,pass,Opening equals the previous close.
+daily_and_intraday_demand_balance,pass,"Demand, sales and unsatisfied quantities reconcile within both time windows."
+order_receipt_calendar,pass,"13942 receipts joined to orders at D+2, 11:00 Moscow time."
+feature_time_and_keys,pass,18225 unique forecast pairs.
+feature_stock_and_sales_are_as_of,pass,Current stock and sales match the known close at D.
+feature_lag_missing_only_at_start,pass,175 blanks are expected from the first seven days × SKU.
+feature_receipt_d1_already_placed,pass,The D+1 quantity equals the order placed on D−1.
+no_forward_stock_weather_or_oracle_fields,pass,"Raw current-day target quantities, historical weather and labels are stored outside features."

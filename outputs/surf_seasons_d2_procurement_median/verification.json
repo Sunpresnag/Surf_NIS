@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "method": "weekday_median",
+  "changed_input": "D+2 forecast for core 20 SKU",
+  "original_procurement_verification_sha256": "70c52a39667957c1088c63583ea9a14334f79e4e927d94f84ff17bbe525ee790",
+  "forecast_v2_verification_sha256": "390e00251bf7fbdc7731819eeec562901c4ac45359ca0dbb3b46e6cdcb543819",
+  "source_sha256": "d690982cbcb233a60bccd746d3869a4cbe864800503c4cce2509b40d2e65bff2",
+  "same_initial_state": {
+    "stock": 11,
+    "incoming_units": 23,
+    "incoming_shipments": 12
+  },
+  "baseline_reproduced": {
+    "matching_day_sku_rows": 7665,
+    "matching_positive_orders": 7018,
+    "matching_movement_fields": [
+      "opening_stock_qty",
+      "received_qty",
+      "sold_before_arrival_qty",
+      "sold_after_arrival_qty",
+      "sold_qty",
+      "wasted_qty",
+      "closing_stock_qty"
+    ]
+  },
+  "common_comparison_rows": 7479,
+  "daily_forecast_cutoffs": 365,
+  "owned_history_predictions_verified": 7300,
+  "first_forecast_matches_v2_on_common_history": true,
+  "every_receipt_matches_placed_order": true,
+  "median_vs_baseline_unmet_units": 4200,
+  "median_vs_baseline_wasted_units": -2160,
+  "median_meets_h3": false
+}
