@@ -1,0 +1,120 @@
+{
+  "status": "",
+  "price_source": "",
+  "cost_source": "",
+  "rates": {
+    "SURF_001": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_003": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_004": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_005": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_006": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_007": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_013": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_014": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_015": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_018": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_023": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_024": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_025": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_026": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_027": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_028": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_029": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_030": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_031": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_035": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    },
+    "SURF_036": {
+      "sale_price": null,
+      "purchase_price": null,
+      "disposal_rate": null
+    }
+  },
+  "baseline": {
+    "operating_cost": null,
+    "setup_cost": null
+  },
+  "recommendation": {
+    "operating_cost": null,
+    "setup_cost": null
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "as_of_date": "2024-12-30",
+  "target_date": "2025-01-01",
+  "sku_id": "SURF_003",
+  "life_days": 2,
+  "forecast_d1_d2_d3": [
+    1,
+    1.0,
+    1
+  ],
+  "morning_share": 0.0893216924110141,
+  "lots": [
+    {
+      "received_date": "2024-12-30",
+      "expires_date": "2024-12-31",
+      "quantity": 1,
+      "order_id": "O-20241228-SURF_003"
+    }
+  ],
+  "known": [
+    {
+      "placed_on": "2024-12-29",
+      "quantity": 1
+    },
+    null,
+    null
+  ],
+  "scenario_set": "weekday_median/SURF_003",
+  "cost_shortage_kopecks": 26000,
+  "cost_writeoff_kopecks": 25000,
+  "calendar_qty": 0,
+  "radius": 1,
+  "forecast_method": "weekday_median",
+  "selected_qty": 1,
+  "policy": "weekday_median_economic_diagnostic",
+  "candidates": [
+    {
+      "as_of_date": "2024-12-30",
+      "target_date": "2025-01-01",
+      "sku_id": "SURF_003",
+      "quantity": 0,
+      "unmet_sum": 15,
+      "waste_sum": 4,
+      "shortage_loss_kopecks_sum": 390000,
+      "writeoff_loss_kopecks_sum": 100000,
+      "total_loss_kopecks_sum": 490000,
+      "admissible": true,
+      "selected": false,
+      "policy": "weekday_median_economic_diagnostic"
+    },
+    {
+      "as_of_date": "2024-12-30",
+      "target_date": "2025-01-01",
+      "sku_id": "SURF_003",
+      "quantity": 1,
+      "unmet_sum": 9,
+      "waste_sum": 7,
+      "shortage_loss_kopecks_sum": 234000,
+      "writeoff_loss_kopecks_sum": 175000,
+      "total_loss_kopecks_sum": 409000,
+      "admissible": true,
+      "selected": true,
+      "policy": "weekday_median_economic_diagnostic"
+    }
+  ],
+  "realized_target_day_evaluation": {
+    "potential_demand_qty": 0,
+    "sold_qty": 0,
+    "wasted_qty": 1,
+    "unmet_demand_qty": 0,
+    "received_qty": 1,
+    "unmet_before_arrival_qty": 0,
+    "unmet_after_arrival_qty": 0
+  },
+  "expected_averaging_count": 9
+}

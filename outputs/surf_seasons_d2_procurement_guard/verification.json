@@ -1,0 +1,65 @@
+{
+  "passed": true,
+  "calibration_window": [
+    "2024-09-01",
+    "2024-12-30"
+  ],
+  "test_window": [
+    "2025-01-01",
+    "2025-12-31"
+  ],
+  "calibration_keys": 2420,
+  "validated_test_pairs": 7479,
+  "percent_of_calendar_order_tested": [
+    50,
+    75,
+    100
+  ],
+  "selected_floors": {
+    "SURF_007": "3/4",
+    "SURF_023": "1",
+    "SURF_024": "1",
+    "SURF_027": "1",
+    "SURF_036": "1"
+  },
+  "fallback_calendar": [
+    "SURF_001",
+    "SURF_003",
+    "SURF_004",
+    "SURF_005",
+    "SURF_006",
+    "SURF_013",
+    "SURF_014",
+    "SURF_015",
+    "SURF_018",
+    "SURF_025",
+    "SURF_026",
+    "SURF_029",
+    "SURF_030",
+    "SURF_031",
+    "SURF_035"
+  ],
+  "same_core_with_starter": true,
+  "starter_sku": "SURF_028",
+  "starter_order_date": "2025-07-04",
+  "starter_receipt_date": "2025-07-06",
+  "rated_policies": {
+    "guard_only": {
+      "delta_unmet_units": -15,
+      "delta_wasted_units": 5,
+      "meets_h3": false
+    },
+    "guard_with_starter": {
+      "delta_unmet_units": -19,
+      "delta_wasted_units": 6,
+      "meets_h3": false
+    }
+  },
+  "initial_conditions": {
+    "stock": 11,
+    "incoming_units": 23,
+    "incoming_shipments": 12
+  },
+  "code_sha256": "9f0e8e93549be3b2f1f1166f179b699098a7d23497e18141e7298079e11c522d",
+  "median_verification_sha256": "9a3938c9b2e9b8057675d594d0de03e10bb428cb5dc02fac287bb1791611d7da"
+}

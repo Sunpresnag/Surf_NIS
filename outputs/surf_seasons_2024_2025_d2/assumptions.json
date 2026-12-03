@@ -1,0 +1,12 @@
+{
+  "store": "Surf Coffee Seasons",
+  "address": "Москва, ул. Охотный Ряд, 2",
+  "timezone": "Europe/Moscow",
+  "order_days": [0, 1, 2, 3, 4, 5, 6],
+  "order_after_close_hour": 23,
+  "lead_days": 2,
+  "receipt_hour": 11,
+  "intraday_seed": 20261202,
+  "initial_stock_qty": 0,
+  "initial_in_transit_qty": 0
+}

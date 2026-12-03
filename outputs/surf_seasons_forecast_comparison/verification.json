@@ -1,0 +1,60 @@
+{
+  "run": "second forecasting iteration; 2025 previously evaluated in v1",
+  "models": [
+    "seasonal_naive",
+    "last_closed_sales",
+    "weekday_median",
+    "sarima",
+    "boost_history_calendar",
+    "boost_events",
+    "boost_weather",
+    "diagnostic_realized_weather",
+    "hybrid"
+  ],
+  "classical_seasonal_order": [
+    0,
+    1,
+    1,
+    7
+  ],
+  "selected_2024_advanced": "boost_weather",
+  "selected_2024_overall": "weekday_median",
+  "ensemble_boost_weight": 0.75,
+  "ensemble_weight_scores_2024": [
+    {
+      "boost_weight": 0.25,
+      "mae": 0.9502946773860913
+    },
+    {
+      "boost_weight": 0.5,
+      "mae": 0.9361039698227603
+    },
+    {
+      "boost_weight": 0.75,
+      "mae": 0.926512942305895
+    }
+  ],
+  "fit_status_counts": {
+    "lbfgs": 9720
+  },
+  "weather_source": "climate_1991_2020_and_D_minus_7",
+  "checked_same_keys": true,
+  "checked_training_cutoffs": true,
+  "weather_future_perturbation_passed": true,
+  "n_test": 7300,
+  "n_test_zero_sales": 1523,
+  "n_test_event_days": 56,
+  "versions": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "pandas": "3.0.5",
+    "scipy": "1.17.1",
+    "sklearn": "1.9.0",
+    "statsmodels": "0.15.0"
+  },
+  "code_sha256": {
+    "seasonal.py": "71f769d10709944c7314a0119c5ef7b32a11ea569403126c719dfde1ecac8442",
+    "multifactor.py": "342b6b0fdf0619fb0d459381b0f73b438fa36145cd46e13aec9f97c07c4ec5fc",
+    "summarize.py": "6393be9f571df5b655f7a1319c937eb11bcdca92260e2900243c57818031b188"
+  }
+}

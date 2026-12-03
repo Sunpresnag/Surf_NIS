@@ -1,0 +1,54 @@
+{
+  "passed": true,
+  "daily_cutoffs": 365,
+  "methods": [
+    "seasonal_naive",
+    "last_closed_sales",
+    "poisson_glm",
+    "boosting",
+    "boosting_events"
+  ],
+  "test_rows_per_method": 7300,
+  "boundary_examples": [
+    {
+      "target_date": "2025-01-01",
+      "as_of_date": "2024-12-30",
+      "last_train_label": "2024-12-30",
+      "n_train": 6720,
+      "train_2025_labels": 0,
+      "n_test": 20
+    },
+    {
+      "target_date": "2025-01-02",
+      "as_of_date": "2024-12-31",
+      "last_train_label": "2024-12-31",
+      "n_train": 6740,
+      "train_2025_labels": 0,
+      "n_test": 20
+    },
+    {
+      "target_date": "2025-01-03",
+      "as_of_date": "2025-01-01",
+      "last_train_label": "2025-01-01",
+      "n_train": 6760,
+      "train_2025_labels": 20,
+      "n_test": 20
+    },
+    {
+      "target_date": "2025-12-31",
+      "as_of_date": "2025-12-29",
+      "last_train_label": "2025-12-29",
+      "n_train": 14000,
+      "train_2025_labels": 7260,
+      "n_test": 20
+    }
+  ],
+  "prediction_invariance_after_2024_12_30": true,
+  "cold_start": {
+    "sku_id": "SURF_028",
+    "n": 179,
+    "sold_sum": 7,
+    "mae": 0.0446927374301676,
+    "bias": 0.0
+  }
+}

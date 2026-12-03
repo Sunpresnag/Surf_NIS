@@ -1,0 +1,4 @@
+configuration,n,mae_2024,loss,max_iter,max_leaf_nodes,learning_rate,min_samples_leaf,l2_regularization
+0,2420,0.9512522774811624,absolute_error,130,7,0.08,30,3
+1,2420,0.9244668820279727,absolute_error,175,15,0.06,40,5
+2,2420,0.9557885611961989,poisson,130,7,0.08,30,3

@@ -1,0 +1,25 @@
+flowchart TD
+    FUTURE["Системы учёта<br/>Будущие выгрузки"]:::future
+    FILES["Входные файлы D+2<br/>CSV и параметры JSON"]:::source
+    VALIDATE["Проверка входов<br/>Ключи и отсечение D"]:::system
+    FEATURES["Подготовка признаков<br/>Одна строка на дату D и SKU"]:::system
+    FORECAST["Модель прогноза<br/>Продажи на D+2"]:::system
+    ORDER["Расчёт заказа<br/>Пригодный запас и поставки"]:::system
+    TABLE["Таблица рекомендации<br/>Количество, статус и пояснение"]:::system
+    MANAGER["Управляющий<br/>Проверка и выбор количества"]:::person
+    PORTAL["Действующий портал<br/>Ручное оформление заказа"]:::person
+
+    FILES -->|1| VALIDATE
+    VALIDATE -->|2| FEATURES
+    FEATURES -->|3| FORECAST
+    FORECAST -->|4| ORDER
+    VALIDATE -->|5| ORDER
+    ORDER -->|6| TABLE
+    TABLE -->|7| MANAGER
+    MANAGER -->|8| PORTAL
+    FUTURE -.->|9| FILES
+
+    classDef future fill:#F2F2F2,stroke:#6A727B,color:#283341
+    classDef source fill:#FFF3E2,stroke:#926736,color:#48311A
+    classDef system fill:#EAF0F7,stroke:#365C83,color:#1D2D3E
+    classDef person fill:#EAF5F2,stroke:#206B64,color:#173631

@@ -1,0 +1,44 @@
+{
+  "browser_tested": true,
+  "framework": "Chrome / Playwright",
+  "database": "fresh temporary SQLite",
+  "startup_import": true,
+  "release_id": "1fe9f75cd748863f0ce0a41c06034ae6a6535cb96ab28563a6b38259629e13a5",
+  "verified_pages": [
+    "history",
+    "forecast",
+    "order"
+  ],
+  "sku_id": "SURF_004",
+  "as_of_at": "2024-12-30T23:00:00+03:00",
+  "target_date": "2025-01-01",
+  "receipt_at": "2025-01-01T11:00:00+03:00",
+  "forecast_sales": 2.8251939397244787,
+  "recommended_order": 4,
+  "manager_order": 3,
+  "persisted_after_reload": true,
+  "downloaded_filename": "surf-order-2025-01-01.csv",
+  "export_rows": 1,
+  "missing_stock": {
+    "tested": true,
+    "recommended_order": null,
+    "form_available": false,
+    "export_available": false,
+    "normal_decisions_retained": 1
+  },
+  "team_member_repetition": "pending",
+  "screenshots_sha256": {
+    "forecast.png": "8be60fcc7b2836d8ff8aa2a658d654f8f986a0de33c3c48c2cfb930b0cadf941",
+    "history.png": "b552dcb2d703549bb90b2778b27a92824e98940ce34eb4c54a3a037d51cf484b",
+    "missing_stock.png": "d5f8f2b2428c2f83f360bcb377e217e9f2c793ba62e16144c3424a25b1b5a579",
+    "order.png": "8f19739eba1d11b7bfbe8eeddc9ceb4c0442ce7aeb1a7aa693c518d38fe5d796"
+  },
+  "sources_sha256": {
+    "outputs/surf_seasons_ias/app.py": "12ce964aa80307f399ab0249bb7b4c85b71a4fbb8bc9ce8a92972c3e9c3b35a3",
+    "outputs/surf_seasons_ias/manager.py": "5c1a2563a57704de94112239183714f0cb74728079a356af79936f6b7df9198a",
+    "outputs/surf_seasons_d2_procurement/recommend_order.py": "7dd51bf43923ce436c3560ca8422c3962ac90cbe44408872acbf24e2aad66e5b",
+    "outputs/surf_seasons_ias/ui_verification.json": "81c2ce6038f8b220008ec73b5864fdc94c36f025c3c4375720f34421848e2f00",
+    "outputs/surf_seasons_ias_trace/verification.json": "77e17686b2ccecf13930104acef7b35255b519cfe1eb54b0af492d80c15fcc73",
+    "outputs/surf_seasons_d2_procurement_econ/verification.json": "011f39ca777a95d7bf01fad81e9103ee591fee3400f49b6959f1075fdef115e7"
+  }
+}

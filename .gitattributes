@@ -1,0 +1,2 @@
+# Keep exact release bytes across checkouts because reproducibility uses SHA-256.
+* -text

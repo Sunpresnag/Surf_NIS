@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "sku_count": 25,
+  "dates": 731,
+  "daily_rows": 18275,
+  "feature_rows": 18225,
+  "orders": 13972,
+  "receipts": 13942,
+  "batches": 13942,
+  "monday_to_wednesday_orders": 1964,
+  "weekend_to_workweek_orders": 3847,
+  "orders_outside_window": 30,
+  "checks": [
+    "full_calendar_and_unique_keys",
+    "v3_latent_demand_preserved",
+    "order_to_receipt_D_plus_2_before_noon",
+    "order_pipeline_and_period_edges",
+    "independent_FIFO_before_and_after_receipt",
+    "batch_expiry_and_balance",
+    "daily_stock_balance_and_sales_bounds",
+    "features_available_as_of_order",
+    "csv_regeneration_byte_exact",
+    "xlsx_all_data_tables_and_summary_match_csv"
+  ],
+  "totals": {
+    "placed_qty": 34576,
+    "received_qty": 34525,
+    "sold_before_arrival_qty": 1977,
+    "sold_after_arrival_qty": 26011,
+    "sold_qty": 27988,
+    "wasted_qty": 6523,
+    "closing_stock_qty": 14,
+    "closing_in_transit_qty": 51,
+    "potential_demand_qty": 46147,
+    "unmet_demand_qty": 18159
+  },
+  "csv_hashes": {
+    "daily.csv": "3a25aa34cd9762a3957d284ac8b9dcdc6429b3eaee6eb97a85a18a7a8885366c",
+    "orders.csv": "09dd48a1bd76903a2bbea5776684bbf4f846d76f459639638ae7bbfa97da03bd",
+    "receipts.csv": "2aed082cb4388c4aae7333efd9c482d8330f9d2f2421fe85f9d52c934eb8b60f",
+    "batches.csv": "2443f3948617a93476776dbd394d2b522a88ffbc2c5aca3fc5ee6f9818c41dd4",
+    "features_d2.csv": "e3118706809df705b354a0e716d3772d5cf4c8dd49498bdeec9d06379884ae52",
+    "simulation_truth.csv": "1ed055797ef7bf4da64ab0cb489fc4b39a4c2d8e1a7451d1f8c80e239ca104d0",
+    "Product_Dictionary.csv": "ce20a619a6b477b97ebd7cdbdc0c5614924af21641d0cc8e42cf7a89ef0873a5",
+    "External_Factors.csv": "35f86e5de7bdc761b046fe4186ebc5ddcc5849ba200e19bf12e489b9df0d6126"
+  },
+  "xlsx_sha256": "44c36515471a5d9486086ca6bee73cbd588247b14ffd353aca4fd9365580c092"
+}

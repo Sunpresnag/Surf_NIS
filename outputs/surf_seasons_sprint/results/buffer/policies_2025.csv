@@ -1,0 +1,3 @@
+policy,received_qty,sold_qty,wasted_qty,unmet_demand_qty,potential_demand_qty,writeoff_cost_kopecks,lost_margin_kopecks,loss_kopecks,unmet_share
+calendar,17625,14334,3285,7471,21805,77354525,148853155,226207680,0.3426278376519147
+adjusted_calendar,17805,14612,3188,7193,21805,74897325,143268035,218165360,0.3298784682412291

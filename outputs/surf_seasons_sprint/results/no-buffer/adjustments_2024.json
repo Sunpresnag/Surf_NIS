@@ -1,0 +1,85 @@
+{
+  "offsets_by_sku": {
+    "SURF_001": [
+      -1,
+      0
+    ],
+    "SURF_004": [
+      -1,
+      -1
+    ],
+    "SURF_007": [
+      1,
+      0
+    ],
+    "SURF_014": [
+      0,
+      -1
+    ],
+    "SURF_015": [
+      0,
+      1
+    ],
+    "SURF_018": [
+      0,
+      1
+    ],
+    "SURF_023": [
+      0,
+      -1
+    ],
+    "SURF_024": [
+      -1,
+      -1
+    ],
+    "SURF_025": [
+      -1,
+      -1
+    ],
+    "SURF_026": [
+      -1,
+      -1
+    ],
+    "SURF_029": [
+      1,
+      1
+    ],
+    "SURF_030": [
+      1,
+      1
+    ],
+    "SURF_031": [
+      0,
+      1
+    ],
+    "SURF_035": [
+      1,
+      1
+    ],
+    "SURF_036": [
+      1,
+      0
+    ]
+  },
+  "target_days": [
+    "weekday",
+    "weekend"
+  ],
+  "calibration_windows": [
+    [
+      "2024-07-01",
+      "2024-09-30"
+    ],
+    [
+      "2024-10-01",
+      "2024-12-30"
+    ]
+  ],
+  "source_of_outcomes": "synthetic counterfactual FIFO replay",
+  "minimum_writeoff_reduction_in_each_calibration_quarter": 0.0,
+  "offset_grid_units": [
+    -1,
+    0,
+    1
+  ]
+}

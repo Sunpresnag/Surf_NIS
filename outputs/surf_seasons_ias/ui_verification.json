@@ -1,0 +1,59 @@
+{
+  "logic": {
+    "tested": true,
+    "release_id": "1fe9f75cd748863f0ce0a41c06034ae6a6535cb96ab28563a6b38259629e13a5",
+    "history_rows": 2,
+    "comparison_rows": 2,
+    "archive_control_forecasts": {
+      "weekday_median": 2.0,
+      "sarima": 2.4847238184390723,
+      "boost_weather": 2.642664874832605,
+      "boosting_events": 2.8251939397244787
+    },
+    "control_order": {
+      "sku_id": "SURF_004",
+      "forecast": 2.8251939397244787,
+      "recommended": 4,
+      "manager_choice": 3,
+      "export_count": 1,
+      "receipt_at": "2025-01-01T11:00:00+03:00"
+    },
+    "zero_order_sku": "SURF_001",
+    "missing_snapshot": "missing_stock_snapshot",
+    "checks": [
+      "simulation_mode",
+      "closed_dates_only",
+      "empty_period",
+      "unknown_sku",
+      "unavailable_horizons",
+      "versioned_run",
+      "parallel_repeat",
+      "decision_survives_reload",
+      "zero_quantity_skips_export",
+      "csv_formula_escape"
+    ]
+  },
+  "widgets": {
+    "tested": true,
+    "framework": "Streamlit AppTest",
+    "manager_choice": 3,
+    "export_count": 1
+  },
+  "browser": {
+    "tested": true,
+    "framework": "Chrome / Playwright",
+    "server_health": true,
+    "pages": [
+      "history",
+      "forecast",
+      "order"
+    ],
+    "persisted_after_reload": true,
+    "downloaded_filename": "surf-order-2025-01-01.csv",
+    "sku_id": "SURF_004",
+    "recommendation": 4,
+    "decision": 3,
+    "export_rows": 1,
+    "database": "temporary"
+  }
+}

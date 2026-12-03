@@ -1,0 +1,239 @@
+{
+  "sales_and_writeoff_train_through": "2024-12-30",
+  "sales_and_writeoff_boosting_train_rows": 6720,
+  "forecast_cutoff": "D at 23:00 Europe/Moscow",
+  "target": "D+2",
+  "sales_boosting_settings": {
+    "loss": "absolute_error",
+    "max_iter": 175,
+    "max_leaf_nodes": 15,
+    "learning_rate": 0.06,
+    "min_samples_leaf": 40,
+    "l2_regularization": 5
+  },
+  "sales_tuning_2024": [
+    {
+      "configuration": 0,
+      "n": 2420,
+      "mae_2024": 0.9512522774811624,
+      "loss": "absolute_error",
+      "max_iter": 130,
+      "max_leaf_nodes": 7,
+      "learning_rate": 0.08,
+      "min_samples_leaf": 30,
+      "l2_regularization": 3
+    },
+    {
+      "configuration": 1,
+      "n": 2420,
+      "mae_2024": 0.9244668820279727,
+      "loss": "absolute_error",
+      "max_iter": 175,
+      "max_leaf_nodes": 15,
+      "learning_rate": 0.06,
+      "min_samples_leaf": 40,
+      "l2_regularization": 5
+    },
+    {
+      "configuration": 2,
+      "n": 2420,
+      "mae_2024": 0.9557885611961989,
+      "loss": "poisson",
+      "max_iter": 130,
+      "max_leaf_nodes": 7,
+      "learning_rate": 0.08,
+      "min_samples_leaf": 30,
+      "l2_regularization": 3
+    }
+  ],
+  "sales_validation_mae_2024": {
+    "seasonal_naive": 1.2024793388429753,
+    "weekday_median": 0.9150826446280992,
+    "sarima": 0.9703607268989481,
+    "boost_history": 0.9535388292446528,
+    "boost_history_calendar": 0.9277072696830367,
+    "boost_events": 0.9277982750193925,
+    "boost_weather": 0.9244668820279727,
+    "diagnostic_realized_weather": 0.9281474963704774,
+    "hybrid": 0.92860174119255
+  },
+  "sales_selected_2024": "weekday_median",
+  "hybrid_boosting_component": "boost_weather",
+  "hybrid_weight": 0.75,
+  "hybrid_grid_mae_2024": {
+    "0.25": 0.9516341867300943,
+    "0.5": 0.9381409402027623,
+    "0.75": 0.92860174119255
+  },
+  "sarima_order": [
+    0,
+    0,
+    0
+  ],
+  "sarima_seasonal_order": [
+    0,
+    1,
+    1,
+    7
+  ],
+  "validation_windows": [
+    {
+      "first_target": "2024-09-01",
+      "last_target": "2024-09-30",
+      "last_fit_label": "2024-08-30"
+    },
+    {
+      "first_target": "2024-10-01",
+      "last_target": "2024-10-31",
+      "last_fit_label": "2024-09-29"
+    },
+    {
+      "first_target": "2024-11-01",
+      "last_target": "2024-11-30",
+      "last_fit_label": "2024-10-30"
+    },
+    {
+      "first_target": "2024-12-01",
+      "last_target": "2024-12-30",
+      "last_fit_label": "2024-11-29"
+    }
+  ],
+  "sales_boosting_history_features": [
+    "sales_d_minus_0",
+    "sales_d_minus_5",
+    "sales_d_minus_7",
+    "sales_d_minus_14",
+    "sales_d_minus_27",
+    "sales_mean_7",
+    "sales_mean_28",
+    "sku_id_SURF_003",
+    "sku_id_SURF_004",
+    "sku_id_SURF_005",
+    "sku_id_SURF_006",
+    "sku_id_SURF_007",
+    "sku_id_SURF_013",
+    "sku_id_SURF_014",
+    "sku_id_SURF_015",
+    "sku_id_SURF_018",
+    "sku_id_SURF_023",
+    "sku_id_SURF_024",
+    "sku_id_SURF_025",
+    "sku_id_SURF_026",
+    "sku_id_SURF_027",
+    "sku_id_SURF_029",
+    "sku_id_SURF_030",
+    "sku_id_SURF_031",
+    "sku_id_SURF_035",
+    "sku_id_SURF_036"
+  ],
+  "sales_boosting_full_feature_list": [
+    "target_is_day_off",
+    "target_is_holiday",
+    "sales_d_minus_0",
+    "sales_d_minus_5",
+    "sales_d_minus_7",
+    "sales_d_minus_14",
+    "sales_d_minus_27",
+    "sales_mean_7",
+    "sales_mean_28",
+    "sku_id_SURF_003",
+    "sku_id_SURF_004",
+    "sku_id_SURF_005",
+    "sku_id_SURF_006",
+    "sku_id_SURF_007",
+    "sku_id_SURF_013",
+    "sku_id_SURF_014",
+    "sku_id_SURF_015",
+    "sku_id_SURF_018",
+    "sku_id_SURF_023",
+    "sku_id_SURF_024",
+    "sku_id_SURF_025",
+    "sku_id_SURF_026",
+    "sku_id_SURF_027",
+    "sku_id_SURF_029",
+    "sku_id_SURF_030",
+    "sku_id_SURF_031",
+    "sku_id_SURF_035",
+    "sku_id_SURF_036",
+    "target_weekday_1",
+    "target_weekday_2",
+    "target_weekday_3",
+    "target_weekday_4",
+    "target_weekday_5",
+    "target_weekday_6",
+    "target_month_2",
+    "target_month_3",
+    "target_month_4",
+    "target_month_5",
+    "target_month_6",
+    "target_month_7",
+    "target_month_8",
+    "target_month_9",
+    "target_month_10",
+    "target_month_11",
+    "target_month_12",
+    "same_weekday_median",
+    "same_weekday_mean_8",
+    "is_working_saturday",
+    "is_school_holiday",
+    "is_long_weekend",
+    "tourist_activity_index",
+    "school_holiday_unknown",
+    "target_nearby_announced_events",
+    "target_announced_road_closure",
+    "target_announced_metro_restriction",
+    "temp_climate_normal",
+    "temp_open_mean",
+    "precip_open_mm",
+    "wind_open_mean_ms"
+  ],
+  "writeoff_features": {
+    "sales_subset": "boost_events",
+    "additional": [
+      "closing_stock_as_of_qty",
+      "known_receipt_d1_qty",
+      "planned_d2_qty",
+      "waste_as_of_qty",
+      "waste_t_minus_7_qty"
+    ]
+  },
+  "writeoff_settings": {
+    "loss": "poisson",
+    "max_iter": 130,
+    "max_leaf_nodes": 7,
+    "learning_rate": 0.08,
+    "min_samples_leaf": 30,
+    "l2_regularization": 3
+  },
+  "writeoffs_validation_mae_2024": {
+    "zero": 0.4223140495867769,
+    "seasonal_naive": 0.6268595041322315,
+    "boost_poisson": 0.5343678904354537
+  },
+  "writeoffs_selected_by_mae_2024": "zero",
+  "writeoff_policy": "conditional on the original calendar quantity placed for D+2, treated as scenario input",
+  "weather": "climate_1991_2020_and_D_minus_7",
+  "weather_archive": {
+    "status": "not_supplied"
+  },
+  "post_cutoff_perturbation_passed": true,
+  "shared_keys_test": 7300,
+  "shared_keys_sales_validation": 2420,
+  "reuses_previously_explored_synthetic_2025": true,
+  "input_sha256": {
+    "daily.csv": "3a25aa34cd9762a3957d284ac8b9dcdc6429b3eaee6eb97a85a18a7a8885366c",
+    "receipts.csv": "2aed082cb4388c4aae7333efd9c482d8330f9d2f2421fe85f9d52c934eb8b60f",
+    "features_d2.csv": "e3118706809df705b354a0e716d3772d5cf4c8dd49498bdeec9d06379884ae52",
+    "Event_Facts.csv": "e2592875e7c429b66876f200689a0dc6e986e7061aaee185ea510cbb5c3c1c50",
+    "External_Factors.csv": "35f86e5de7bdc761b046fe4186ebc5ddcc5849ba200e19bf12e489b9df0d6126"
+  },
+  "source_sha256": "761da07e3ee63f9b10ef2469676a18f0dc146fdc965db6c9f757ff765bb7a1b0",
+  "versions": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "pandas": "3.0.5",
+    "scipy": "1.17.1",
+    "statsmodels": "0.15.0",
+    "scikit_learn": "1.9.0"
+  }
+}
