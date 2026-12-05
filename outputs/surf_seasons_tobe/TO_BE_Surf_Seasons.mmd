@@ -1,20 +1,63 @@
-flowchart TD
-    B1["Управляющий<br/>Загружает файлы к закрытию D"]:::manager
-    B2["Прототип<br/>Проверяет ключи, поля<br/>и время доступности"]:::system
-    B3["Прототип<br/>Формирует прогноз<br/>продаж на D+2"]:::system
-    B4{"Для расчёта заказа<br/>хватает данных?"}:::system
-    B5["Прототип<br/>Рассчитывает количество<br/>и объясняет рекомендацию"]:::system
-    B6["Прототип<br/>Показывает, какие данные<br/>нужно уточнить"]:::restricted
-    B7["Управляющий<br/>Проверяет таблицу и выбирает<br/>итоговое количество"]:::manager
-    B8["Управляющий<br/>Самостоятельно оформляет<br/>заказ в портале"]:::manager
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 16px
+    lineColor: '#566276'
+    edgeLabelBackground: '#ffffff'
+  themeCSS: |
+    .nodeLabel, .edgeLabel, .cluster-label { font-family: Arial, sans-serif !important; }
+    .nodeLabel p, .edgeLabel p { line-height: 1.3; }
+    .node rect, .node polygon, .cluster rect { filter: none; }
+  flowchart:
+    curve: linear
+    nodeSpacing: 24
+    rankSpacing: 28
+    wrappingWidth: 350
+---
+flowchart LR
+    subgraph Inputs["Закрытие и расчёт"]
+        direction TB
+        Close["<b>Команда кофейни · закрытие D</b><br/>Фиксирует продажи и фактические списания"]:::team
+        Prepare["<b>Управляющий · 23:00 МСК</b><br/>Загружает продажи, пригодные партии<br/>после списаний и поставки в пути"]:::team
+        Validate["<b>Прототип</b><br/>Проверяет вход и время доступности"]:::system
+        Forecast["<b>Автоматически · прогноз D+2</b><br/>Бустинг вместо ручной оценки продаж"]:::auto
+        Enough{"Хватает данных<br/>для заказа?"}:::system
+        Calculate["<b>Автоматически · расчёт заказа</b><br/>FIFO вместо ручного подбора количества.<br/>Учитывает годность, остаток и поставки."]:::auto
+        Missing["Показаны пропуски.<br/>Позицию не включают в заявку."]:::exception
+        Close --> Prepare --> Validate --> Forecast --> Enough
+        Enough -->|Да| Calculate
+        Enough -->|Нет| Missing
+    end
 
-    B1 --> B2 --> B3 --> B4
-    B4 -->|Да| B5
-    B4 -->|Нет| B6
-    B5 --> B7
-    B6 --> B7
-    B7 --> B8
+    subgraph Decision["Решение и отправка"]
+        direction TB
+        Review["<b>Управляющий</b><br/>Проверяет рекомендацию и подтверждает<br/>количество. При правке указывает причину."]:::team
+        Positive{"Количество<br/>больше нуля?"}:::system
+        Zero["Решение 0 в журнале.<br/>Заказ не отправляется."]:::exception
+        Portal["<b>Управляющий</b><br/>Сверяет дубли и вручную<br/>переносит заявку из CSV в портал"]:::team
+        Review --> Positive
+        Positive -->|Да| Portal
+        Positive -->|Нет| Zero
+    end
 
-    classDef manager fill:#EAF5F2,stroke:#206B64,color:#173631
-    classDef system fill:#EAF0F7,stroke:#365C83,color:#1D2D3E
-    classDef restricted fill:#FFF3E2,stroke:#996C36,color:#4B3620
+    subgraph Fact["Приёмка и сверка"]
+        direction TB
+        Supplier["<b>Поставщик</b><br/>Получает заявку и доставляет товар"]:::external
+        Receipt["<b>Команда кофейни · D+2</b><br/>Принимает товар и фиксирует<br/>фактическое количество по позиции"]:::team
+        Actual["<b>Команда кофейни · закрытие D+2</b><br/>Учитывает продажи, остатки и списания"]:::team
+        Compare["<b>Управляющий · архив</b><br/>По дате и SKU сверяет прогноз с продажами,<br/>заявку с поставкой и анализирует списания"]:::team
+        Supplier --> Receipt --> Actual --> Compare
+    end
+
+    Inputs -->|Только рассчитанные позиции| Decision -->|Только отправленный заказ| Fact
+
+    classDef team fill:#edf3fb,stroke:#537095,color:#20344d
+    classDef system fill:#f5f6fa,stroke:#60708a,color:#26354b
+    classDef auto fill:#e2f5ee,stroke:#1d6e57,color:#143d33,stroke-width:2px
+    classDef exception fill:#fff3e2,stroke:#996c36,color:#513d27
+    classDef external fill:#fff7ef,stroke:#aa6e42,color:#513821
+    style Inputs fill:#f8fafc,stroke:#c8d3e2
+    style Decision fill:#f8fafc,stroke:#c8d3e2
+    style Fact fill:#f8fafc,stroke:#c8d3e2

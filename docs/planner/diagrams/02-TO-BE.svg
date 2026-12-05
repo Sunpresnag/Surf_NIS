@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1070" height="1120" viewBox="0 0 1070 1120" font-family="Arial, DejaVu Sans, sans-serif" role="img" aria-labelledby="title desc">
-  <title id="title">Как принимается решение по позиции заказа</title>
-  <desc id="desc">Целевой процесс с локальной ИАС. После проверки файла показан маршрут одного товара от прогноза до решения.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1265" height="1625" viewBox="0 0 1265 1625" font-family="Arial, DejaVu Sans, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Целевой процесс закупки и сверки факта</title>
+  <desc id="desc">Одна позиция заказа от закрытия дня D до сопоставления заявки и прогноза с фактом.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M1 1 L11 6 L1 11 Z" fill="#484e74" stroke="#484e74" stroke-width="1.2" />
@@ -13,169 +13,239 @@
       <circle cx="5" cy="6" r="3.8" fill="#fff" stroke="#946544" stroke-width="1.3" />
     </marker>
   </defs>
-  <rect x="0" y="0" width="1070" height="1120" fill="#fff" />
+  <rect x="0" y="0" width="1265" height="1625" fill="#fff" />
   <text x="27" y="42" text-anchor="start" fill="#282b60" font-size="29" font-weight="650">
-    <tspan x="27" dy="0">Как принимается решение по позиции заказа</tspan>
+    <tspan x="27" dy="0">Целевой процесс закупки и сверки факта</tspan>
   </text>
   <text x="28" y="69" text-anchor="start" fill="#525671" font-size="15" font-weight="450">
-    <tspan x="28" dy="0">Целевой процесс с локальной ИАС. После проверки файла показан маршрут одного товара от прогноза до решения.</tspan>
+    <tspan x="28" dy="0">Одна позиция заказа от закрытия дня D до сопоставления заявки и прогноза с фактом.</tspan>
   </text>
-  <rect x="24" y="88" width="1020" height="985" fill="#fff" stroke="#707497" stroke-width="1.4" />
+  <rect x="24" y="88" width="1020" height="1500" fill="#fff" stroke="#707497" stroke-width="1.4" />
   <rect x="24" y="88" width="1020" height="28" fill="#e9e9f1" />
   <text x="534.0" y="107.12" text-anchor="middle" fill="#282b60" font-size="16" font-weight="620">
-    <tspan x="534.0" dy="0">Кофейня · закрытие дня D</tspan>
+    <tspan x="534.0" dy="0">Кофейня</tspan>
   </text>
-  <rect x="24" y="116" width="408" height="957" fill="none" stroke="#a6a8bb" />
+  <rect x="1092" y="1004" width="145" height="183" fill="#faf9f5" stroke="#707497" stroke-width="1.4" />
+  <text x="1164.5" y="1100.94" text-anchor="middle" fill="#282b60" font-size="17" font-weight="620">
+    <tspan x="1164.5" dy="0">Поставщик</tspan>
+  </text>
+  <rect x="24" y="116" width="408" height="1472" fill="none" stroke="#a6a8bb" />
   <rect x="24" y="116" width="408" height="29" fill="#f0f1f5" />
   <text x="228.0" y="135.3" text-anchor="middle" fill="#282b60" font-size="15" font-weight="600">
-    <tspan x="228.0" dy="0">Управляющий</tspan>
+    <tspan x="228.0" dy="0">Команда кофейни</tspan>
   </text>
-  <rect x="432" y="116" width="612" height="957" fill="none" stroke="#a6a8bb" />
+  <rect x="432" y="116" width="612" height="1472" fill="none" stroke="#a6a8bb" />
   <rect x="432" y="116" width="612" height="29" fill="#f0f1f5" />
   <text x="738.0" y="135.3" text-anchor="middle" fill="#282b60" font-size="15" font-weight="600">
-    <tspan x="738.0" dy="0">Локальная ИАС · Python и SQLite</tspan>
+    <tspan x="738.0" dy="0">Прототип</tspan>
   </text>
   <polyline points="262,201 262,224" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <polyline points="377,255 537,255" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <polyline points="677,286 677,327" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <polyline points="654,350 387,350" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <polyline points="645.0,346.0 639.0,354.0" fill="none" stroke="#484e74" stroke-width="1.5" />
-  <rect x="468" y="325" width="42" height="18" fill="#fff" rx="4" />
-  <text x="489.0" y="338.16" text-anchor="middle" fill="#383d63" font-size="13" font-weight="450">
+  <polyline points="262,286 262,316" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="262,386 262,419" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="377,450 537,450" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="677,481 677,519" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="654,542 387,542" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="645.0,538.0 639.0,546.0" fill="none" stroke="#484e74" stroke-width="1.5" />
+  <rect x="468" y="517" width="42" height="18" fill="#fff" rx="4" />
+  <text x="489.0" y="530.16" text-anchor="middle" fill="#383d63" font-size="13" font-weight="450">
     <tspan x="489.0" dy="0">Нет</tspan>
   </text>
-  <polyline points="137,350 78,350 78,255 147,255" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <polyline points="677,373 677,406" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <rect x="685" y="378" width="35" height="20" fill="#fff" rx="4" />
-  <text x="702.5" y="392.16" text-anchor="middle" fill="#383d63" font-size="13" font-weight="450">
+  <polyline points="137,542 78,542 78,450 147,450" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="677,565 677,599" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <rect x="685" y="570" width="35" height="20" fill="#fff" rx="4" />
+  <text x="702.5" y="584.16" text-anchor="middle" fill="#383d63" font-size="13" font-weight="450">
     <tspan x="702.5" dy="0">Да</tspan>
   </text>
-  <polyline points="677,470 677,515" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <polyline points="700,538 818,538" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <polyline points="709.0,542.0 715.0,534.0" fill="none" stroke="#484e74" stroke-width="1.5" />
-  <rect x="735" y="512" width="43" height="21" fill="#fff" rx="4" />
-  <text x="756.5" y="526.66" text-anchor="middle" fill="#383d63" font-size="13" font-weight="450">
+  <polyline points="677,663 677,705" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="700,728 818,728" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="709.0,732.0 715.0,724.0" fill="none" stroke="#484e74" stroke-width="1.5" />
+  <rect x="735" y="702" width="43" height="21" fill="#fff" rx="4" />
+  <text x="756.5" y="716.66" text-anchor="middle" fill="#383d63" font-size="13" font-weight="450">
     <tspan x="756.5" dy="0">Нет</tspan>
   </text>
-  <polyline points="923,569 923,608" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <polyline points="677,561 677,615" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <rect x="686" y="574" width="35" height="21" fill="#fff" rx="4" />
-  <text x="703.5" y="588.66" text-anchor="middle" fill="#383d63" font-size="13" font-weight="450">
+  <polyline points="923,759 923,785" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="677,751 677,805" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <rect x="686" y="767" width="35" height="21" fill="#fff" rx="4" />
+  <text x="703.5" y="781.66" text-anchor="middle" fill="#383d63" font-size="13" font-weight="450">
     <tspan x="703.5" dy="0">Да</tspan>
   </text>
-  <polyline points="544,647 392,647" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <polyline points="262,679 262,723" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <polyline points="406,755 541,755" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <polyline points="677,787 677,831" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <polyline points="700,854 907,854" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <polyline points="709.0,858.0 715.0,850.0" fill="none" stroke="#484e74" stroke-width="1.5" />
-  <rect x="780" y="829" width="42" height="20" fill="#fff" rx="4" />
-  <text x="801.0" y="843.16" text-anchor="middle" fill="#383d63" font-size="13" font-weight="450">
+  <polyline points="544,837 392,837" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="262,869 262,903" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="406,935 541,935" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="677,967 677,1011" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="700,1034 907,1034" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="709.0,1038.0 715.0,1030.0" fill="none" stroke="#484e74" stroke-width="1.5" />
+  <rect x="780" y="1008" width="42" height="20" fill="#fff" rx="4" />
+  <text x="801.0" y="1022.16" text-anchor="middle" fill="#383d63" font-size="13" font-weight="450">
     <tspan x="801.0" dy="0">Нет</tspan>
   </text>
-  <polyline points="654,854 400,854" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
-  <rect x="476" y="830" width="38" height="19" fill="#fff" rx="4" />
-  <text x="495.0" y="843.66" text-anchor="middle" fill="#383d63" font-size="13" font-weight="450">
+  <polyline points="654,1034 400,1034" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <rect x="476" y="1010" width="38" height="19" fill="#fff" rx="4" />
+  <text x="495.0" y="1023.66" text-anchor="middle" fill="#383d63" font-size="13" font-weight="450">
     <tspan x="495.0" dy="0">Да</tspan>
   </text>
-  <polyline points="262,894 262,955" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="262,1071 262,1111" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="262,1147 262,1189" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="262,1253 262,1290" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="424,1323 518,1323" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="677,1356 677,1439 421,1439" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="262,1476 262,1510" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="400,1052 455,1052 455,1098 1066,1098 1066,1030 1092,1030" fill="none" stroke="#946544" stroke-width="1.9" marker-end="url(#msgarr)" stroke-dasharray="6 4" marker-start="url(#circle)" />
+  <rect x="875" y="1080" width="154" height="19" fill="#fff" rx="4" />
+  <text x="952.0" y="1093.66" text-anchor="middle" fill="#755338" font-size="13" font-weight="450">
+    <tspan x="952.0" dy="0">Заявка из портала</tspan>
+  </text>
+  <polyline points="1092,1140 1066,1140 1066,1166 450,1166 450,1129 280,1129" fill="none" stroke="#946544" stroke-width="1.9" marker-end="url(#msgarr)" stroke-dasharray="6 4" marker-start="url(#circle)" />
+  <rect x="741" y="1146" width="180" height="19" fill="#fff" rx="4" />
+  <text x="831.0" y="1159.66" text-anchor="middle" fill="#755338" font-size="13" font-weight="450">
+    <tspan x="831.0" dy="0">Уведомление о доставке</tspan>
+  </text>
+  <polyline points="838,631 810,631" fill="none" stroke="#397462" stroke-width="1.5" stroke-dasharray="3 4" />
+  <polyline points="1028,633 1038,633 1038,880 760,880 760,869" fill="none" stroke="#397462" stroke-width="1.5" stroke-dasharray="3 4" />
   <circle cx="262.0" cy="184.0" r="15.4" stroke="#42496d" stroke-width="1.7" fill="#fff" />
   <text x="152.0" y="189.48" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
     <tspan x="152.0" dy="0">Закрытие дня D</tspan>
   </text>
-  <rect x="147" y="224" width="230" height="62" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <rect x="130" y="224" width="264" height="62" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
   <text x="262.0" y="250.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
-    <tspan x="262.0" dy="0">Загрузить подготовленные</tspan>
-    <tspan x="262.0" dy="18.3">файлы на дату D</tspan>
+    <tspan x="262.0" dy="0">Закрыть продажи и</tspan>
+    <tspan x="262.0" dy="18.3">фактические списания</tspan>
   </text>
-  <rect x="537" y="224" width="280" height="62" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
-  <text x="677.0" y="250.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+  <rect x="118" y="316" width="288" height="70" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="262.0" y="337.5" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="262.0" dy="0">Сформировать снимок пригодных</tspan>
+    <tspan x="262.0" dy="18.3">партий после списаний</tspan>
+    <tspan x="262.0" dy="18.3">и сверить поставки в пути</tspan>
+  </text>
+  <rect x="147" y="419" width="230" height="62" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="262.0" y="445.65000000000003" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="262.0" dy="0">Загрузить продажи и снимок</tspan>
+    <tspan x="262.0" dy="18.3">на дату закрытия D</tspan>
+  </text>
+  <rect x="537" y="419" width="280" height="62" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="677.0" y="445.65000000000003" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
     <tspan x="677.0" dy="0">Проверить поля, коды товаров,</tspan>
     <tspan x="677.0" dy="18.3">даты и время доступности</tspan>
   </text>
-  <polyline points="677.0,327 700,350.0 677.0,373 654,350.0 677.0,327" fill="none" stroke="#6e6642" stroke-width="1.5" />
-  <polyline points="671.0,356.0 683.0,344.0" fill="none" stroke="#6e6642" stroke-width="2.2" />
-  <polyline points="671.0,344.0 683.0,356.0" fill="none" stroke="#6e6642" stroke-width="2.2" />
-  <text x="785.0" y="352.48" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
+  <polyline points="677.0,519 700,542.0 677.0,565 654,542.0 677.0,519" fill="none" stroke="#6e6642" stroke-width="1.5" />
+  <polyline points="671.0,548.0 683.0,536.0" fill="none" stroke="#6e6642" stroke-width="2.2" />
+  <polyline points="671.0,536.0 683.0,548.0" fill="none" stroke="#6e6642" stroke-width="2.2" />
+  <text x="785.0" y="544.48" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
     <tspan x="785.0" dy="0">Файл корректен?</tspan>
   </text>
-  <rect x="137" y="318" width="250" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
-  <text x="262.0" y="345.65000000000003" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+  <rect x="137" y="510" width="250" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="262.0" y="537.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
     <tspan x="262.0" dy="0">Исправить строки</tspan>
     <tspan x="262.0" dy="18.3">по сообщению проверки</tspan>
   </text>
-  <rect x="544" y="406" width="266" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
-  <text x="677.0" y="433.65000000000003" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
-    <tspan x="677.0" dy="0">Сформировать прогноз продаж</tspan>
-    <tspan x="677.0" dy="18.3">по товару на D+2</tspan>
+  <rect x="544" y="599" width="266" height="64" rx="10" fill="#e2f5ee" stroke="#397462" stroke-width="1.7" />
+  <text x="677.0" y="626.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="677.0" dy="0">Автоматически прогнозировать</tspan>
+    <tspan x="677.0" dy="18.3">продажи на D+2 бустингом</tspan>
   </text>
-  <polyline points="677.0,515 700,538.0 677.0,561 654,538.0 677.0,515" fill="none" stroke="#6e6642" stroke-width="1.5" />
-  <polyline points="671.0,544.0 683.0,532.0" fill="none" stroke="#6e6642" stroke-width="2.2" />
-  <polyline points="671.0,532.0 683.0,544.0" fill="none" stroke="#6e6642" stroke-width="2.2" />
-  <text x="548.0" y="533.94" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
+  <polyline points="677.0,705 700,728.0 677.0,751 654,728.0 677.0,705" fill="none" stroke="#6e6642" stroke-width="1.5" />
+  <polyline points="671.0,734.0 683.0,722.0" fill="none" stroke="#6e6642" stroke-width="2.2" />
+  <polyline points="671.0,722.0 683.0,734.0" fill="none" stroke="#6e6642" stroke-width="2.2" />
+  <text x="548.0" y="723.94" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
     <tspan x="548.0" dy="0">Хватает данных</tspan>
     <tspan x="548.0" dy="17.08">для заказа?</tspan>
   </text>
-  <rect x="818" y="508" width="210" height="61" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
-  <text x="923.0" y="534.15" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
-    <tspan x="923.0" dy="0">Показать прогноз</tspan>
-    <tspan x="923.0" dy="18.3">и недостающие данные</tspan>
+  <rect x="818" y="697" width="210" height="62" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="923.0" y="723.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="923.0" dy="0">Показать, что не хватает,</tspan>
+    <tspan x="923.0" dy="18.3">и доступный прогноз</tspan>
   </text>
-  <circle cx="923.0" cy="624.0" r="14.4" stroke="#42496d" stroke-width="3.5" fill="#fff" />
-  <text x="924.5" y="659.94" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
+  <circle cx="923.0" cy="801.0" r="14.4" stroke="#42496d" stroke-width="3.5" fill="#fff" />
+  <text x="924.5" y="836.94" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
     <tspan x="924.5" dy="0">Рекомендация</tspan>
     <tspan x="924.5" dy="17.08">недоступна</tspan>
   </text>
-  <rect x="544" y="615" width="266" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
-  <text x="677.0" y="642.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
-    <tspan x="677.0" dy="0">Рассчитать заказ с учётом</tspan>
-    <tspan x="677.0" dy="18.3">годности и поставок в пути</tspan>
+  <rect x="544" y="805" width="266" height="64" rx="10" fill="#e2f5ee" stroke="#397462" stroke-width="1.7" />
+  <text x="677.0" y="832.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="677.0" dy="0">Автоматически рассчитать</tspan>
+    <tspan x="677.0" dy="18.3">количество по FIFO</tspan>
   </text>
-  <rect x="132" y="615" width="260" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
-  <text x="262.0" y="642.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
-    <tspan x="262.0" dy="0">Проверить рекомендацию,</tspan>
-    <tspan x="262.0" dy="18.3">выбрать количество</tspan>
+  <rect x="132" y="805" width="260" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="262.0" y="832.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="262.0" dy="0">Проверить рекомендацию</tspan>
+    <tspan x="262.0" dy="18.3">и выбрать количество</tspan>
   </text>
-  <rect x="119" y="723" width="287" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
-  <text x="262.5" y="750.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
-    <tspan x="262.5" dy="0">Подтвердить выбор; при</tspan>
-    <tspan x="262.5" dy="18.3">корректировке указать причину</tspan>
+  <rect x="119" y="903" width="287" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="262.5" y="930.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="262.5" dy="0">Подтвердить выбор. При правке</tspan>
+    <tspan x="262.5" dy="18.3">указать причину</tspan>
   </text>
-  <rect x="541" y="723" width="272" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
-  <text x="677.0" y="750.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
-    <tspan x="677.0" dy="0">Сохранить рекомендацию,</tspan>
+  <rect x="541" y="903" width="272" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="677.0" y="930.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="677.0" dy="0">Зафиксировать рекомендацию,</tspan>
     <tspan x="677.0" dy="18.3">решение и причину в журнале</tspan>
   </text>
-  <polyline points="677.0,831 700,854.0 677.0,877 654,854.0 677.0,831" fill="none" stroke="#6e6642" stroke-width="1.5" />
-  <polyline points="671.0,860.0 683.0,848.0" fill="none" stroke="#6e6642" stroke-width="2.2" />
-  <polyline points="671.0,848.0 683.0,860.0" fill="none" stroke="#6e6642" stroke-width="2.2" />
-  <text x="748.0" y="892.44" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
-    <tspan x="748.0" dy="0">Выбрано больше</tspan>
-    <tspan x="748.0" dy="17.08">нуля?</tspan>
+  <polyline points="677.0,1011 700,1034.0 677.0,1057 654,1034.0 677.0,1011" fill="none" stroke="#6e6642" stroke-width="1.5" />
+  <polyline points="671.0,1040.0 683.0,1028.0" fill="none" stroke="#6e6642" stroke-width="2.2" />
+  <polyline points="671.0,1028.0 683.0,1040.0" fill="none" stroke="#6e6642" stroke-width="2.2" />
+  <text x="762.5" y="1071.44" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
+    <tspan x="762.5" dy="0">Выбрано больше</tspan>
+    <tspan x="762.5" dy="17.08">нуля?</tspan>
   </text>
-  <circle cx="923.0" cy="854.0" r="14.4" stroke="#42496d" stroke-width="3.5" fill="#fff" />
-  <text x="924.5" y="898.94" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
+  <circle cx="923.0" cy="1034.0" r="14.4" stroke="#42496d" stroke-width="3.5" fill="#fff" />
+  <text x="924.5" y="988.94" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
     <tspan x="924.5" dy="0">Нулевое решение</tspan>
     <tspan x="924.5" dy="17.08">остаётся в журнале</tspan>
   </text>
-  <rect x="125" y="820" width="275" height="74" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
-  <text x="262.5" y="843.5" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
-    <tspan x="262.5" dy="0">Сверить отсутствие дубля,</tspan>
-    <tspan x="262.5" dy="18.3">перенести количество из CSV</tspan>
-    <tspan x="262.5" dy="18.3">в действующий портал</tspan>
+  <rect x="125" y="997" width="275" height="74" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="262.5" y="1020.5" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="262.5" dy="0">Сверить дубли и вручную</tspan>
+    <tspan x="262.5" dy="18.3">перенести заявку из CSV</tspan>
+    <tspan x="262.5" dy="18.3">в портал поставщика</tspan>
   </text>
-  <circle cx="262.0" cy="972.0" r="15.4" stroke="#42496d" stroke-width="3.5" fill="#fff" />
-  <text x="261.0" y="1015.48" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
-    <tspan x="261.0" dy="0">Заказ оформлен</tspan>
+  <circle cx="262.0" cy="1129.0" r="16.4" stroke="#42496d" stroke-width="1.7" fill="#fff" />
+  <circle cx="262.0" cy="1129.0" r="13.1" stroke="#42496d" fill="none" stroke-width="1.3" />
+  <rect x="255.0" y="1124.0" width="14" height="10" stroke="#42496d" fill="none" />
+  <polyline points="255.0,1124.0 262.0,1129.0 269.0,1124.0" fill="none" stroke="#42496d" />
+  <text x="140.5" y="1132.98" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
+    <tspan x="140.5" dy="0">Поставка прибыла</tspan>
   </text>
-  <rect x="515" y="950" width="443" height="78" fill="#f5f4ed" rx="6" />
-  <polyline points="521,950 515,950 515,1028 521,1028" fill="none" stroke="#908465" stroke-width="1.5" />
-  <text x="525" y="967" text-anchor="start" fill="#605b4e" font-size="13" font-weight="450">
-    <tspan x="525" dy="0">Сценарий D+2: срез в 23:00 МСК.</tspan>
-    <tspan x="525" dy="15.86">Ожидаемая приёмка через два дня в 11:00 МСК.</tspan>
-    <tspan x="525" dy="15.86">Один файл может содержать несколько товаров.</tspan>
+  <rect x="108" y="1189" width="308" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="262.0" y="1216.6499999999999" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="262.0" dy="0">Принять поставку и записать</tspan>
+    <tspan x="262.0" dy="18.3">количество по SKU и расхождения</tspan>
   </text>
-  <text x="28" y="1102" text-anchor="start" fill="#61647c" font-size="13" font-weight="450">
-    <tspan x="28" dy="0">Основание: рабочий отчёт НИС, § 2.2.2, § 2.3.1; реализация и контрольные сценарии в surf_seasons_ias и surf_seasons_ias_demo.</tspan>
+  <rect x="100" y="1290" width="324" height="66" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="262.0" y="1318.6499999999999" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="262.0" dy="0">Закрыть D+2, учесть продажи,</tspan>
+    <tspan x="262.0" dy="18.3">остатки и списания. Загрузить факт.</tspan>
+  </text>
+  <rect x="518" y="1290" width="318" height="66" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="677.0" y="1318.6499999999999" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="677.0" dy="0">Связать данные архива</tspan>
+    <tspan x="677.0" dy="18.3">по дате и SKU</tspan>
+  </text>
+  <rect x="103" y="1403" width="318" height="73" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="262.0" y="1426.0" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="262.0" dy="0">Сверить прогноз с продажами,</tspan>
+    <tspan x="262.0" dy="18.3">заказ с приёмкой и проверить</tspan>
+    <tspan x="262.0" dy="18.3">фактические списания</tspan>
+  </text>
+  <circle cx="262.0" cy="1527.0" r="15.4" stroke="#42496d" stroke-width="3.5" fill="#fff" />
+  <text x="262.0" y="1565.48" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
+    <tspan x="262.0" dy="0">Факт сопоставлен</tspan>
+  </text>
+  <rect x="838" y="566" width="190" height="84" fill="#eaf5ee" rx="6" />
+  <polyline points="844,566 838,566 838,650 844,650" fill="none" stroke="#397462" stroke-width="1.5" />
+  <text x="848" y="583" text-anchor="start" fill="#605b4e" font-size="13" font-weight="450">
+    <tspan x="848" dy="0">Автоматизация вместо</tspan>
+    <tspan x="848" dy="15.86">ручной оценки</tspan>
+    <tspan x="848" dy="15.86">Бустинг — прогноз</tspan>
+    <tspan x="848" dy="15.86">FIFO — количество</tspan>
+  </text>
+  <rect x="519" y="1191" width="439" height="77" fill="#f5f4ed" rx="6" />
+  <polyline points="525,1191 519,1191 519,1268 525,1268" fill="none" stroke="#908465" stroke-width="1.5" />
+  <text x="529" y="1208" text-anchor="start" fill="#605b4e" font-size="13" font-weight="450">
+    <tspan x="529" dy="0">Учебный график D+2</tspan>
+    <tspan x="529" dy="15.86">Заказ после закрытия D в 23:00 МСК.</tspan>
+    <tspan x="529" dy="15.86">Поставка через два календарных дня в 11:00 МСК.</tspan>
+  </text>
+  <text x="28" y="1607" text-anchor="start" fill="#61647c" font-size="13" font-weight="450">
+    <tspan x="28" dy="0">Surf Coffee Seasons · НИС. Основание: рабочий отчёт НИС, § 2.2.2 и § 2.3.1, сценарий D+2.</tspan>
   </text>
 </svg>
