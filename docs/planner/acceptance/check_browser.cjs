@@ -250,6 +250,94 @@ async function checkBrowser(page, address, {checkBoost=false}={}) {
     result.H12={before:before.forecast,withFuture:withFuture.forecast,changed:changed.forecast,trainingRows:changed.trainingRows,
       sparseBoost:null,sparseMedian:5,file:boostFile.file};
   }
+
+  await el('#history-tab').click();
+  const fileInput=el('#history-files');
+  const historyUpload=files=>fileInput.setInputFiles(files.map(([name,contents])=>({
+    name,mimeType:'text/csv',buffer:Buffer.from(contents)
+  })));
+  const oldForecast=[
+    'Дата закрытия;Дата прогноза;Артикул;Прогноз продаж, шт.;Наблюдений;Статус',
+    '2025-03-31;2025-04-02;A;2,5;4;Рассчитан'
+  ].join('\n');
+  const historySources=[[orderFile.file,'\uFEFF'+orderFile.contents],['old-sales-forecast.csv',oldForecast]];
+  const actuals=[
+    'date;sku;quantity;received_qty;wasted_qty;closing_stock_qty',
+    '2025-01-01;SURF_004;4;3;0;1',
+    '2025-04-02;A;0;;;'
+  ].join('\n');
+  const metric=name=>text(`#history-metrics [data-metric="${name}"] [data-role=value]`);
+  const methodMetric=(method,name)=>text(`#history-method-rows tr[data-method="${method}"] [data-role="${name}"]`);
+  const historyPairCounts=()=>Promise.all(['order_export','median_4_weekdays'].map(method=>methodMetric(method,'pairs')));
+  const historySku=el('#history-sku');
+  const historyRow=(date,sku)=>`#history-rows tr[data-date="${date}"][data-sku="${sku}"]`;
+  const orderEvidence=historyRow('2025-01-01','SURF_004');
+  const medianEvidence=historyRow('2025-04-02','A');
+  await historyUpload(historySources);
+  await el('#history-status[data-state=success]').waitFor();
+  await el(orderEvidence).waitFor();
+  const rowsWithoutFacts=await el('#history-rows tr').count();
+  assert(rowsWithoutFacts>1 && (await historyPairCounts()).join('|')==='0|0' && await text(`${orderEvidence} [data-role=actual]`)==='—',
+    'H13: импортированные расчёты ошибочно получили факт');
+  await historyUpload([['newly-arrived-sales.csv',actuals]]);
+  await el('#history-status[data-state=success]').waitFor();
+  assert((await historyPairCounts()).join('|')==='1|1' && await el('#history-rows tr').count()===rowsWithoutFacts,
+    'H13: факт задублировал строки расчётов или создал неверные пары');
+  assert(await text(`${orderEvidence} [data-role=actual]`)==='4' && await text(`${orderEvidence} [data-role=received]`)==='3' &&
+    await text(`${orderEvidence} [data-role=wasted]`)==='0' && await text(`${medianEvidence} [data-role=actual]`)==='0',
+    'H13: расчёты сопоставились с неверным фактом');
+  assert(await methodMetric('median_4_weekdays','wape')==='—',
+    'H13: WAPE получил значение при нулевом знаменателе');
+  assert(await el('#history-sales-chart svg').count()===1 && await el('#history-order-chart svg').count()===1,
+    'H13: архив с фактами остался без графиков');
+  const historyMethod=el('#history-method');
+  await historyMethod.selectOption('median_4_weekdays');
+  assert(await el('#history-method-rows tr').count()===1 && await metric('mae')==='2,5','H13: фильтр метода не обновил показатели');
+  await historyMethod.selectOption('');
+
+  await historySku.selectOption('SURF_004');
+  assert(await metric('pairs')==='1' && await metric('mae')==='1,17','H13: прогноз 2,83 и факт 4 не сопоставились');
+  assert(await metric('recommended')==='4' && await metric('approved')==='3','H13: импорт потерял рекомендацию или решение управляющего');
+  assert(compact(await methodMetric('order_export','wape'))==='29,25%',
+    'H13: неверное WAPE для импортированного заказа');
+  await historySku.selectOption('SURF_018');
+  assert(await metric('pairs')==='0' && await text(`${historyRow('2025-01-01','SURF_018')} [data-role=actual]`)==='—',
+    'H13: отсутствующий факт выдан за нулевую продажу');
+  await historySku.selectOption('');
+  for (const selector of ['#history-from','#history-through']) {
+    await el(selector).fill('2025-04-02');
+    await el(selector).dispatchEvent('change');
+  }
+  assert(await metric('pairs')==='1' && await metric('sold')==='0' && await metric('mae')==='2,5','H13: нулевой факт не учтён в сравнении');
+  for (const selector of ['#history-from','#history-through']) {
+    await el(selector).fill('');
+    await el(selector).dispatchEvent('change');
+  }
+  await historyUpload([...historySources,['newly-arrived-sales.csv',actuals]]);
+  await el('#history-status[data-state=success]').waitFor();
+  assert((await text('#history-status')).includes('Новых строк: 0') && (await historyPairCounts()).join('|')==='1|1' &&
+    await el('#history-rows tr').count()===rowsWithoutFacts,
+    'H13: повторный импорт увеличил архив');
+  await historyUpload([['invalid-sales.csv','date;sku;quantity\n2025-01-01;SURF_004;-1']]);
+  await el('#history-status[data-state=error]').waitFor();
+  assert((await historyPairCounts()).join('|')==='1|1' && await el('#history-rows tr').count()===rowsWithoutFacts,
+    'H13: ошибка файла изменила сохранённые расчёты');
+
+  await page.reload();
+  await el('#history-tab[aria-selected=true]').waitFor();
+  assert((await historyPairCounts()).join('|')==='1|1','H13: перезагрузка потеряла архивные пары');
+  await historySku.selectOption('SURF_004');
+  assert(await metric('mae')==='1,17','H13: архив не восстановился после перезагрузки');
+  const historyFile=await downloadFrom('#history-export');
+  const [historyColumns,...archiveRows]=historyFile.contents.trim().split(/\r?\n/).map(line=>line.replaceAll('"','').split(';'));
+  const filteredRow=Object.fromEntries(historyColumns.map((column,index)=>[column,archiveRows[0]?.[index]]));
+  const expectedArchive={date:'2025-01-01',sku:'SURF_004',method:'order_export',forecast:'2.83',sold_qty:'4',recommended_qty:'4',
+    ordered_qty:'3',received_qty:'3',wasted_qty:'0',unmet_demand_qty:'',absolute_error:'1.17',reason:'Контрольная корректировка'};
+  assert(historyFile.file==='surf-history.csv' && archiveRows.length===1 &&
+    Object.entries(expectedArchive).every(([key,value])=>filteredRow[key]===value),'H13: выгрузка не соответствует отфильтрованной строке архива');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth)===390,'H13: архив расширяет мобильную страницу');
+  assert(errors.length===0,'H13: ошибки браузера при импорте архива');
+  result.H13={rows:rowsWithoutFacts,paired:2,sku:'SURF_004',mae:1.17,zeroFact:0,reloaded:true,file:historyFile.file};
   return result;
 }
 module.exports=checkBrowser;

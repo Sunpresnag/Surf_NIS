@@ -22,6 +22,7 @@
         <button type="button" class="tab" id="plan-tab" role="tab" aria-controls="plan" aria-selected="true">Заказ</button>
         <button type="button" class="tab" id="results-tab" role="tab" aria-controls="results" aria-selected="false" tabindex="-1">Сравнение методик</button>
         <button type="button" class="tab" id="forecast-tab" role="tab" aria-controls="own-sales" aria-selected="false" tabindex="-1">Прогноз по CSV</button>
+        <button type="button" class="tab" id="history-tab" role="tab" aria-controls="history" aria-selected="false" tabindex="-1">История</button>
       </nav>
       <ol class="order-steps" id="order-steps" aria-label="Этапы подготовки заказа">
         <li>Прогноз продаж <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-arrow-right"/></svg></li>
@@ -33,6 +34,8 @@
   <script type="application/json" id="minmax-json">[[MINMAX]]</script>
   <script type="application/json" id="sales-example-json">[[SALESEXAMPLE]]</script>
   <script type="application/json" id="planning-json">[[PLANNING]]</script>
+  <script type="application/json" id="history-examples-json">[[HISTORYEXAMPLES]]</script>
+  <script>[[HISTORYDATA]]</script>
   <main class="wrap">
     <section id="plan" role="tabpanel" aria-labelledby="plan-tab">
       <div class="hero">
@@ -90,6 +93,7 @@
       </header>
       [[OWN]]
     </section>
+    <section id="history" role="tabpanel" aria-labelledby="history-tab" hidden>[[HISTORY]]</section>
     <footer class="foot">
       <p>Surf Coffee Seasons · учебные данные · время московское</p>
       <div><button type="button" class="textbtn" id="sales-open">Прогноз по своему CSV</button><button type="button" class="textbtn" id="sources-open">Источники</button></div>

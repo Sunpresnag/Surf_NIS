@@ -6,7 +6,7 @@
  const products = new Map(planning.products.map(p => [p.sku_id,p]));
  const days = new Map(planning.days.map(d => [d.target_date,d]));
  const dateKeys = [...days.keys()].sort();
- const sections = {plan:'plan',results:'results',forecast:'own-sales'};
+ const sections = {plan:'plan',results:'results',forecast:'own-sales',history:'history'};
  const views = Object.keys(sections);
  const valid = row => row.recommended_order_qty !== null;
  const risk = row => valid(row) && row.shortage_before_delivery > 1e-9;

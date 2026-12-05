@@ -1,0 +1,706 @@
+<style>
+#history-lab { display: grid; gap: clamp(14px, 1.65vw, 23px); min-width: 0; color: var(--sf-ink) }
+#history-lab h1 { font-size: clamp(2.1rem, 3.8vw, 3.55rem); line-height: 1.07; letter-spacing: -.05em; font-weight: 720 }
+#history-lab h2 { font-size: clamp(1.13rem, 1.62vw, 1.45rem); line-height: 1.2; letter-spacing: -.025em }
+#history-lab [hidden] { display: none !important }
+#history-lab .hx-head { padding: clamp(25px, 3vw, 43px) clamp(0px, 1vw, 16px) 2px; display: grid; gap: 8px }
+#history-lab .hx-head p { color: var(--sf-muted); font-size: clamp(.98rem, 1.45vw, 1.23rem) }
+#history-lab .hx-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 17px }
+#history-lab .hx-panel { min-width: 0; padding: clamp(13px, 1.7vw, 24px); border: 1px solid var(--sf-line); border-radius: 17px; background: var(--sf-surface) }
+#history-lab .hx-import, #history-lab .hx-report, #history-lab .hx-filters, #history-lab .hx-evidence, #history-lab .hx-methods { display: grid; gap: 12px; min-width: 0 }
+#history-lab .hx-primary { border: 1px solid var(--sf-accent); border-radius: 10px; background: var(--sf-accent); color: #fff; padding: 8px 14px; min-height: 42px; font-size: .92rem; font-weight: 570 }
+#history-lab .hx-primary:hover:enabled { background: #4b388f }
+#history-lab .hx-quiet { color: var(--sf-muted); font-size: .89rem; line-height: 1.45 }
+#history-lab .hx-status { overflow-wrap: anywhere; color: var(--sf-muted); font-size: .9rem }
+#history-lab .hx-status:empty { display: none }
+#history-lab .hx-status[data-state="error"] { color: var(--sf-warning) }
+#history-lab .hx-format summary { color: var(--sf-accent); font-weight: 560 }
+#history-lab .hx-format ul { margin: 8px 0 0; padding-left: 20px; font-size: .89rem }
+#history-lab .hx-format li + li { margin-top: 5px }
+#history-lab .hx-format code { overflow-wrap: anywhere }
+#history-lab .hx-preview { background: var(--sf-lavender); color: var(--sf-accent); padding: 12px 15px; border-radius: 11px; font-size: .92rem }
+#history-lab .hx-controls { display: grid; grid-template-columns: repeat(2, minmax(110px, 1fr)) repeat(2, minmax(150px, 1.35fr)); gap: 9px 16px }
+#history-lab .hx-controls label { display: grid; gap: 4px; min-width: 0; color: var(--sf-muted); font-size: .81rem }
+#history-lab select, #history-lab input[type="date"] { width: 100%; min-width: 0; padding: 7px 9px; border: 1px solid var(--sf-line); border-radius: 8px; background: #fffdfc; color: var(--sf-ink); font-size: .95rem }
+#history-lab .hx-metrics { display: grid; grid-template-columns: repeat(var(--hx-columns, 5), minmax(0, 1fr)); gap: 8px }
+#history-lab .hx-metrics[data-count="6"] { --hx-columns: 3 }
+#history-lab .hx-metrics:is([data-count="7"], [data-count="8"]) { --hx-columns: 4 }
+#history-lab .hx-kpi { min-width: 0; padding: 9px 11px; border: 1px solid var(--sf-line); border-radius: 11px; background: var(--sf-wash) }
+#history-lab .hx-kpi span, #history-lab .hx-kpi small { display: block; color: var(--sf-muted); font-size: .79rem; line-height: 1.22 }
+#history-lab .hx-kpi strong { display: block; margin-top: 3px; font-size: clamp(1.2rem, 2.2vw, 1.8rem); line-height: 1.2; letter-spacing: -.035em; overflow-wrap: anywhere }
+#history-lab .hx-kpi small { margin-top: 3px }
+#history-lab .hx-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+#history-lab .hx-chart-card { min-width: 0; display: grid; align-content: start; gap: 8px }
+#history-lab .hx-chart-card label { display: flex; align-items: center; gap: 9px; color: var(--sf-muted); font-size: .82rem }
+#history-lab .hx-chart-card label select { max-width: 300px; padding-block: 4px }
+#history-lab .hx-graph { min-height: 84px }
+#history-lab .hx-graph svg { display: block; width: 100%; height: auto; overflow: visible }
+#history-lab .hx-graph text { fill: var(--sf-muted); font-size: 11px }
+#history-lab .hx-axis { stroke: var(--sf-line); vector-effect: non-scaling-stroke }
+#history-lab .hx-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0; padding: 0; list-style: none; color: var(--sf-muted); font-size: .8rem }
+#history-lab .hx-legend li { display: flex; align-items: center; gap: 6px }
+#history-lab .hx-legend i { width: 14px; height: 3px; border-radius: 2px; background: var(--hx-series); flex-shrink: 0 }
+#history-lab .hx-table { min-width: 0; max-width: 100%; overflow: auto; border: 1px solid var(--sf-line); border-radius: 10px }
+#history-lab table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums }
+#history-lab :is(th, td) { padding: 7px 9px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--sf-line) }
+#history-lab th { background: var(--sf-wash); color: var(--sf-muted); font-weight: 600 }
+#history-lab tbody tr:last-child td { border-bottom: 0 }
+#history-lab .hx-evidence table { min-width: 740px }
+#history-lab .hx-evidence td:nth-child(2) { min-width: 114px; overflow-wrap: anywhere }
+#history-lab .hx-meta { min-width: 132px; overflow-wrap: anywhere }
+#history-lab .hx-meta summary { color: var(--sf-accent) }
+#history-lab .hx-meta p { margin-block: 3px; white-space: pre-wrap }
+#history-lab .hx-empty { padding-block: 30px; text-align: center; color: var(--sf-muted) }
+@media (max-width: 850px) {
+  #history-lab .hx-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  #history-lab .hx-charts { grid-template-columns: 1fr }
+}
+@media (max-width: 640px) {
+  #history-lab .hx-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  #history-lab .hx-graph text { font-size: 15px }
+  #history-lab .hx-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 10px }
+  #history-lab .hx-actions { gap: 6px 12px }
+}
+</style>
+<div id="history-lab">
+  <header class="hx-head">
+    <h1 id="history-title" tabindex="-1">Архив расчётов</h1>
+    <p>Соберите прошлые прогнозы, заявки и фактические данные для одной кофейни.</p>
+  </header>
+  <section class="hx-panel hx-import" aria-labelledby="history-import-title">
+    <h2 id="history-import-title">Загрузить данные</h2>
+    <div class="hx-actions">
+      <button class="hx-primary" id="history-open" type="button">Выбрать CSV</button>
+      <input id="history-files" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" multiple hidden>
+      <button class="low-link" id="history-demo" type="button">Открыть учебный пример</button>
+      <button class="low-link" id="history-saved" type="button" hidden>Вернуться к своим данным</button>
+      <button class="low-link" id="history-template" type="button">Скачать образец CSV</button>
+    </div>
+    <p class="hx-quiet">Выберите один или несколько CSV. История хранится в браузере.</p>
+    <p class="hx-status" id="history-status" role="status" aria-live="polite"></p>
+    <details class="hx-format" id="history-format">
+      <summary>Поддерживаемые выгрузки и образцы</summary>
+      <ul>
+        <li>Архивные прогнозы из вкладки «Прогноз по CSV» и прежние выгрузки прогноза по дате и артикулу.</li>
+        <li>Заявки из «Заказа» с рекомендованным и итоговым количеством.</li>
+        <li>Фактические продажи <code>date;sku;quantity</code> или дневная сводка с <code>sold_qty, received_qty, wasted_qty, unmet_demand_qty</code>. Ноль означает известное значение.</li>
+        <li>До 16 МБ на файл, 32 МБ на пакет и 250 000 архивных записей в браузере.</li>
+      </ul>
+      <div class="hx-actions" id="history-samples"></div>
+    </details>
+  </section>
+  <p class="hx-preview" id="history-preview" hidden>Открыт учебный пример. Эти строки показаны отдельно от сохранённой истории.</p>
+  <div class="hx-panel hx-empty" id="history-empty">Загрузите архивные CSV или откройте учебный пример.</div>
+  <div class="hx-report" id="history-report" hidden>
+    <section class="hx-panel hx-filters" aria-labelledby="history-filter-title">
+      <h2 id="history-filter-title">Период и показатели</h2>
+      <div class="hx-controls">
+        <label>С <input id="history-from" type="date"></label>
+        <label>По <input id="history-through" type="date"></label>
+        <label>Артикул <select id="history-sku"></select></label>
+        <label>Метод прогноза <select id="history-method"></select></label>
+      </div>
+      <p class="hx-status" id="history-filter-status" role="status"></p>
+      <p class="hx-quiet" id="history-coverage"></p>
+      <div class="hx-metrics" id="history-metrics" aria-label="Итоги по фильтрам"></div>
+    </section>
+    <div class="hx-charts" id="history-charts">
+      <section class="hx-panel hx-chart-card" aria-labelledby="history-sales-title">
+        <h2 id="history-sales-title">Продажи и прогноз по дням</h2>
+        <label id="history-chart-method-label" hidden>Метод на графике <select id="history-chart-method"></select></label>
+        <p class="hx-quiet" id="history-sales-note"></p>
+        <div class="hx-graph" id="history-sales-chart"></div>
+        <ul class="hx-legend" id="history-sales-legend"></ul>
+      </section>
+      <section class="hx-panel hx-chart-card" aria-labelledby="history-order-title">
+        <h2 id="history-order-title">Движение заказов по дням</h2>
+        <p class="hx-quiet">Количество в штуках на дату поставки. Пропуски остаются разрывами.</p>
+        <div class="hx-graph" id="history-order-chart"></div>
+        <ul class="hx-legend" id="history-order-legend"></ul>
+      </section>
+    </div>
+    <section class="hx-panel hx-methods" id="history-comparison" aria-labelledby="history-comparison-title" hidden>
+      <h2 id="history-comparison-title">Точность архивных прогнозов</h2>
+      <p class="hx-quiet">MAE и WAPE считаются по строкам с прогнозом и фактом для каждого метода. Число пар показывает покрытие. При разном числе пар ошибки могут относиться к разным товарам и датам.</p>
+      <div class="hx-table"><table aria-label="Сравнение методов прогноза"><thead><tr><th scope="col">Метод</th><th scope="col">Прогнозов</th><th scope="col">Пар с фактом</th><th scope="col">MAE, шт.</th><th scope="col">WAPE</th></tr></thead><tbody id="history-method-rows"></tbody></table></div>
+    </section>
+    <section class="hx-panel hx-evidence" aria-labelledby="history-evidence-title">
+      <h2 id="history-evidence-title">Строки архива</h2>
+      <div class="hx-actions">
+        <button class="low-link" id="history-export" type="button">Скачать строки CSV</button>
+      </div>
+      <p class="hx-quiet" id="history-row-count"></p>
+      <div class="hx-table" tabindex="0" aria-label="Таблица строк архива с горизонтальной прокруткой">
+        <table aria-label="Строки архива"><thead><tr>
+          <th scope="col">Дата</th><th scope="col">Артикул</th><th scope="col">Прогноз</th><th scope="col">Продажи</th>
+          <th scope="col">Рекомендация</th><th scope="col">К заказу</th><th scope="col">Принято</th><th scope="col">Списано</th>
+          <th scope="col">Дефицит</th><th scope="col">Детали</th>
+        </tr></thead><tbody id="history-rows"></tbody></table>
+      </div>
+      <button class="low-link" id="history-more" type="button" hidden>Показать ещё строки</button>
+    </section>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const STORE = 'archive';
+  const STORE_KEY = 'records';
+  const DAY_MS = 86400000;
+  const ROW_LIMIT = 100;
+  const MIB = 1024 * 1024;
+  const ARCHIVE_LIMIT = 250000;
+  const NUMBER = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
+  const AXIS_NUMBER = new Intl.NumberFormat('ru-RU', {notation: 'compact', maximumFractionDigits: 1});
+  const PERCENT = new Intl.NumberFormat('ru-RU', {style: 'percent', maximumFractionDigits: 2});
+  const SORT = new Intl.Collator('ru', {numeric: true});
+  const METHOD = {
+    boosting_calendar: 'Бустинг с календарём', boosting_events: 'Бустинг с событиями',
+    median: 'Медиана', weekday_median: 'Медиана дня недели', legacy_median: 'Архивная медиана',
+    median_4_weekdays: 'Медиана четырёх дней недели', order_export: 'Прогноз из заявки',
+    seasonal_naive: 'Недельный перенос', last_closed_sales: 'Продажи на закрытии',
+    sarima: 'Недельная SARIMA', poisson_glm: 'Пуассоновская регрессия',
+    boosting: 'Градиентный бустинг', boost_history: 'Бустинг по истории',
+    boost_history_calendar: 'Бустинг с календарём', boost_events: 'Бустинг с событиями',
+    boost_weather: 'Бустинг с погодным прокси', hybrid: 'Гибрид SARIMA и бустинга',
+    min_max: 'Min–Max', legacy_order: 'Архив заявки', order: 'Архив заявки',
+    legacy_forecast: 'Архивный прогноз', research: 'Исследовательский прогноз'
+  };
+  const METRICS = [
+    ['sold', 'Продано', 'actual'],
+    ['recommended', 'Рекомендовано', 'recommended'],
+    ['approved', 'К заказу', 'ordered'],
+    ['received', 'Принято', 'received'],
+    ['writeoffs', 'Списано', 'wasted', true],
+    ['deficit', 'Дефицит', 'unmet', true],
+    ['closing-stock', 'Остаток', 'closingStock', true]
+  ];
+  const SALES_SERIES = [
+    {key: 'forecast', label: 'Прогноз', color: '#7653c0'},
+    {key: 'actual', label: 'Продано', color: '#1b6e61'}
+  ];
+  const ORDER_SERIES = [
+    {key: 'recommended', label: 'Рекомендовано', color: '#7653c0'},
+    {key: 'ordered', label: 'К заказу', color: '#3b2b83'},
+    {key: 'received', label: 'Принято', color: '#1b6e61'}
+  ];
+  const COLUMNS = [
+    ['forecast', 'forecast'], ['actual', 'actual'],
+    ['recommended', 'recommended'], ['ordered', 'ordered'], ['received', 'received'],
+    ['wasted', 'wasted'], ['unmet', 'unmet']
+  ];
+  const dateLabel = iso => iso ? iso.split('-').reverse().join('.') : '—';
+  const valueLabel = value => Number.isFinite(value) ? NUMBER.format(value) : '—';
+  const methodLabel = key => Object.hasOwn(METHOD, key) ? METHOD[key] : key ?? '—';
+  const plural = (number, words) => {
+    const tens = number % 100, unit = number % 10;
+    return words[tens >= 11 && tens <= 14 ? 2 : unit === 1 ? 0 : unit >= 2 && unit <= 4 ? 1 : 2];
+  };
+  const csvLabel = value => value == null ? '' : String(value);
+  let database;
+
+  function openArchive() {
+    if (!database) {
+      database = new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('Хранилище истории недоступно в этом браузере.'));
+          return;
+        }
+        const request = indexedDB.open('surf-seasons-history', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore(STORE);
+        request.onblocked = () => reject(new Error('Хранилище истории открыто в другой версии сайта. Закройте её и попробуйте ещё раз.'));
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          db.onversionchange = () => { db.close(); database = null; };
+          resolve(db);
+        };
+      }).catch(error => {
+        database = null;
+        throw error;
+      });
+    }
+    return database;
+  }
+
+  async function archiveTransaction(update) {
+    const db = await openArchive();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(STORE, update ? 'readwrite' : 'readonly');
+      const store = transaction.objectStore(STORE);
+      const read = store.get(STORE_KEY);
+      let value, failure;
+      read.onsuccess = () => {
+        try {
+          const records = read.result ?? [];
+          value = update ? update(records) : {records};
+          if (update && (value.added || value.revised)) store.put(value.records, STORE_KEY);
+        } catch (error) {
+          failure = error;
+          transaction.abort();
+        }
+      };
+      transaction.oncomplete = () => resolve(value);
+      transaction.onabort = () => reject(failure ?? transaction.error ?? new Error('Сохранение архива прервано.'));
+    });
+  }
+
+  function el(tag, label) {
+    const node = document.createElement(tag);
+    if (label != null) node.textContent = label;
+    return node;
+  }
+
+  function safeText(value) {
+    return /^[=+@\-\t\r\n]/.test(value) ? "'" + value : value;
+  }
+
+  async function fileText(file) {
+    const bytes = await file.arrayBuffer();
+    const prefix = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+    if (prefix[0] === 255 && prefix[1] === 254) return new TextDecoder('utf-16le').decode(bytes);
+    if (prefix[0] === 254 && prefix[1] === 255) return new TextDecoder('utf-16be').decode(bytes);
+    try { return new TextDecoder('utf-8', {fatal: true}).decode(bytes); }
+    catch { return new TextDecoder('windows-1251').decode(bytes); }
+  }
+
+  function download(raw, name) {
+    const blob = new Blob(['\uFEFF', raw.replace(/^\uFEFF/, '')], {type: 'text/csv;charset=utf-8'});
+    const url = URL.createObjectURL(blob), anchor = el('a');
+    anchor.download = name;
+    anchor.href = url;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function svg(tag, attributes = {}) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+  }
+
+  function svgText(label, attributes) {
+    const node = svg('text', attributes);
+    node.textContent = label;
+    return node;
+  }
+
+  function chart(container, legend, daily, configured, title) {
+    container.replaceChildren();
+    legend.replaceChildren();
+    const series = configured.filter(entry => daily.some(row => Number.isFinite(row[entry.key])));
+    if (!series.length) {
+      const message = el('p', 'Для графика пока нет данных по выбранным фильтрам.');
+      message.className = 'hx-quiet hx-empty';
+      container.append(message);
+      return;
+    }
+    const rows = daily.slice().sort((a, b) => a.date.localeCompare(b.date));
+    const first = Date.parse(rows[0].date), last = Date.parse(rows.at(-1).date);
+    const width = 486, height = 196, left = 51, top = 10, right = 18, bottom = 28;
+    const plotWidth = width - left - right, plotHeight = height - top - bottom;
+    const axisLength = Math.max(last - first, DAY_MS);
+    const max = rows.reduce((peak, row) => Math.max(peak, ...series.map(entry => row[entry.key] ?? 0)), 1);
+    const magnitude = 10 ** Math.floor(Math.log10(max));
+    const yLimit = Math.ceil(max / magnitude) * magnitude;
+    const x = time => first === last ? left + plotWidth / 2 : left + (time - first) / axisLength * plotWidth;
+    const y = value => top + (1 - value / yLimit) * plotHeight;
+    const graphic = svg('svg', {viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': title});
+    for (let step = 0; step <= 3; step++) {
+      const value = yLimit * step / 3;
+      graphic.append(
+        svg('line', {x1: left, x2: width - right, y1: y(value), y2: y(value), class: 'hx-axis'}),
+        svgText(AXIS_NUMBER.format(value), {x: left - 6, y: y(value) + 4, 'text-anchor': 'end'})
+      );
+    }
+    const days = Math.round((last - first) / DAY_MS);
+    const offsets = days === 0 ? [0] : [...new Set([0, Math.round(days / 2), days])];
+    for (const offset of offsets) {
+      const time = first + offset * DAY_MS;
+      const label = new Date(time).toISOString().slice(5, 10).split('-').reverse().join('.');
+      const anchor = offsets.length === 1 ? 'middle' : offset === 0 ? 'start' : offset === days ? 'end' : 'middle';
+      graphic.append(svgText(label, {x: x(time), y: height - 8, 'text-anchor': anchor}));
+    }
+    for (const entry of series) {
+      const key = entry.key;
+      const dots = [], parts = [];
+      let previous = null;
+      for (const [index, row] of rows.entries()) {
+        const time = Date.parse(row.date), value = row[key];
+        if (!Number.isFinite(value)) {
+          previous = null;
+          continue;
+        }
+        const px = x(time), py = y(value);
+        const isStart = previous === null || time - previous > DAY_MS;
+        const next = rows[index + 1];
+        const isolated = isStart && (!Number.isFinite(next?.[key]) || Date.parse(next.date) - time > DAY_MS);
+        parts.push((isStart ? 'M' : 'L') + px.toFixed(2) + ' ' + py.toFixed(2));
+        if (rows.length <= 180 || isolated) {
+          const point = svg('circle', {cx: px, cy: py, r: 3.1, fill: entry.color});
+          const tip = svg('title');
+          tip.textContent = dateLabel(row.date) + ' · ' + entry.label + ' ' + NUMBER.format(value) + ' шт.';
+          point.append(tip);
+          dots.push(point);
+        }
+        previous = time;
+      }
+      graphic.append(svg('path', {
+        d: parts.join(' '), stroke: entry.color, 'stroke-width': 2.2, fill: 'none',
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke'
+      }), ...dots);
+      const item = el('li'), color = el('i');
+      color.style.setProperty('--hx-series', entry.color);
+      item.append(color, document.createTextNode(entry.label));
+      legend.append(item);
+    }
+    container.append(graphic);
+  }
+
+  function init() {
+    const get = id => document.getElementById('history-' + id);
+    const data = window.SurfHistoryData;
+    const examplesSource = document.getElementById('history-examples-json');
+    const examples = examplesSource ? JSON.parse(examplesSource.textContent) : [];
+    const storage = {records: [], loaded: false};
+    let mode = 'saved', records = [], report = null, pageLimit = ROW_LIMIT, busy = false;
+
+    function feedback(state, message) {
+      get('status').dataset.state = state;
+      get('status').textContent = message;
+    }
+
+    function options(select, choices, placeholder) {
+      const selected = select.value;
+      const entries = placeholder ? [['', placeholder], ...choices] : choices;
+      select.replaceChildren(...entries.map(([value, name]) => new Option(name, value)));
+      if (entries.some(([value]) => value === selected)) select.value = selected;
+    }
+
+    function restoreFilters() {
+      const current = data.latest(records);
+      const days = [...new Set(current.map(row => row.date))].sort();
+      const names = new Map();
+      for (const row of current) {
+        if (row.name || !names.has(row.sku)) names.set(row.sku, row.name);
+      }
+      const skus = [...names.keys()].sort(SORT.compare);
+      const methods = [...new Set(current.filter(row => Number.isFinite(row.forecast) && row.method)
+        .map(row => row.method))].sort(SORT.compare);
+      for (const [key, value] of [['from', days[0]], ['through', days.at(-1)]]) {
+        const control = get(key);
+        control.min = days[0] ?? '';
+        control.max = days.at(-1) ?? '';
+        control.value = value ?? '';
+      }
+      options(get('sku'), skus.map(sku => [sku, names.get(sku) ? sku + ' · ' + names.get(sku) : sku]), 'Все товары');
+      options(get('method'), methods.map(method => [method, methodLabel(method)]), 'Все методы');
+      get('sku').value = '';
+      get('method').value = '';
+      get('chart-method').value = '';
+    }
+
+    function filters() {
+      return {
+        from: get('from').value, to: get('through').value,
+        sku: get('sku').value, method: get('method').value
+      };
+    }
+
+    function metric(key, label, value, note) {
+      const card = el('div');
+      card.className = 'hx-kpi';
+      card.dataset.metric = key;
+      const amount = el('strong', valueLabel(value));
+      amount.dataset.role = 'value';
+      card.append(el('span', label), amount);
+      if (note) card.append(el('small', note));
+      return card;
+    }
+
+    function paintMetrics() {
+      const totals = report.totals;
+      const picked = report.methods.find(entry => entry.method === report.selectedMethod);
+      const pairs = picked?.pairs ?? report.methods.reduce((n, entry) => n + entry.pairs, 0);
+      const cards = METRICS.flatMap(([key, label, field, optional]) => {
+        if (optional && !Number.isFinite(totals[field])) return [];
+        const date = field === 'closingStock' ? totals.closingStockDate : null;
+        return [metric(key, label, totals[field], date ? 'на ' + dateLabel(date) + ' · шт.' :
+          Number.isFinite(totals[field]) ? 'шт.' : 'Нет данных')];
+      });
+      cards.push(metric('pairs', 'Пар с фактом', pairs, picked ? 'для ' + methodLabel(picked.method) : 'по всем методам'));
+      cards.push(metric('mae', 'Средняя ошибка', picked?.mae, picked ? 'MAE, шт.' : 'Выберите метод'));
+      get('metrics').dataset.count = cards.length;
+      get('metrics').replaceChildren(...cards);
+    }
+
+    function paintComparison() {
+      const methods = report.methods;
+      get('comparison').hidden = !methods.length;
+      const selected = get('method').value;
+      const source = selected ? methods.filter(entry => entry.method === selected) : methods;
+      get('method-rows').replaceChildren(...source.map(entry => {
+        const row = el('tr');
+        row.dataset.method = entry.method;
+        row.append(el('th', methodLabel(entry.method)));
+        row.firstElementChild.scope = 'row';
+        for (const [role, value] of [
+          ['forecast-count', valueLabel(entry.forecastCount)], ['pairs', valueLabel(entry.pairs)],
+          ['mae', valueLabel(entry.mae)], ['wape', Number.isFinite(entry.wape) ? PERCENT.format(entry.wape) : '—']
+        ]) {
+          const cell = el('td', value);
+          cell.dataset.role = role;
+          row.append(cell);
+        }
+        return row;
+      }));
+      get('comparison').hidden = !source.length;
+    }
+
+    function paintCharts() {
+      const current = filters();
+      const methods = report.methods;
+      const choosing = !current.method && methods.length > 1;
+      const methodControl = get('chart-method');
+      get('chart-method-label').hidden = !choosing;
+      options(methodControl, methods.map(entry => [entry.method, methodLabel(entry.method)]));
+      const forecastReport = choosing && methodControl.value
+        ? data.summarize(records, {...current, method: methodControl.value}) : report;
+      const hasPairs = (forecastReport.totals.counts?.pairedActual ?? 0) > 0;
+      const hasForecast = Number.isFinite(forecastReport.totals.forecast);
+      const sales = forecastReport.daily.map(row => ({
+        date: row.date,
+        forecast: hasPairs ? row.pairedForecast : row.forecast,
+        actual: hasPairs ? row.pairedActual : hasForecast ? null : row.actual
+      }));
+      get('sales-note').textContent = hasPairs
+        ? 'Суммы по совпавшим парам «товар × день».'
+        : hasForecast ? 'Показан архивный прогноз. Факт на этих датах и товарах пока отсутствует.'
+          : Number.isFinite(forecastReport.totals.actual) ? 'Показаны продажи из загруженных фактических данных.' : '';
+      chart(get('sales-chart'), get('sales-legend'), sales, SALES_SERIES, 'Количество продаж и прогноза по дням');
+      chart(get('order-chart'), get('order-legend'), report.daily, ORDER_SERIES, 'Рекомендации, заявки и поставки по дням');
+    }
+
+    function forecastsFor(row) {
+      const selected = get('method').value;
+      return (row.forecasts ?? []).filter(entry => !selected || entry.method === selected);
+    }
+
+    function shownForecast(row) {
+      const available = forecastsFor(row).filter(entry => Number.isFinite(entry.forecast));
+      if (row.method) return {number: row.forecast, count: available.length, method: row.method, issued: row.issued, source: row.forecastSource};
+      if (available.length === 1) {
+        const [entry] = available;
+        return {number: entry.forecast, count: 1, method: entry.method, issued: entry.issued, source: entry.source};
+      }
+      return {number: null, count: available.length, method: null, issued: null, source: null};
+    }
+
+    function detailCell(row) {
+      const cell = el('td'), details = el('details');
+      cell.className = 'hx-meta';
+      const lines = [
+        row.method ? 'Метод: ' + methodLabel(row.method) : '',
+        row.issued ? 'Выпуск прогноза: ' + row.issued : '',
+        row.orderIssued ? 'Выпуск заявки: ' + row.orderIssued : '',
+        row.reason ? 'Причина правки: ' + row.reason : '',
+        row.source ? 'Файл: ' + row.source : '',
+        row.forecastSource ? 'Файл прогноза: ' + row.forecastSource : '',
+        row.orderSource ? 'Файл заявки: ' + row.orderSource : '',
+        row.actualSource ? 'Файл факта: ' + row.actualSource : '',
+        Number.isFinite(row.openingStock) ? 'На открытии: ' + valueLabel(row.openingStock) + ' шт.' : '',
+        Number.isFinite(row.closingStock) ? 'На закрытии: ' + valueLabel(row.closingStock) + ' шт.' : '',
+        Number.isFinite(row.inTransit) ? 'В пути: ' + valueLabel(row.inTransit) + ' шт.' : '',
+        Number.isFinite(row.absoluteError) ? 'Абсолютная ошибка: ' + valueLabel(row.absoluteError) + ' шт.' : '',
+        ...forecastsFor(row).filter(entry => entry.method !== row.method).map(entry => (
+          'Прогноз: ' + methodLabel(entry.method) + ' · ' + (Number.isFinite(entry.forecast) ?
+            valueLabel(entry.forecast) + ' шт.' : 'нет значения') +
+          (entry.source ? ' · ' + entry.source : '') + (entry.issued ? ' · ' + entry.issued : '')
+        ))
+      ].filter(Boolean);
+      if (!lines.length) { cell.textContent = '—'; return cell; }
+      details.append(el('summary', 'Источник и расчёт'), ...lines.map(line => el('p', line)));
+      cell.append(details);
+      return cell;
+    }
+
+    function paintRows() {
+      const rows = report.rows;
+      const visible = rows.slice(0, pageLimit);
+      const body = get('rows');
+      get('row-count').textContent = 'Строки: ' + NUMBER.format(visible.length) + ' из ' + NUMBER.format(rows.length) + '.';
+      get('more').hidden = visible.length >= rows.length;
+      get('export').disabled = !rows.length;
+      const replacement = document.createDocumentFragment();
+      for (const row of visible) {
+        const tr = el('tr');
+        tr.dataset.date = row.date;
+        tr.dataset.sku = row.sku;
+        const date = el('td', dateLabel(row.date));
+        date.dataset.role = 'date';
+        const sku = el('td', row.sku + (row.name ? ' · ' + row.name : ''));
+        sku.dataset.role = 'sku';
+        tr.append(date, sku);
+        const forecast = shownForecast(row);
+        for (const [role, field] of COLUMNS) {
+          const label = field === 'forecast' ?
+            forecast.number === null && forecast.count > 1 ? NUMBER.format(forecast.count) + ' ' + plural(forecast.count, ['метод', 'метода', 'методов']) : valueLabel(forecast.number)
+            : valueLabel(row[field]);
+          const value = el('td', label);
+          value.dataset.role = role;
+          tr.append(value);
+        }
+        tr.append(detailCell(row));
+        replacement.append(tr);
+      }
+      if (!rows.length) {
+        const line = el('tr'), cell = el('td', 'По выбранным фильтрам строк нет.');
+        cell.colSpan = 10;
+        cell.className = 'hx-empty';
+        line.append(cell);
+        replacement.append(line);
+      }
+      body.replaceChildren(replacement);
+    }
+
+    function paint() {
+      const scope = filters();
+      const error = get('filter-status');
+      const badRange = scope.from && scope.to && scope.from > scope.to;
+      error.dataset.state = badRange ? 'error' : '';
+      error.textContent = badRange ? 'Начальная дата должна быть не позже конечной.' : '';
+      report = data.summarize(records, scope);
+      pageLimit = ROW_LIMIT;
+      const rows = report.rows;
+      const skuCount = new Set(rows.map(row => row.sku)).size;
+      get('coverage').textContent = rows.length
+        ? NUMBER.format(rows.length) + ' ' + plural(rows.length, ['строка', 'строки', 'строк']) + ' «товар × дата» · ' +
+          NUMBER.format(skuCount) + ' ' + plural(skuCount, ['товар', 'товара', 'товаров']) + '.'
+        : 'По выбранным фильтрам данных нет.';
+      paintMetrics();
+      paintCharts();
+      paintComparison();
+      paintRows();
+    }
+
+    function display(nextMode, source) {
+      mode = nextMode;
+      records = source;
+      get('preview').hidden = mode !== 'demo';
+      get('saved').hidden = mode !== 'demo';
+      get('empty').hidden = !!records.length;
+      get('report').hidden = !records.length;
+      if (records.length) {
+        restoreFilters();
+        paint();
+      }
+    }
+
+    async function importFiles(files) {
+      if (!files.length || busy) return;
+      busy = true;
+      get('open').disabled = true;
+      feedback('loading', 'Читаем CSV и проверяем строки…');
+      try {
+        if (files.some(file => file.size > 16 * MIB)) throw new Error('В пакете есть файл больше 16 МБ.');
+        if (files.reduce((bytes, file) => bytes + file.size, 0) > 32 * MIB) throw new Error('Общий размер пакета больше 32 МБ.');
+        const recordsToSave = [];
+        for (const file of files) {
+          try {
+            const parsed = data.parseCSV(await fileText(file));
+            for (const row of parsed.records) recordsToSave.push({...row, source: row.source ?? file.name});
+          } catch (error) {
+            throw new Error(file.name + '. ' + error.message);
+          }
+        }
+        const result = await archiveTransaction(records => {
+          const merged = data.merge(records, recordsToSave);
+          if (merged.records.length > ARCHIVE_LIMIT) {
+            throw new Error('Архив превысит 250 000 записей после удаления дублей.');
+          }
+          return merged;
+        });
+        storage.records = result.records;
+        storage.loaded = true;
+        display('saved', storage.records);
+        feedback('success', 'Архив сохранён. Новых строк: ' + NUMBER.format(result.added - result.revised) +
+          ' · обновлений: ' + NUMBER.format(result.revised) + ' · дублей: ' + NUMBER.format(result.duplicates) + '.');
+      } catch (error) {
+        feedback('error', 'Пакет не сохранён. ' + error.message);
+      } finally {
+        busy = false;
+        get('open').disabled = false;
+      }
+    }
+
+    if (!data) {
+      get('open').disabled = true;
+      get('demo').disabled = true;
+      get('template').disabled = true;
+      feedback('error', 'Модуль архива недоступен. Обновите страницу.');
+      return;
+    }
+    get('open').onclick = () => get('files').click();
+    get('files').onchange = event => {
+      const files = Array.from(event.target.files ?? []);
+      event.target.value = '';
+      importFiles(files);
+    };
+    get('demo').disabled = !examples.length;
+    get('template').disabled = !examples.length;
+    get('demo').onclick = () => {
+      try {
+        const source = examples.flatMap(file => data.parseCSV(file.raw).records.map(row => ({...row, source: file.name})));
+        display('demo', data.merge([], source).records);
+        feedback('', '');
+      } catch (error) { feedback('error', 'Учебный пример недоступен. ' + error.message); }
+    };
+    get('saved').onclick = () => { display('saved', storage.records); feedback('', ''); };
+    get('template').onclick = () => download(examples[0].raw, examples[0].name);
+    for (const sample of examples) {
+      const button = el('button', sample.name);
+      button.className = 'low-link';
+      button.type = 'button';
+      button.onclick = () => download(sample.raw, sample.name);
+      get('samples').append(button);
+    }
+    for (const key of ['from', 'through', 'sku', 'method']) get(key).onchange = paint;
+    get('chart-method').onchange = paintCharts;
+    get('more').onclick = () => { pageLimit += ROW_LIMIT; paintRows(); };
+    get('export').onclick = () => {
+      const headings = [
+        'date', 'sku', 'name', 'method', 'forecast', 'sold_qty', 'recommended_qty', 'ordered_qty', 'received_qty',
+        'wasted_qty', 'unmet_demand_qty', 'opening_stock_qty', 'closing_stock_qty', 'in_transit_qty',
+        'forecast_issued_at', 'order_issued_at', 'absolute_error', 'reason', 'forecast_source', 'order_source', 'actual_source',
+        'forecasts_json', 'order_method'
+      ];
+      const values = report.rows.map(row => {
+        const forecast = shownForecast(row), alternatives = forecastsFor(row);
+        const error = Number.isFinite(forecast.number) && Number.isFinite(row.actual)
+          ? Math.abs(forecast.number - row.actual) : null;
+        return [
+          row.date, safeText(row.sku), safeText(row.name ?? ''), safeText(forecast.method ?? ''),
+          forecast.number, row.actual, row.recommended, row.ordered, row.received, row.wasted, row.unmet,
+          row.openingStock, row.closingStock, row.inTransit, forecast.issued, row.orderIssued, error,
+          safeText(row.reason ?? ''), safeText(forecast.source ?? ''), safeText(row.orderSource ?? ''), safeText(row.actualSource ?? ''),
+          alternatives.length > 1 ? JSON.stringify(alternatives) : '', safeText(row.orderMethod ?? '')
+        ];
+      });
+      const csv = [headings, ...values].map(line => line.map(value => '"' + csvLabel(value).replace(/"/g, '""') + '"').join(';')).join('\r\n') + '\r\n';
+      download(csv, 'surf-history.csv');
+    };
+
+    archiveTransaction().then(result => {
+      if (storage.loaded) return;
+      storage.records = result.records;
+      storage.loaded = true;
+      if (mode === 'saved') display('saved', storage.records);
+    }).catch(error => feedback('error', 'Не удалось прочитать сохранённый архив. ' + error.message));
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once: true});
+  else init();
+})();
+</script>

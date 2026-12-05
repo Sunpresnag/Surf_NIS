@@ -32,7 +32,7 @@ h1, h2, h3, p { margin: 0 }
 a { color: var(--indigo); text-underline-offset: .2em }
 .wrap { width: min(100%, 1600px); padding-inline: clamp(16px, 2.2vw, 40px); margin-inline: auto }
 .sf-icon { width: 1.2em; height: 1.2em; flex: none; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
-.mastinner { min-height: 74px; border-bottom: 1px solid var(--sf-line); display: flex; align-items: center; gap: clamp(18px, 3.2vw, 64px); padding-inline: 16px }
+.mastinner { min-height: 74px; border-bottom: 1px solid var(--sf-line); display: flex; flex-wrap: wrap; align-items: center; column-gap: clamp(18px, 3.2vw, 64px); padding-inline: 16px }
 .word { font-size: clamp(1.13rem, 1.75vw, 1.66rem); font-weight: 720; letter-spacing: -.05em; white-space: nowrap }
 .topnav { display: flex; align-self: stretch; gap: clamp(14px, 2.7vw, 42px) }
 .tab { position: relative; border: 0; padding: 3px 4px; background: transparent; color: var(--muted); font-size: clamp(.91rem, 1.35vw, 1.23rem); white-space: nowrap }
@@ -229,4 +229,8 @@ dialog input[type="file"] { max-width: 100% }
   .cal-step { width: 25px }
   .weekdays { gap: 2px }
   .order-summary { padding-inline: 7px; }
+}
+@media (max-width: 430px) {
+  .topnav { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 13px; row-gap: 0; }
+  .topnav .tab { justify-self: start; min-height: 35px; }
 }

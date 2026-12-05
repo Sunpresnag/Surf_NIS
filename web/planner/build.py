@@ -61,12 +61,17 @@ def assemble():
         'JOURNAL':json_script(summary),'PLANNING':json_script(planning),'PAST':json_script(past),
         'MINMAX':json_script(load_minmax(planning)),
         'SALESEXAMPLE':json_script((data/'sales-forecast-example.csv').read_text(encoding='utf-8-sig')),
+        'HISTORYEXAMPLES':json_script([
+            {'name': name, 'raw': (data/name).read_text(encoding='utf-8-sig')}
+            for name in ('history-orders-example.csv','history-actuals-example.csv')
+        ]),
         'FONT':base64.b64encode((HERE/'assets/golos-text.woff2').read_bytes()).decode('ascii'),
         'OFL':(HERE/'assets/OFL.txt').read_text(encoding='utf-8'),
         'SCREENCSS':resource('screen.css'),'ICONS':resource('icons.html'),
         'DETAILCSS':resource('product-detail.css'),'DETAILJS':resource('product-detail.js'),
         'RESULTS':resource('results.html'),'OWN':resource('sales-import.html'),
-        'SOURCE':resource('sources.html'),'MAINJS':resource('main.js')
+        'SOURCE':resource('sources.html'),'MAINJS':resource('main.js'),
+        'HISTORYDATA':resource('history-data.js'),'HISTORY':resource('history.html'),
     }
     template = resource('screen.html')
     rendered = re.sub(r'\[\[([A-Z]+)\]\]',lambda match:values[match[1]],template)

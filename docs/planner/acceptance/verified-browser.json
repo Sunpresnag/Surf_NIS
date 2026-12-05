@@ -82,5 +82,14 @@
     "sparseBoost": null,
     "sparseMedian": 5,
     "file": "sales-forecast-2025-04-02.csv"
+  },
+  "H13": {
+    "rows": 21,
+    "paired": 2,
+    "sku": "SURF_004",
+    "mae": 1.17,
+    "zeroFact": 0,
+    "reloaded": true,
+    "file": "surf-history.csv"
   }
 }
