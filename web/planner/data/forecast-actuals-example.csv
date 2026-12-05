@@ -1,0 +1,3 @@
+date;sku;sold_qty;received_qty;wasted_qty;opening_stock_qty;closing_stock_qty
+2025-04-02;Демо-сэндвич;6;5;1;2;0
+2025-04-02;Демо-боул;2;1;0;1;0

@@ -6,6 +6,7 @@
 
 | Задача | Материал |
 | --- | --- |
+| Пройти цикл от своих данных до сравнения с фактом | [Заказ по CSV на сайте](https://surf.rdan.cc/#view=forecast) · [Пример продаж с партиями и поставками](../../web/planner/data/sales-forecast-example.csv) · [Фактические продажи, приёмка и списания той же даты](../../web/planner/data/forecast-actuals-example.csv) |
 | Показать план и разобрать заказ | [Планировщик для скачивания и открытия в браузере](../../web/planner/index.html) · [Инструкция](../../web/planner/README.md) |
 | Перенести раздел в отчёт | [Редактируемое приложение Word](docs/IAS-specification.docx) · [Версия PDF](docs/IAS-specification.pdf) |
 | Показать действующую и предлагаемую закупку | [AS-IS](diagrams/01-AS-IS.pdf) · [TO-BE](diagrams/02-TO-BE.pdf) · [Редактируемые схемы BPMN и SVG](diagrams/) |

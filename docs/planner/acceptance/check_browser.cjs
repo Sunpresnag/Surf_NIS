@@ -474,6 +474,96 @@ async function checkBrowser(page, address, {checkBoost=false}={}) {
   assert(await page.evaluate(()=>document.documentElement.scrollWidth)===390,'H13: архив расширяет мобильную страницу');
   assert(errors.length===0,'H13: ошибки браузера при импорте архива');
   result.H13={rows:rowsWithoutFacts,paired:2,sku:'SURF_004',mae:1.17,zeroFact:0,reloaded:true,file:historyFile.file};
+
+  if (checkBoost) {
+    await el('#forecast-tab').click();
+    const examplePath=require.resolve('../../../web/planner/data/sales-forecast-example.csv');
+    const [chooser]=await Promise.all([page.waitForEvent('filechooser'),el('#ss-open').click()]);
+    await chooser.setFiles(examplePath);
+    await expectText('#ss-summary','sales-forecast-example.csv');
+    const cutoff='2025-03-31', target='2025-04-02', sandwich='Демо-сэндвич', bowl='Демо-боул';
+    await forecastOn(cutoff,'02.04.2025');
+    const [response]=await Promise.all([
+      page.waitForResponse(item=>new URL(item.url()).pathname===forecastPath && item.request().method()==='POST'),
+      el('#ss-boost-run').click()
+    ]);
+    assert(response.ok(),`H14: HTTP ${response.status()} от API бустинга и FIFO`);
+    const request=response.request().postDataJSON();
+    const snapshot=request.inventory?.find(row=>row.sku===sandwich);
+    assert(request.cutoff===cutoff && request.rows.some(row=>row.sku===sandwich && row.date===cutoff && row.quantity===5) &&
+      snapshot?.shelf_life_days===2 && snapshot.stock_lots?.some(lot=>lot.quantity===2 && lot.expires_on==='2025-04-01') &&
+      snapshot.incoming_d1_qty===10 && snapshot.incoming_d2_qty===1,'H14: продажи и партии из файла не дошли до сервера');
+    const payload=await response.json();
+    const sandwichPrediction=payload.predictions.find(row=>row.sku===sandwich);
+    const bowlPrediction=payload.predictions.find(row=>row.sku===bowl);
+    const order=sandwichPrediction?.order;
+    assert(payload.cutoff===cutoff && payload.target===target && payload.model==='HistGradientBoostingRegressor' &&
+      sandwichPrediction?.status==='ok' && Number.isFinite(sandwichPrediction.forecast) && order?.quantity===5 &&
+      Math.abs(order.need_after_receipt-(sandwichPrediction.forecast-5))<1e-8 && order.need_next_morning===1.75 &&
+      bowlPrediction?.status==='insufficient_history' && bowlPrediction.forecast===null && bowlPrediction.order?.quantity===null &&
+      bowlPrediction.order.status==='missing_inventory',
+      'H14: бустинг, ожидаемый заказ FIFO или недостаточная история мартовского примера');
+    await el('#ss-boost-status[data-state=success]').waitFor();
+    await el('#ss-review-order').click();
+    await el('#ss-order-review').waitFor();
+    const fifoRow=sku=>el(`#ss-order-rows tr[data-sku="${sku}"]`);
+    const forecastCell=fifoRow(sandwich).locator('[data-role=fifo-forecast]');
+    const forecastDisplayed=Number(compact(await forecastCell.innerText()).replace('шт.','').replace(',','.'));
+    const fifoRecommended=await fifoRow(sandwich).locator('[data-role=fifo-recommended]').innerText();
+    const finalQty=fifoRow(sandwich).locator('[data-role=fifo-final]');
+    const reasonInput=fifoRow(sandwich).locator('[data-role=fifo-reason]');
+    const bowlFinal=fifoRow(bowl).locator('[data-role=fifo-final]');
+    assert(Math.abs(forecastDisplayed-sandwichPrediction.forecast)<0.0001 && forecastDisplayed!==order.quantity &&
+      compact(fifoRecommended).replace('шт.','')==='5' && await finalQty.inputValue()==='5' &&
+      await fifoRow(bowl).isVisible() && (await bowlFinal.count()===0 || !await bowlFinal.isEditable()),
+      'H14: прогноз, рекомендуемое количество или редактор строки без данных отображены неверно');
+
+    const reason='Учебная правка заявки FIFO';
+    await finalQty.fill('6');
+    await el('#ss-order-export').click();
+    await expectText('#ss-order-status','причин');
+    assert(await reasonInput.evaluate(input=>input===document.activeElement && input.getAttribute('aria-invalid')==='true'),
+      'H14: незаполненная причина правки не получила фокус и отметку об ошибке');
+    await reasonInput.fill(reason);
+    const fifoFile=await downloadFrom('#ss-order-export');
+    const [fifoColumns,...fifoEntries]=fifoFile.contents.trim().split(/\r?\n/).map(line=>line.replaceAll('"','').split(';'));
+    const commonHeaders=['Артикул','Товар','Расчёт на','Приёмка','Прогноз продаж, шт.','Рекомендация, шт.','К заказу, шт.','Причина изменения'];
+    const exportedSandwich=fifoEntries.find(row=>row[0]===sandwich);
+    const exportedForecast=Number(exportedSandwich?.[4]?.replace(',','.'));
+    assert(fifoFile.file===`Surf-Seasons-${target}.csv` && fifoColumns.slice(0,8).join('|')===commonHeaders.join('|') &&
+      fifoEntries.length===1 && exportedSandwich?.slice(2,4).join('|')===`${cutoff}T23:00:00+03:00|${target}T11:00:00+03:00` &&
+      Math.abs(exportedForecast-sandwichPrediction.forecast)<0.0001 && exportedSandwich.slice(5,8).join('|')===`5|6|${reason}`,
+      'H14: заголовки, даты или числа подтверждённой заявки в CSV');
+
+    await el('#ss-order-archive').click();
+    await el('#history-tab[aria-selected=true]').waitFor();
+    await el('#history-status[data-state=success]').waitFor();
+    const importedOrder=historyRow(target,sandwich);
+    await el(importedOrder).waitFor();
+    assert(await el('#history-from').inputValue()===target && await el('#history-through').inputValue()===target &&
+      await text(`${importedOrder} [data-role=ordered]`)==='6','H14: прямое сохранение не открыло дату подтверждённой заявки в Истории');
+    await historyUpload([[fifoFile.file,'\uFEFF'+fifoFile.contents]]);
+    await el('#history-status[data-state=success]').waitFor();
+    assert((await text('#history-status')).includes('Новых строк: 0') && await el(importedOrder).count()===1,
+      'H14: импорт точно той же скачанной заявки создал дополнительную запись');
+
+    const actualsPath=require.resolve('../../../web/planner/data/forecast-actuals-example.csv');
+    await fileInput.setInputFiles(actualsPath);
+    await el('#history-status[data-state=success]').waitFor();
+    await historySku.selectOption(sandwich);
+    const mae=Math.abs(exportedForecast-6);
+    const maeLabel=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(mae);
+    assert(await metric('pairs')==='1' && await metric('mae')===maeLabel && await metric('sold')==='6' &&
+      await metric('recommended')==='5' && await metric('approved')==='6' && await metric('received')==='5' &&
+      await metric('writeoffs')==='1' && await text(`${importedOrder} [data-role=actual]`)==='6',
+      'H14: История не сопоставила скачанную заявку и факт по товару и дате');
+    await el(importedOrder).locator('summary').click();
+    assert((await el(importedOrder).innerText()).includes(reason),'H14: История потеряла причину ручной правки');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth)===390 && errors.length===0,
+      'H14: ошибки браузера или ширина страницы полного маршрута');
+    result.H14={cutoff,target,sku:sandwich,forecast:exportedForecast,recommended:5,approved:6,reason,file:fifoFile.file,
+      received:5,sold:6,wasted:1,mae:maeLabel,duplicateRowsAdded:0};
+  }
   return result;
 }
 module.exports=checkBrowser;

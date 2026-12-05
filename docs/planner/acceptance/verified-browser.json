@@ -1,5 +1,5 @@
 {
-  "buildSha256": "eb6a37719799f461129bc9952de7d1fe9ac17cf8a60867abd55275ee417191dd",
+  "buildSha256": "0d12917c8aaeaf986808e85fb0e9c962310a3c34d567b4c41afe889f4fcc3227",
   "H01": {
     "initial": [
       "42",
@@ -136,5 +136,20 @@
     "zeroFact": 0,
     "reloaded": true,
     "file": "surf-history.csv"
+  },
+  "H14": {
+    "cutoff": "2025-03-31",
+    "target": "2025-04-02",
+    "sku": "Демо-сэндвич",
+    "forecast": 7.716,
+    "recommended": 5,
+    "approved": 6,
+    "reason": "Учебная правка заявки FIFO",
+    "file": "Surf-Seasons-2025-04-02.csv",
+    "received": 5,
+    "sold": 6,
+    "wasted": 1,
+    "mae": "1,72",
+    "duplicateRowsAdded": 0
   }
 }

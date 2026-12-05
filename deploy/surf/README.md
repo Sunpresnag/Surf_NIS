@@ -10,11 +10,11 @@
 
 ## Сервис бустинга
 
-Скопируйте `web/planner/forecast_service/` и `outputs/surf_seasons_d2_models/run_forecast.py` в `/opt/surf-forecast/`, сохраняя эти относительные пути. Окружение и код доступны служебному пользователю для чтения. Продажи обрабатываются в памяти запроса. Для веб-расчёта используются исторические и календарные признаки исходного бустинга, доступные из загруженных продаж и дат.
+Скопируйте `web/planner/forecast_service/` и оба исходных модуля `outputs/surf_seasons_d2_models/run_forecast.py` и `outputs/surf_seasons_d2_procurement/recommend_order.py` в `/opt/surf-forecast/`, сохраняя эти относительные пути. Окружение и код доступны служебному пользователю для чтения. Продажи обрабатываются в памяти запроса. Для веб-расчёта используются исторические и календарные признаки исходного бустинга, доступные из загруженных продаж и дат.
 
 ```sh
 python3.12 -m venv /opt/surf-forecast/.venv
-/opt/surf-forecast/.venv/bin/python -m pip install --only-binary=:all: --no-cache-dir --no-compile +  -r /opt/surf-forecast/web/planner/forecast_service/requirements.txt
+/opt/surf-forecast/.venv/bin/python -m pip install --only-binary=:all: --no-cache-dir --no-compile -r /opt/surf-forecast/web/planner/forecast_service/requirements.txt
 install -m 644 deploy/surf/forecast.service /etc/systemd/system/surf-forecast.service
 systemctl daemon-reload
 systemctl enable --now surf-forecast.service

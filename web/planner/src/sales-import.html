@@ -40,14 +40,28 @@
 #sales-lab .ss-backtest dt { color: var(--sf-muted, #51466a); font-size: .8rem; }
 #sales-lab .ss-backtest dd { margin: 2px 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 #sales-lab .ss-backtest .ss-actions { margin-top: 2px; }
+#sales-lab .ss-order-review {
+  display: grid; gap: 10px; min-width: 0; padding: 14px; border: 1px solid var(--sf-line, #d8d1e5);
+  border-radius: 12px; background: var(--sf-surface, #fffaf8);
+}
+#sales-lab .ss-order-review .ss-scroll { max-height: min(60vh, 500px); }
+#sales-lab .ss-order-review input { font: inherit; max-width: 100%; padding: 6px 8px; border: 1px solid var(--sf-line, #d8d1e5); border-radius: 7px; background: #fffdfc; color: inherit; }
+#sales-lab .ss-order-review [data-role="fifo-final"] { width: 7.2ch; }
+#sales-lab .ss-order-review [data-role="fifo-reason"] { display: block; width: min(100%, 22ch); margin-top: 5px; }
+#sales-lab .ss-order-review [aria-invalid="true"] { border-color: var(--sf-warning, #9e300e); }
+#sales-lab #ss-order-status[data-state="error"] { color: var(--sf-warning, #9e300e); }
+#sales-lab .ss-order-details { margin-top: 3px; color: var(--sf-muted, #51466a); font-size: .83em; }
+#sales-lab .ss-order-name { overflow-wrap: anywhere; }
 @media (max-width: 480px) {
   #sales-lab th, #sales-lab td { padding: 8px 5px; }
   #sales-lab td:first-child { min-width: 91px; }
   #sales-lab table { font-size: .8em; }
+  #sales-lab .ss-order-review { padding: 10px; }
+  #sales-lab .ss-order-review input { font-size: 16px; }
 }
 </style>
 <div id="sales-lab">
-  <p>Файл читается в браузере. По кнопке «Рассчитать бустинг» на сервер этого сайта передаются артикулы, даты, объёмы продаж и время готовности строк, известных к выбранному закрытию. Остатки и границы Min–Max обрабатываются в браузере.</p>
+  <p>Файл читается в браузере. По кнопке расчёта сервер получает доступные к закрытию продажи и, если указано, данные о пригодных партиях и ожидаемых поставках для FIFO. Границы Min–Max обрабатываются в браузере.</p>
   <div class="ss-actions">
     <button class="ss-primary" type="button" id="ss-open">Выбрать CSV</button>
     <button class="low-link" type="button" id="ss-example">Попробовать на примере</button>
@@ -60,6 +74,7 @@
       <li><code>date, sku, quantity</code> — дата продажи, артикул и целое число штук. Одна строка на товар и дату. Ноль означает день без продаж. Для неизвестных продаж пропустите строку.</li>
       <li><code>available_at</code> — необязательное время готовности дневных данных с часовым поясом, например <code>2025-03-31T23:15:00+03:00</code>. Если поле пустое, данные считаются доступными в 23:00 МСК в день продажи.</li>
       <li>Для прогноза бустинга по товару нужны 28 известных дней подряд до даты закрытия включительно. Для обучения модели нужны не менее 80 строк с полной историей по всем товарам. За расчёт принимается до 15 000 известных строк по 100 товарам.</li>
+      <li>Для заказа FIFO на строке даты закрытия укажите срок годности <code>shelf_life_days</code> (1 или 2 дня), долю продаж до 11:00 <code>morning_share</code> (от 0 до 1), пригодные партии на закрытии <code>stock_lots</code> (до 100 партий, например, <code>[{"quantity":2,"expires_on":"2025-04-01"}]</code>), уже заказанные поставки <code>incoming_d1_qty</code> и <code>incoming_d2_qty</code> в целых штуках. При отсутствии партий укажите <code>[]</code>, при отсутствии поставки — 0. Пропущенное значение оставляет заказ пустым. Прогноз продаж рассчитывается отдельно.</li>
       <li>Для Min–Max заполните на строке даты закрытия D <code>projected_usable_qty, min_qty, max_qty</code>. Первый показатель — ожидаемые пригодные штуки на D+2 в 11:00, после утренних продаж и до новой поставки. Границы запаса задаёте вы. Если запас ниже минимума, заказ пополняет его до максимума с округлением вверх. Иначе заказ равен нулю. При пропуске любого из трёх значений заказ остаётся пустым.</li>
     </ul>
   </details>
@@ -72,9 +87,28 @@
     <h3 id="ss-title"></h3>
     <p class="muted" id="ss-summary" aria-live="polite"></p>
     <div class="ss-boost">
-      <div class="ss-actions"><button class="ss-primary" type="button" id="ss-boost-run">Рассчитать бустинг</button></div>
+      <div class="ss-actions">
+        <button class="ss-primary" type="button" id="ss-boost-run">Рассчитать бустинг и заказ</button>
+        <button class="low-link" type="button" id="ss-review-order" aria-expanded="false" aria-controls="ss-order-review" hidden>Проверить заказ</button>
+      </div>
       <p id="ss-boost-status" role="status" data-state="idle"></p>
     </div>
+    <section class="ss-order-review" id="ss-order-review" aria-labelledby="ss-order-title" hidden>
+      <h3 id="ss-order-title">Проверка заявки FIFO</h3>
+      <p class="muted" id="ss-order-summary"></p>
+      <div class="ss-scroll" tabindex="0" aria-label="Таблица проверки заявки с прокруткой">
+        <table aria-label="Рекомендации и выбранное количество по товарам">
+          <thead><tr><th scope="col">Товар</th><th scope="col">Прогноз, шт.</th><th scope="col">Рекомендовано</th><th scope="col">К заказу</th></tr></thead>
+          <tbody id="ss-order-rows"></tbody>
+        </table>
+      </div>
+      <p class="ss-status" id="ss-order-status" role="status" aria-live="polite"></p>
+      <div class="ss-actions">
+        <button class="ss-primary" type="button" id="ss-order-export">Скачать заявку CSV</button>
+        <button class="low-link" type="button" id="ss-order-archive">Сохранить в историю</button>
+      </div>
+      <p class="muted">Поставщику заявку передаёт управляющий вручную.</p>
+    </section>
     <div class="ss-scroll">
       <table aria-label="Бустинг, медиана и расчёт заказа по товарам">
         <thead><tr><th scope="col">Товар</th><th scope="col">Бустинг, шт.</th><th scope="col">Медиана, шт.</th><th scope="col">Дней для медианы</th><th scope="col">Заказ Min–Max, шт.</th></tr></thead>
@@ -152,6 +186,7 @@
     return [String(year),String(month).padStart(2,'0'),String(day).padStart(2,'0')].join('-');
   }
   const CLOSING_TIME = 'T23:00:00+03:00';
+  const RECEIPT_TIME = 'T11:00:00+03:00';
   const DAYS_BEFORE_TARGET = [28, 21, 14, 7];
 
   function parseQty(value, whole = true) {
@@ -203,6 +238,47 @@
     return {usable, minimum, maximum, order};
   }
 
+  const validExpiry = (date, cutoff) => typeof date === 'string' && parseDate(date) === date && date > cutoff;
+  const nonnegativeWhole = value => Number.isSafeInteger(value) && value >= 0;
+
+  function parseLots(raw, date, error) {
+    let lots;
+    try { lots = JSON.parse(raw); }
+    catch { error('поле stock_lots должно содержать JSON-массив партий'); }
+    if (!Array.isArray(lots) || lots.length > 100) error('поле stock_lots должно содержать JSON-массив не более чем из 100 партий');
+    return lots.map((lot, index) => {
+      if (!lot || typeof lot !== 'object' || Object.keys(lot).length !== 2 ||
+          !Object.hasOwn(lot, 'quantity') || !Object.hasOwn(lot, 'expires_on') ||
+          !nonnegativeWhole(lot.quantity) || !validExpiry(lot.expires_on, date)) {
+        error('партия ' + (index + 1) + ' в stock_lots требует целого quantity ≥ 0 и даты expires_on в формате YYYY-MM-DD позже даты закрытия');
+      }
+      return {quantity: lot.quantity, expires_on: lot.expires_on};
+    });
+  }
+
+  function parseInventory(values, columns, date, error) {
+    const fields = Object.fromEntries(Object.entries(columns).map(([field, index]) => [field, values[index]?.trim() || '']));
+    const shelf = fields.shelf_life_days ? parseQty(fields.shelf_life_days) : null;
+    const morning = fields.morning_share ? parseQty(fields.morning_share, false) : null;
+    if (fields.shelf_life_days && shelf !== 1 && shelf !== 2) error('shelf_life_days должно быть 1 или 2');
+    if (fields.morning_share && (morning === null || morning > 1)) error('morning_share должно быть числом от 0 до 1');
+    const lots = fields.stock_lots ? parseLots(fields.stock_lots, date, error) : null;
+    const arrivals = ['incoming_d1_qty', 'incoming_d2_qty'].map(field => {
+      if (!fields[field]) return null;
+      const qty = parseQty(fields[field]);
+      if (qty === null) error(field + ' должно быть целым неотрицательным количеством');
+      return qty;
+    });
+    const [incomingTomorrow, incomingTarget] = arrivals;
+    if ([shelf, morning, lots, incomingTomorrow, incomingTarget].some(value => value === null)) return null;
+    const total = lots.reduce((sum, lot) => sum + BigInt(lot.quantity), BigInt(incomingTomorrow) + BigInt(incomingTarget));
+    if (total > BigInt(Number.MAX_SAFE_INTEGER)) error('суммарное количество товара в запасе и поставках слишком велико');
+    return {
+      shelf_life_days: shelf, morning_share: morning, stock_lots: lots,
+      incoming_d1_qty: incomingTomorrow, incoming_d2_qty: incomingTarget
+    };
+  }
+
   function readSales(raw) {
     const {headers, rows} = parseCSV(raw);
     const normalized = headers.map(s => s.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/g, ''));
@@ -220,6 +296,13 @@
     const stock = findColumn('projected_usable_qty', ['projectedusableqty', 'прогнозпригодногоостатка'], true);
     const min = findColumn('min_qty', ['minqty', 'минимумшт'], true);
     const max = findColumn('max_qty', ['maxqty', 'максимумшт'], true);
+    const inventoryFields = {
+      shelf_life_days: 'shelflifedays', morning_share: 'morningshare', stock_lots: 'stocklots',
+      incoming_d1_qty: 'incomingd1qty', incoming_d2_qty: 'incomingd2qty'
+    };
+    const inventoryColumns = Object.fromEntries(Object.entries(inventoryFields).map(([field, alias]) => [
+      field, findColumn(field, [alias], true)
+    ]));
     const bySku = new Map();
     let first = '', last = '';
     for (const row of rows) {
@@ -248,7 +331,8 @@
       if (!bySku.has(sku)) bySku.set(sku, new Map());
       const history = bySku.get(sku);
       if (history.has(date)) error('повтор товара на эту дату. Укажите одну дневную сумму');
-      history.set(date, {qty, availableAt, usable, minimum, maximum});
+      const inventory = parseInventory(row.values, inventoryColumns, date, error);
+      history.set(date, {qty, availableAt, usable, minimum, maximum, inventory});
       if (!first || date < first) first = date;
       if (!last || date > last) last = date;
     }
@@ -293,15 +377,42 @@
     error: 'Ошибка расчёта'
   };
 
+  const FIFO_STATUS = {
+    missing_inventory: 'Мало данных об остатках и поставках',
+    insufficient_forecast: 'Мало данных для прогноза бустинга',
+    insufficient_sales_history: 'Мало продаж для соседних дней',
+    unavailable: 'Сервер не вернул расчёт FIFO'
+  };
+
   function boostInput(sales, cutoff) {
-    const rows = [], close = closingTime(cutoff);
+    const rows = [], inventory = [], close = closingTime(cutoff);
     for (const [sku, history] of sales.bySku) {
       for (const [date, record] of history) {
         if (date > cutoff || record.availableAt > close) continue;
         rows.push({date, sku, quantity: record.qty, available_at: new Date(record.availableAt).toISOString()});
       }
+      const snapshot = history.get(cutoff);
+      if (snapshot?.inventory && snapshot.availableAt <= close) inventory.push({sku, ...snapshot.inventory});
     }
-    return {cutoff, rows};
+    return inventory.length ? {cutoff, rows, inventory} : {cutoff, rows};
+  }
+
+  function validFifoOrder(order, forecastStatus) {
+    if (!order) return false;
+    const measures = [order.need_after_receipt, order.need_next_morning, order.shortage_before_delivery];
+    switch (order.status) {
+      case 'recommended':
+      case 'zero_order':
+        return forecastStatus === 'ok' && nonnegativeWhole(order.quantity) &&
+          (order.status === 'recommended' ? order.quantity > 0 : order.quantity === 0) &&
+          measures.every(value => Number.isFinite(value) && value >= 0);
+      case 'missing_inventory':
+      case 'insufficient_forecast':
+      case 'insufficient_sales_history':
+        return order.quantity === null && measures.every(value => value === null);
+      default:
+        return false;
+    }
   }
 
   function boostResult(data, cutoff, skus) {
@@ -321,6 +432,7 @@
                  (row.status !== 'insufficient_history' && row.status !== 'insufficient_training')) {
         throw new Error(error);
       }
+      if (Object.hasOwn(row, 'order') && !validFifoOrder(row.order, row.status)) throw new Error(error);
       predictions.set(row.sku, row);
     }
     return {method: data.method, model: data.model, trainingRows: data.training_rows, predictions};
@@ -331,6 +443,7 @@
     const example = JSON.parse(document.getElementById('sales-example-json').textContent);
     const display = iso => iso.split('-').reverse().join('.');
     const number = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 4});
+    const csvNumber = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 4, useGrouping: false});
     const newEl = (tag, label) => {
       const el = document.createElement(tag);
       el.textContent = label;
@@ -341,6 +454,7 @@
     });
     let sales = null, source = '', sequence = 0, shown = [], evaluation = null;
     let displayedCutoff = '', request = null, boost = {state: 'idle'};
+    const orderDrafts = new Map();
     const skuCompare = new Intl.Collator('ru', {numeric: true});
 
     function download(raw, name) {
@@ -375,17 +489,174 @@
       };
     }
 
+    function fifoFor(sku) {
+      const prediction = predictionFor(sku);
+      if (prediction.order) return prediction.order;
+      const snapshot = sales?.bySku.get(sku)?.get(displayedCutoff);
+      const hasInventory = snapshot?.inventory && snapshot.availableAt <= closingTime(displayedCutoff);
+      const status = prediction.status !== 'ok' ? 'insufficient_forecast' : hasInventory ? 'unavailable' : 'missing_inventory';
+      return {quantity: null, status};
+    }
+
+    function orderFeedback(state = '', message = '') {
+      get('order-status').dataset.state = state;
+      get('order-status').textContent = message;
+    }
+
+    function resetOrder() {
+      orderDrafts.clear();
+      get('order-review').hidden = true;
+      get('review-order').setAttribute('aria-expanded', 'false');
+      get('order-rows').replaceChildren();
+      orderFeedback();
+    }
+
+    function qtyDraft(text) {
+      if (!/^\d+$/.test(text)) return null;
+      const qty = Number(text);
+      return nonnegativeWhole(qty) ? qty : null;
+    }
+
+    function confirmationRows() {
+      return shown.map(row => ({sku: row.sku, order: fifoFor(row.sku), prediction: predictionFor(row.sku)}));
+    }
+
+    function orderDraft(entry) {
+      if (!orderDrafts.has(entry.sku)) orderDrafts.set(entry.sku, {quantity: String(entry.order.quantity), reason: ''});
+      return orderDrafts.get(entry.sku);
+    }
+
+    function makeOrderFields(entry) {
+      const draft = orderDraft(entry);
+      const quantity = newEl('input'), reason = newEl('input');
+      quantity.type = 'text';
+      quantity.inputMode = 'numeric';
+      quantity.autocomplete = 'off';
+      quantity.maxLength = 16;
+      quantity.value = draft.quantity;
+      quantity.dataset.role = 'fifo-final';
+      quantity.setAttribute('aria-label', 'К заказу — ' + entry.sku);
+      reason.type = 'text';
+      reason.maxLength = 240;
+      reason.value = draft.reason;
+      reason.dataset.role = 'fifo-reason';
+      reason.placeholder = 'Причина изменения';
+      reason.setAttribute('aria-label', 'Причина изменения — ' + entry.sku);
+      const update = () => {
+        const qty = qtyDraft(draft.quantity);
+        const changed = qty !== null && qty !== entry.order.quantity;
+        reason.hidden = !changed;
+        reason.required = changed;
+        reason.removeAttribute('aria-invalid');
+        quantity.setAttribute('aria-invalid', String(qty === null));
+      };
+      quantity.oninput = () => {
+        draft.quantity = quantity.value;
+        update();
+        orderFeedback();
+      };
+      reason.oninput = () => {
+        draft.reason = reason.value;
+        reason.removeAttribute('aria-invalid');
+        orderFeedback();
+      };
+      update();
+      return [quantity, reason];
+    }
+
+    function orderExplainer(order) {
+      const details = newEl('details'), list = newEl('ul');
+      details.className = 'ss-order-details';
+      details.append(newEl('summary', 'Как рассчитано'));
+      list.append(
+        newEl('li', 'Непокрытая потребность после приёмки: ' + number.format(order.need_after_receipt) + ' шт.'),
+        newEl('li', 'Непокрытая потребность на следующее утро: ' + number.format(order.need_next_morning) + ' шт.')
+      );
+      if (order.shortage_before_delivery > 0) {
+        list.append(newEl('li', 'Риск до 11:00: ' + number.format(order.shortage_before_delivery) + ' шт. Новая поставка поступит позже.'));
+      }
+      details.append(list);
+      return details;
+    }
+
+    function paintOrderReview() {
+      const cutoff = displayedCutoff;
+      const target = day(cutoff, 2);
+      const entries = confirmationRows();
+      const ready = entries.filter(entry => entry.order.quantity !== null).length;
+      get('order-summary').textContent = 'Расчёт на ' + display(cutoff) + ', 23:00 МСК · Плановая приёмка ' +
+        display(target) + ', 11:00 МСК. В заявку войдут рассчитанные позиции: ' + ready + ' из ' + entries.length + '.';
+      get('order-export').disabled = !ready;
+      get('order-archive').disabled = !ready;
+      const table = document.createDocumentFragment();
+      for (const entry of entries) {
+        const {sku, order, prediction} = entry;
+        const row = newEl('tr'), name = newEl('td', sku), final = newEl('td');
+        row.dataset.sku = sku;
+        name.className = 'ss-order-name';
+        const forecast = newEl('td', prediction.status === 'ok' ? number.format(prediction.forecast) : '—');
+        forecast.dataset.role = 'fifo-forecast';
+        const recommended = newEl('td', order.quantity === null ? FIFO_STATUS[order.status] : number.format(order.quantity));
+        recommended.dataset.role = 'fifo-recommended';
+        recommended.dataset.status = order.status;
+        if (order.quantity === null) {
+          final.textContent = '—';
+          recommended.className = 'ss-missing';
+        } else {
+          name.append(orderExplainer(order));
+          final.append(...makeOrderFields(entry));
+        }
+        row.append(name, forecast, recommended, final);
+        table.append(row);
+      }
+      get('order-rows').replaceChildren(table);
+    }
+
+    function confirmOrder() {
+      if (!boost.result || get('order-review').hidden || get('date').value !== displayedCutoff) return null;
+      const cutoff = displayedCutoff, target = day(cutoff, 2);
+      const out = [[
+        'Артикул', 'Товар', 'Расчёт на', 'Приёмка', 'Прогноз продаж, шт.',
+        'Рекомендация, шт.', 'К заказу, шт.', 'Причина изменения'
+      ]];
+      const fields = new Map(Array.from(get('order-rows').rows, row => [row.dataset.sku, row]));
+      for (const entry of confirmationRows()) {
+        if (entry.order.quantity === null) continue;
+        const draft = orderDraft(entry);
+        const quantity = qtyDraft(draft.quantity);
+        const changed = quantity !== entry.order.quantity;
+        const reason = draft.reason.trim();
+        if (quantity === null || (changed && !reason)) {
+          const row = fields.get(entry.sku);
+          const field = row.querySelector(quantity === null ? '[data-role="fifo-final"]' : '[data-role="fifo-reason"]');
+          field.setAttribute('aria-invalid', 'true');
+          field.focus();
+          orderFeedback('error', quantity === null ? 'Укажите целое неотрицательное количество для «' + entry.sku + '».' :
+            'Укажите причину изменения для «' + entry.sku + '».');
+          return null;
+        }
+        out.push([
+          safeSku(entry.sku), safeSku(entry.sku), cutoff + CLOSING_TIME, target + RECEIPT_TIME,
+          csvNumber.format(entry.prediction.forecast), entry.order.quantity, quantity, changed ? safeSku(reason) : ''
+        ]);
+      }
+      return out.length > 1 ? {raw: csv(out), filename: 'Surf-Seasons-' + target + '.csv'} : null;
+    }
+
     function paintBoost() {
       const status = get('boost-status');
       status.dataset.state = boost.state;
       get('boost-run').disabled = !!request || !shown.length;
       const result = boost.result;
+      get('review-order').hidden = !result;
       if (result) {
         const ready = [...result.predictions.values()].filter(row => row.status === 'ok').length;
+        const orders = confirmationRows().filter(entry => entry.order.quantity !== null).length;
         status.textContent = result.model + ' ' + BOOST_METHODS[result.method] + ' · Строк обучения: ' +
-          number.format(result.trainingRows) + ' · Прогноз есть для ' + ready + ' из ' + result.predictions.size + ' товаров.';
+          number.format(result.trainingRows) + ' · Прогноз есть для ' + ready + ' из ' + result.predictions.size +
+          ' товаров. Заказ FIFO рассчитан для ' + orders + ' из ' + result.predictions.size + '.';
       } else if (boost.state === 'loading') {
-        status.textContent = 'Модель обучается на продажах из CSV и рассчитывает прогноз D+2.';
+        status.textContent = 'Модель обучается на продажах из CSV. Затем рассчитываются прогноз D+2 и заказ при наличии данных для FIFO.';
       } else if (boost.state === 'error') {
         status.textContent = boost.message;
       } else {
@@ -397,6 +668,7 @@
       request?.abort();
       request = null;
       boost = {state: 'idle'};
+      resetOrder();
     }
 
     function paintRows() {
@@ -498,6 +770,7 @@
       if (request || !shown.length) return;
       const cutoff = displayedCutoff;
       if (get('date').value !== cutoff) return;
+      resetOrder();
       const payload = boostInput(sales, cutoff);
       const skus = new Set(shown.map(row => row.sku));
       const body = JSON.stringify(payload);
@@ -569,6 +842,25 @@
     get('date').onchange = changeCutoff;
     get('sort').onchange = () => { if (shown.length) paintRows(); };
     get('boost-run').onclick = runBoost;
+    get('review-order').onclick = () => {
+      if (!boost.result) return;
+      const panel = get('order-review');
+      panel.hidden = !panel.hidden;
+      get('review-order').setAttribute('aria-expanded', String(!panel.hidden));
+      if (!panel.hidden) paintOrderReview();
+    };
+    get('order-export').onclick = () => {
+      const order = confirmOrder();
+      if (!order) return;
+      download(order.raw, order.filename);
+      orderFeedback('success', 'Заявка подготовлена к скачиванию.');
+    };
+    get('order-archive').onclick = () => {
+      const order = confirmOrder();
+      if (!order) return;
+      const file = new File([order.raw], order.filename, {type: 'text/csv;charset=utf-8'});
+      window.dispatchEvent(new CustomEvent('surf:archive-order', {detail: {file}}));
+    };
 
     get('export').onclick = () => {
       const cutoff = get('date').value, target = day(cutoff, 2);

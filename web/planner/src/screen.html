@@ -21,7 +21,7 @@
       <nav class="topnav" aria-label="Разделы" role="tablist">
         <button type="button" class="tab" id="plan-tab" role="tab" aria-controls="plan" aria-selected="true">Заказ</button>
         <button type="button" class="tab" id="results-tab" role="tab" aria-controls="results" aria-label="Сравнение методик" aria-selected="false" tabindex="-1">Сравнение</button>
-        <button type="button" class="tab" id="forecast-tab" role="tab" aria-controls="own-sales" aria-selected="false" tabindex="-1">Прогноз по CSV</button>
+        <button type="button" class="tab" id="forecast-tab" role="tab" aria-controls="own-sales" aria-selected="false" tabindex="-1">Заказ по CSV</button>
         <button type="button" class="tab" id="history-tab" role="tab" aria-controls="history" aria-selected="false" tabindex="-1">История</button>
       </nav>
     </div>
@@ -92,15 +92,15 @@
     <section id="results" class="results-region" role="tabpanel" aria-labelledby="results-tab" hidden>[[RESULTS]]</section>
     <section id="own-sales" class="forecast-region" role="tabpanel" aria-labelledby="forecast-tab" hidden>
       <header class="forecast-heading">
-        <h1 id="forecast-title" tabindex="-1">Прогноз по своим продажам</h1>
-        <p>Загрузите закрытые продажи по дням и товарам. Сайт рассчитает прогноз на дату поставки и покажет, на каких данных он основан.</p>
+        <h1 id="forecast-title" tabindex="-1">Прогноз и заказ по своим данным</h1>
+        <p>Загрузите историю продаж для прогноза. Укажите пригодные партии и поставки в пути, чтобы рассчитать количество к заказу.</p>
       </header>
       [[OWN]]
     </section>
     <section id="history" role="tabpanel" aria-labelledby="history-tab" hidden>[[HISTORY]]</section>
     <footer class="foot">
       <p>Surf Coffee Seasons · учебные данные · время московское</p>
-      <div><button type="button" class="textbtn" id="sales-open">Прогноз по своему CSV</button><button type="button" class="textbtn" id="sources-open">Источники</button></div>
+      <div><button type="button" class="textbtn" id="sales-open">Рассчитать заказ по своему CSV</button><button type="button" class="textbtn" id="sources-open">Источники</button></div>
     </footer>
   </main>
   <script type="application/json" id="journal-json">[[JOURNAL]]</script>

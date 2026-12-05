@@ -1,4 +1,4 @@
-"""Fit the repository's D+2 calendar boosting configuration to one upload."""
+"""Fit D+2 calendar boosting to an upload and optionally calculate a FIFO order."""
 
 from collections import defaultdict
 from dataclasses import dataclass
@@ -12,8 +12,11 @@ import sys
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "outputs/surf_seasons_d2_models"))
+sys.path[:0] = [str(ROOT / "outputs" / module) for module in (
+    "surf_seasons_d2_models", "surf_seasons_d2_procurement",
+)]
 
+from recommend_order import DAY, ProjectedLot, recommend
 from run_forecast import BOOSTING, EVENTS, HISTORY, LAGS, design_matrix
 
 import pandas as pd
@@ -27,10 +30,11 @@ MAX_BODY = 2 * 1024 * 1024
 MAX_ROWS = 15_000
 MAX_PRODUCTS = 100
 MAX_SKU_LENGTH = 80
+MAX_STOCK_LOTS = 100
 MAX_QUANTITY = 9_007_199_254_740_991
 MIN_TRAINING = 2 * BOOSTING["min_samples_leaf"]
 HISTORY_DAYS = 28
-LEAD = timedelta(days=2)
+LEAD = 2 * DAY
 MOSCOW = ZoneInfo("Europe/Moscow")
 ISO_DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 ISO_TIMESTAMP = re.compile(
@@ -46,6 +50,15 @@ class InputError(ValueError):
 class Sale:
     quantity: int
     available_at: datetime
+
+
+@dataclass(frozen=True)
+class Inventory:
+    shelf_life_days: int
+    morning_share: float
+    stock_lots: tuple[ProjectedLot, ...]
+    incoming_d1_qty: int
+    incoming_d2_qty: int
 
 
 @lru_cache(maxsize=1024)
@@ -77,6 +90,19 @@ def parse_availability(value, day):
     return instant
 
 
+def parse_sku(value):
+    if (not isinstance(value, str) or not 1 <= len(value) <= MAX_SKU_LENGTH
+            or value != value.strip() or not value.isprintable()):
+        raise InputError(f"Укажите артикул длиной от 1 до {MAX_SKU_LENGTH} символов без внешних пробелов.")
+    return value
+
+
+def parse_quantity(value, field):
+    if type(value) not in (int, float) or not 0 <= value <= MAX_QUANTITY or int(value) != value:
+        raise InputError(f"Поле {field} должно содержать целое неотрицательное количество.")
+    return int(value)
+
+
 def parse_upload(payload):
     if not isinstance(payload, dict) or not isinstance(payload.get("rows"), list):
         raise InputError("Передайте дату отсечения cutoff и массив строк rows.")
@@ -90,21 +116,79 @@ def parse_upload(payload):
         if not isinstance(row, dict):
             raise InputError("Каждая строка должна содержать date, sku, quantity и available_at.")
         day = parse_date(row.get("date"))
-        sku, quantity = row.get("sku"), row.get("quantity")
-        if (not isinstance(sku, str) or not 1 <= len(sku) <= MAX_SKU_LENGTH
-                or sku != sku.strip() or not sku.isprintable()):
-            raise InputError(f"Укажите артикул длиной от 1 до {MAX_SKU_LENGTH} символов без внешних пробелов.")
-        if type(quantity) not in (int, float) or not 0 <= quantity <= MAX_QUANTITY or int(quantity) != quantity:
-            raise InputError("Количество продаж должно быть целым неотрицательным числом.")
+        sku = parse_sku(row.get("sku"))
+        quantity = parse_quantity(row.get("quantity"), "quantity")
         available_at = parse_availability(row.get("available_at"), day)
         if day > cutoff or available_at > cutoff_at:
             continue
         if day in known[sku]:
             raise InputError("В данных есть несколько строк с одним артикулом и датой продаж.")
-        known[sku][day] = Sale(int(quantity), available_at)
+        known[sku][day] = Sale(quantity, available_at)
     if len(known) > MAX_PRODUCTS:
         raise InputError(f"В расчёте может быть не более {MAX_PRODUCTS} артикулов.")
     return cutoff, known
+
+
+def parse_inventory(rows, cutoff, known):
+    if not isinstance(rows, list) or len(rows) > MAX_PRODUCTS:
+        raise InputError(f"Передайте inventory как массив снимков максимум для {MAX_PRODUCTS} артикулов.")
+    inventory = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise InputError("Каждый снимок inventory должен быть объектом с данными одного артикула.")
+        sku = parse_sku(row.get("sku"))
+        if sku not in known:
+            raise InputError("В inventory есть артикул, по которому к дате отсечения нет доступных продаж.")
+        if sku in inventory:
+            raise InputError("В inventory есть несколько снимков одного артикула.")
+        life = row.get("shelf_life_days")
+        if type(life) is not int or life not in (1, 2):
+            raise InputError("В shelf_life_days укажите срок годности 1 или 2 дня.")
+        share = row.get("morning_share")
+        if type(share) not in (int, float) or not 0 <= share <= 1:
+            raise InputError("В morning_share укажите долю утренних продаж от 0 до 1.")
+        batches = row.get("stock_lots")
+        if not isinstance(batches, list) or len(batches) > MAX_STOCK_LOTS:
+            raise InputError(f"В stock_lots передайте до {MAX_STOCK_LOTS} партий или пустой массив при нулевом запасе.")
+        lots = []
+        for batch in batches:
+            if not isinstance(batch, dict):
+                raise InputError("В каждой партии stock_lots укажите quantity и expires_on.")
+            expiry = parse_date(batch.get("expires_on"))
+            if expiry <= cutoff:
+                raise InputError("Дата годности expires_on должна быть позже даты закрытия.")
+            lots.append(ProjectedLot(parse_quantity(batch.get("quantity"), "stock_lots.quantity"), expiry))
+        tomorrow = parse_quantity(row.get("incoming_d1_qty"), "incoming_d1_qty")
+        target = parse_quantity(row.get("incoming_d2_qty"), "incoming_d2_qty")
+        if sum(lot.remaining for lot in lots) + tomorrow + target > MAX_QUANTITY:
+            raise InputError("Суммарное количество товара в запасе и поставках слишком велико.")
+        inventory[sku] = Inventory(life, float(share), tuple(sorted(lots, key=lambda lot: lot.expires_on)), tomorrow, target)
+    return inventory
+
+
+def order_result(quantity=None, status="missing_inventory", after=None, following=None, before=None):
+    return {"quantity": quantity, "status": status, "need_after_receipt": after,
+            "need_next_morning": following, "shortage_before_delivery": before}
+
+
+def recommend_order(cutoff, sales, forecast_quantity, inventory):
+    if inventory is None:
+        return order_result()
+    if forecast_quantity is None:
+        return order_result(status="insufficient_forecast")
+    # Each side day uses the closed sale for that same weekday in the preceding week.
+    d1, d3 = sales.get(cutoff - 6 * DAY), sales.get(cutoff - 4 * DAY)
+    if d1 is None or d3 is None:
+        return order_result(status="insufficient_sales_history")
+    share = inventory.morning_share
+    expected = (share * d1.quantity, (1 - share) * d1.quantity,
+                share * forecast_quantity, (1 - share) * forecast_quantity, share * d3.quantity)
+    deliveries = {cutoff + DAY: inventory.incoming_d1_qty, cutoff + LEAD: inventory.incoming_d2_qty}
+    result = recommend(cutoff, inventory.shelf_life_days, inventory.stock_lots, deliveries, expected)
+    if result.quantity is not None and result.quantity > MAX_QUANTITY:
+        raise InputError("Расчётное количество заказа слишком велико.")
+    return order_result(result.quantity, result.status, result.unmet_target_afternoon,
+                        result.unmet_following_morning, result.unmet_target_morning)
 
 
 def features(sku, sales, as_of, target):
@@ -131,6 +215,7 @@ def features(sku, sales, as_of, target):
 
 def forecast(payload):
     cutoff, known = parse_upload(payload)
+    inventory = parse_inventory(payload["inventory"], cutoff, known) if "inventory" in payload else None
     target = cutoff + LEAD
     training = []
     candidates = []
@@ -162,6 +247,9 @@ def forecast(payload):
                 raise RuntimeError("Non-finite model output")
             predictions[row["sku_id"]].update(forecast=max(0.0, float(value)), status="ok")
 
+    if inventory is not None:
+        for sku, prediction in predictions.items():
+            prediction["order"] = recommend_order(cutoff, known[sku], prediction["forecast"], inventory.get(sku))
     return {"method": METHOD, "model": MODEL, "cutoff": cutoff.isoformat(), "target": target.isoformat(),
             "training_rows": len(training), "predictions": list(predictions.values())}
 

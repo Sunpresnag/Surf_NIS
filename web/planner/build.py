@@ -62,8 +62,8 @@ def assemble():
         'MINMAX':json_script(load_minmax(planning)),
         'SALESEXAMPLE':json_script((data/'sales-forecast-example.csv').read_text(encoding='utf-8-sig')),
         'HISTORYEXAMPLES':json_script([
-            {'name': name, 'raw': (data/name).read_text(encoding='utf-8-sig')}
-            for name in ('history-orders-example.csv','history-actuals-example.csv')
+            {'name': name, 'raw': (data/name).read_text(encoding='utf-8-sig'), 'archive_demo': name.startswith('history-')}
+            for name in ('history-orders-example.csv','history-actuals-example.csv','forecast-actuals-example.csv')
         ]),
         'FONT':base64.b64encode((HERE/'assets/golos-text.woff2').read_bytes()).decode('ascii'),
         'OFL':(HERE/'assets/OFL.txt').read_text(encoding='utf-8'),

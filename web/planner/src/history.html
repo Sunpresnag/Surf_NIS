@@ -81,7 +81,7 @@
     <details class="hx-format" id="history-format">
       <summary>Поддерживаемые выгрузки и образцы</summary>
       <ul>
-        <li>Архивные прогнозы из вкладки «Прогноз по CSV» и прежние выгрузки прогноза по дате и артикулу.</li>
+        <li>Архивные прогнозы из вкладки «Заказ по CSV» и прежние выгрузки прогноза по дате и артикулу.</li>
         <li>Заявки из «Заказа» с рекомендованным и итоговым количеством.</li>
         <li>Фактические продажи <code>date;sku;quantity</code> или дневная сводка с <code>sold_qty, received_qty, wasted_qty, unmet_demand_qty</code>. Ноль означает известное значение.</li>
         <li>До 16 МБ на файл, 32 МБ на пакет и 250 000 архивных записей в браузере.</li>
@@ -364,6 +364,7 @@
     const data = window.SurfHistoryData;
     const examplesSource = document.getElementById('history-examples-json');
     const examples = examplesSource ? JSON.parse(examplesSource.textContent) : [];
+    const archiveExamples = examples.filter(file => file.archive_demo);
     const storage = {records: [], loaded: false};
     let mode = 'saved', records = [], report = null, pageLimit = ROW_LIMIT, busy = false;
 
@@ -598,7 +599,7 @@
       }
     }
 
-    async function importFiles(files) {
+    async function importFiles(files, focusOrder = false) {
       if (!files.length || busy) return;
       busy = true;
       get('open').disabled = true;
@@ -625,6 +626,11 @@
         storage.records = result.records;
         storage.loaded = true;
         display('saved', storage.records);
+        if (focusOrder && recordsToSave.length) {
+          get('from').value = recordsToSave[0].date;
+          get('through').value = recordsToSave[0].date;
+          paint();
+        }
         feedback('success', 'Архив сохранён. Новых строк: ' + NUMBER.format(result.added - result.revised) +
           ' · обновлений: ' + NUMBER.format(result.revised) + ' · дублей: ' + NUMBER.format(result.duplicates) + '.');
       } catch (error) {
@@ -643,16 +649,27 @@
       return;
     }
     get('open').onclick = () => get('files').click();
+    window.addEventListener('surf:archive-order', event => {
+      const file = event.detail?.file;
+      if (!(file instanceof File)) return;
+      document.getElementById('history-tab').click();
+      get('title').focus();
+      if (busy) {
+        feedback('loading', 'Дождитесь окончания текущего импорта, затем повторите сохранение заявки.');
+        return;
+      }
+      importFiles([file], true);
+    });
     get('files').onchange = event => {
       const files = Array.from(event.target.files ?? []);
       event.target.value = '';
       importFiles(files);
     };
-    get('demo').disabled = !examples.length;
+    get('demo').disabled = !archiveExamples.length;
     get('template').disabled = !examples.length;
     get('demo').onclick = () => {
       try {
-        const source = examples.flatMap(file => data.parseCSV(file.raw).records.map(row => ({...row, source: file.name})));
+        const source = archiveExamples.flatMap(file => data.parseCSV(file.raw).records.map(row => ({...row, source: file.name})));
         display('demo', data.merge([], source).records);
         feedback('', '');
       } catch (error) { feedback('error', 'Учебный пример недоступен. ' + error.message); }
@@ -660,7 +677,7 @@
     get('saved').onclick = () => { display('saved', storage.records); feedback('', ''); };
     get('template').onclick = () => download(examples[0].raw, examples[0].name);
     for (const sample of examples) {
-      const button = el('button', sample.name);
+      const button = el('button', sample.archive_demo ? sample.name : 'Факт к примеру поставки 2 апреля (CSV)');
       button.className = 'low-link';
       button.type = 'button';
       button.onclick = () => download(sample.raw, sample.name);
