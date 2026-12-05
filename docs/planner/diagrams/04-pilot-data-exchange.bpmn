@@ -1,0 +1,336 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="SurfPilotDefinitions" targetNamespace="https://rdan.cc/nis/surf/procurement-pilot" xmlns:tns="https://rdan.cc/nis/surf/procurement-pilot">
+  <bpmn:process id="FullProcess" name="Подготовка заказа после закрытия" isExecutable="false">
+    <bpmn:documentation>Предлагаемый сценарий ручного файлового обмена. Пригодность конкретной выгрузки из iiko, фактическое место хранения снимка партий, годность и поля заказов требуют сверки с точкой.</bpmn:documentation>
+    <bpmn:laneSet id="Lanes">
+      <bpmn:lane id="Manager" name="Управляющий">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>sales</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>stocks</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>upload</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fix</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>download</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>order</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>done</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="IAS" name="Планировщик">
+        <bpmn:flowNodeRef>check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>each</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Смена закрыта">
+      <bpmn:outgoing>start_sales</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="sales" name="Выгрузить продажи из учётной системы">
+      <bpmn:incoming>start_sales</bpmn:incoming>
+      <bpmn:outgoing>sales_stocks</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="stocks" name="Сверить остатки, сроки годности и заказы в пути">
+      <bpmn:incoming>sales_stocks</bpmn:incoming>
+      <bpmn:outgoing>stocks_upload</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="upload" name="Загрузить файлы на дату расчёта">
+      <bpmn:incoming>stocks_upload</bpmn:incoming>
+      <bpmn:incoming>fix_upload</bpmn:incoming>
+      <bpmn:outgoing>upload_check</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="fix" name="Исправить данные по сообщению об ошибке">
+      <bpmn:incoming>valid_fix</bpmn:incoming>
+      <bpmn:outgoing>fix_upload</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="check" name="Проверить структуру файлов, ключи и даты">
+      <bpmn:documentation>Проверяются заголовки, формат, дубли ключей, даты, типы и диапазоны значений. Отсутствие критичного наблюдения по корректному SKU обрабатывается в подпроцессе, отдельно от ошибок структуры.</bpmn:documentation>
+      <bpmn:incoming>upload_check</bpmn:incoming>
+      <bpmn:outgoing>check_valid</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="valid" name="Файлы корректны?" gatewayDirection="Diverging" default="valid_fix">
+      <bpmn:incoming>check_valid</bpmn:incoming>
+      <bpmn:outgoing>valid_fix</bpmn:outgoing>
+      <bpmn:outgoing>valid_each</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:callActivity id="each" name="Обработать позиции по одной" calledElement="tns:SKUProcess">
+      <bpmn:incoming>valid_each</bpmn:incoming>
+      <bpmn:outgoing>each_review</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics isSequential="true">
+        <bpmn:loopCardinality>numberOfDistinctValidSKUs</bpmn:loopCardinality>
+      </bpmn:multiInstanceLoopCharacteristics>
+    </bpmn:callActivity>
+    <bpmn:task id="review" name="Выбрать количество и указать причину правки">
+      <bpmn:incoming>each_review</bpmn:incoming>
+      <bpmn:outgoing>review_download</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="download" name="Скачать CSV заказа">
+      <bpmn:incoming>review_download</bpmn:incoming>
+      <bpmn:outgoing>download_order</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="order" name="Внести заказ в портал вручную">
+      <bpmn:documentation>Управляющий переносит в портал поставщика только строки с положительным утверждённым количеством. При отсутствии таких строк отправка пропускается.</bpmn:documentation>
+      <bpmn:incoming>download_order</bpmn:incoming>
+      <bpmn:outgoing>order_done</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="done" name="Заказ обработан">
+      <bpmn:incoming>order_done</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="start_sales" sourceRef="start" targetRef="sales" />
+    <bpmn:sequenceFlow id="sales_stocks" sourceRef="sales" targetRef="stocks" />
+    <bpmn:sequenceFlow id="stocks_upload" sourceRef="stocks" targetRef="upload" />
+    <bpmn:sequenceFlow id="upload_check" sourceRef="upload" targetRef="check" />
+    <bpmn:sequenceFlow id="check_valid" sourceRef="check" targetRef="valid" />
+    <bpmn:sequenceFlow id="valid_fix" sourceRef="valid" targetRef="fix" name="Нет" />
+    <bpmn:sequenceFlow id="fix_upload" sourceRef="fix" targetRef="upload" />
+    <bpmn:sequenceFlow id="valid_each" sourceRef="valid" targetRef="each" name="Да">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">filesAreValid</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="each_review" sourceRef="each" targetRef="review" />
+    <bpmn:sequenceFlow id="review_download" sourceRef="review" targetRef="download" />
+    <bpmn:sequenceFlow id="download_order" sourceRef="download" targetRef="order" />
+    <bpmn:sequenceFlow id="order_done" sourceRef="order" targetRef="done" />
+  </bpmn:process>
+  <bpmn:process id="SKUProcess" name="Обработка одного SKU" isExecutable="false">
+    <bpmn:documentation>Один вызов на каждый SKU. Достаточность означает, что известны прогноз, пригодные партии и их сроки, а также состояние ожидаемых поставок на отсечение D. Отсутствие критичного значения блокирует только этот SKU. Подтверждённое нулевое количество передаётся числом 0.</bpmn:documentation>
+    <bpmn:startEvent id="skuStart" name="Выбрана позиция">
+      <bpmn:outgoing>skuStart_forecast</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="forecast" name="Получить прогноз продаж на D+2">
+      <bpmn:incoming>skuStart_forecast</bpmn:incoming>
+      <bpmn:outgoing>forecast_critical</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="critical" name="Данных достаточно?" gatewayDirection="Diverging" default="critical_flag">
+      <bpmn:incoming>forecast_critical</bpmn:incoming>
+      <bpmn:outgoing>critical_calc</bpmn:outgoing>
+      <bpmn:outgoing>critical_flag</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="calc" name="Рассчитать заказ с учётом запасов, годности и поставок">
+      <bpmn:incoming>critical_calc</bpmn:incoming>
+      <bpmn:outgoing>calc_join</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="flag" name="Оставить заказ пустым, показать причину и доступный прогноз">
+      <bpmn:incoming>critical_flag</bpmn:incoming>
+      <bpmn:outgoing>flag_join</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="join" name="" gatewayDirection="Converging">
+      <bpmn:incoming>calc_join</bpmn:incoming>
+      <bpmn:incoming>flag_join</bpmn:incoming>
+      <bpmn:outgoing>join_row</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="row" name="Добавить позицию в общий план">
+      <bpmn:incoming>join_row</bpmn:incoming>
+      <bpmn:outgoing>row_skuDone</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="skuDone" name="Позиция обработана">
+      <bpmn:incoming>row_skuDone</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="skuStart_forecast" sourceRef="skuStart" targetRef="forecast" />
+    <bpmn:sequenceFlow id="forecast_critical" sourceRef="forecast" targetRef="critical" />
+    <bpmn:sequenceFlow id="critical_calc" sourceRef="critical" targetRef="calc" name="Да">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">hasForecastStockLifetimeAndScheduledReceipts</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="critical_flag" sourceRef="critical" targetRef="flag" name="Нет" />
+    <bpmn:sequenceFlow id="calc_join" sourceRef="calc" targetRef="join" />
+    <bpmn:sequenceFlow id="flag_join" sourceRef="flag" targetRef="join" />
+    <bpmn:sequenceFlow id="join_row" sourceRef="join" targetRef="row" />
+    <bpmn:sequenceFlow id="row_skuDone" sourceRef="row" targetRef="skuDone" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration">
+    <bpmn:participant id="CoffeeShop" name="Кофейня · пилот" processRef="FullProcess" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram_Collaboration" name="Основной процесс">
+    <bpmndi:BPMNPlane id="Plane_Collaboration" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="di_CoffeeShop" bpmnElement="CoffeeShop" isHorizontal="true">
+        <dc:Bounds x="20" y="40" width="866" height="495" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_Manager" bpmnElement="Manager" isHorizontal="true">
+        <dc:Bounds x="50" y="40" width="836" height="307" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_IAS" bpmnElement="IAS" isHorizontal="true">
+        <dc:Bounds x="50" y="347" width="836" height="188" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_start" bpmnElement="start">
+        <dc:Bounds x="98" y="130" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="70" y="191" width="88" height="26" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_sales" bpmnElement="sales">
+        <dc:Bounds x="157" y="111" width="125" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_stocks" bpmnElement="stocks">
+        <dc:Bounds x="301" y="111" width="148" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_upload" bpmnElement="upload">
+        <dc:Bounds x="482" y="111" width="126" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_fix" bpmnElement="fix">
+        <dc:Bounds x="694" y="111" width="148" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_check" bpmnElement="check">
+        <dc:Bounds x="478" y="381" width="134" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_valid" bpmnElement="valid" isMarkerVisible="true">
+        <dc:Bounds x="383" y="393" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="354" y="359" width="105" height="24" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_each" bpmnElement="each" isExpanded="false">
+        <dc:Bounds x="176" y="380" width="148" height="76" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_review" bpmnElement="review">
+        <dc:Bounds x="176" y="239" width="148" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_download" bpmnElement="download">
+        <dc:Bounds x="348" y="239" width="116" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_order" bpmnElement="order">
+        <dc:Bounds x="487" y="239" width="119" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_done" bpmnElement="done">
+        <dc:Bounds x="637" y="258" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="609" y="303" width="95" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_start_sales" bpmnElement="start_sales">
+        <di:waypoint x="134" y="148" />
+        <di:waypoint x="157" y="148" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_sales_stocks" bpmnElement="sales_stocks">
+        <di:waypoint x="282" y="148" />
+        <di:waypoint x="301" y="148" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_stocks_upload" bpmnElement="stocks_upload">
+        <di:waypoint x="449" y="148" />
+        <di:waypoint x="482" y="148" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_upload_check" bpmnElement="upload_check">
+        <di:waypoint x="545" y="185" />
+        <di:waypoint x="545" y="212" />
+        <di:waypoint x="715" y="212" />
+        <di:waypoint x="715" y="363" />
+        <di:waypoint x="545" y="363" />
+        <di:waypoint x="545" y="381" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_check_valid" bpmnElement="check_valid">
+        <di:waypoint x="478" y="418" />
+        <di:waypoint x="433" y="418" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_valid_fix" bpmnElement="valid_fix">
+        <di:waypoint x="408" y="443" />
+        <di:waypoint x="408" y="493" />
+        <di:waypoint x="768" y="493" />
+        <di:waypoint x="768" y="185" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="425" y="469" width="40" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_fix_upload" bpmnElement="fix_upload">
+        <di:waypoint x="694" y="148" />
+        <di:waypoint x="608" y="148" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_valid_each" bpmnElement="valid_each">
+        <di:waypoint x="383" y="418" />
+        <di:waypoint x="324" y="418" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="335" y="395" width="28" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_each_review" bpmnElement="each_review">
+        <di:waypoint x="250" y="380" />
+        <di:waypoint x="250" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_review_download" bpmnElement="review_download">
+        <di:waypoint x="324" y="276" />
+        <di:waypoint x="348" y="276" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_download_order" bpmnElement="download_order">
+        <di:waypoint x="464" y="276" />
+        <di:waypoint x="487" y="276" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_order_done" bpmnElement="order_done">
+        <di:waypoint x="606" y="276" />
+        <di:waypoint x="637" y="276" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="Diagram_SKUProcess" name="Деталь по товарной позиции">
+    <bpmndi:BPMNPlane id="Plane_SKUProcess" bpmnElement="SKUProcess">
+      <bpmndi:BPMNShape id="di_skuStart" bpmnElement="skuStart">
+        <dc:Bounds x="45" y="180" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="20" y="242" width="91" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_forecast" bpmnElement="forecast">
+        <dc:Bounds x="105" y="162" width="122" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_critical" bpmnElement="critical" isMarkerVisible="true">
+        <dc:Bounds x="254" y="173" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="146" y="127" width="128" height="26" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_calc" bpmnElement="calc">
+        <dc:Bounds x="380" y="84" width="151" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_flag" bpmnElement="flag">
+        <dc:Bounds x="380" y="247" width="151" height="82" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_join" bpmnElement="join" isMarkerVisible="true">
+        <dc:Bounds x="582" y="173" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_row" bpmnElement="row">
+        <dc:Bounds x="670" y="162" width="124" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_skuDone" bpmnElement="skuDone">
+        <dc:Bounds x="832" y="180" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="802" y="222" width="101" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_skuStart_forecast" bpmnElement="skuStart_forecast">
+        <di:waypoint x="81" y="198" />
+        <di:waypoint x="105" y="198" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_forecast_critical" bpmnElement="forecast_critical">
+        <di:waypoint x="227" y="198" />
+        <di:waypoint x="254" y="198" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_critical_calc" bpmnElement="critical_calc">
+        <di:waypoint x="279" y="173" />
+        <di:waypoint x="279" y="120" />
+        <di:waypoint x="380" y="120" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="317" y="98" width="28" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_critical_flag" bpmnElement="critical_flag">
+        <di:waypoint x="279" y="223" />
+        <di:waypoint x="279" y="288" />
+        <di:waypoint x="380" y="288" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="317" y="273" width="28" height="17" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_calc_join" bpmnElement="calc_join">
+        <di:waypoint x="531" y="120" />
+        <di:waypoint x="607" y="120" />
+        <di:waypoint x="607" y="173" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_flag_join" bpmnElement="flag_join">
+        <di:waypoint x="531" y="288" />
+        <di:waypoint x="607" y="288" />
+        <di:waypoint x="607" y="223" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_join_row" bpmnElement="join_row">
+        <di:waypoint x="632" y="198" />
+        <di:waypoint x="670" y="198" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_row_skuDone" bpmnElement="row_skuDone">
+        <di:waypoint x="794" y="198" />
+        <di:waypoint x="832" y="198" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
