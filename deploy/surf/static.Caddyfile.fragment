@@ -1,0 +1,6 @@
+surf.rdan.cc {
+    encode zstd gzip
+    root * /srv/surf
+    header X-Content-Type-Options nosniff
+    file_server
+}

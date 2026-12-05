@@ -1,0 +1,231 @@
+<style>
+#sales-lab{display:grid;gap:14px;min-width:0}
+#sales-lab p,#sales-lab h3{margin:0}
+#sales-lab .ss-actions,#sales-lab .ss-settings{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+#sales-lab .ss-settings label{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#sales-lab [hidden]{display:none!important}
+#sales-lab .ss-scroll{overflow:auto;max-height:min(52vh,500px)}
+#sales-lab table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;font-size:.92em}
+#sales-lab th,#sales-lab td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--border,#dadee3)}
+#sales-lab th{background:var(--paper,#fff);position:sticky;top:0;z-index:1}
+#sales-lab details summary{cursor:pointer;overflow-wrap:anywhere}
+#sales-lab details ul{padding-left:16px;margin:6px 0 0;font-size:.9em}
+#sales-lab .ss-status{font-size:.9em;overflow-wrap:anywhere}
+#sales-lab .ss-settings input,#sales-lab .ss-settings select{font:inherit;max-width:100%;padding:4px 7px;border-radius:6px;border:1px solid var(--border,#dadcde);background:var(--paper,#fff);color:inherit}
+#sales-lab .ss-missing{font-size:.9em;color:var(--muted,#5b5e63)}
+#sales-lab .ss-results{display:grid;gap:12px}
+</style>
+<div id="sales-lab">
+  <p>Загрузи дневные продажи одной кофейни. Для каждого товара получишь прогноз на второй день после закрытия отчёта.</p>
+  <div class="ss-actions">
+    <button class="file-link" type="button" id="ss-open">Выбрать CSV</button>
+    <button class="low-link" type="button" id="ss-example">Попробовать на примере</button>
+    <button class="low-link" type="button" id="ss-template">Скачать образец CSV</button>
+  </div>
+  <input type="file" id="ss-file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
+  <p class="muted">Формат: date, sku, quantity — одна строка на товар и дату, продажи в штуках. Явный ноль означает день без продаж. Для неизвестного значения пропусти строку.</p>
+  <p class="ss-status" id="ss-status" role="status" aria-live="polite" hidden></p>
+  <div class="ss-results" id="ss-results" hidden>
+    <div class="ss-settings">
+      <label>Дата закрытия <input type="date" id="ss-date"></label>
+      <label>Порядок <select id="ss-sort"><option value="forecast">По прогнозу ↓</option><option value="sku">По артикулу</option></select></label>
+    </div>
+    <h3 id="ss-title"></h3>
+    <p class="muted" id="ss-summary" aria-live="polite"></p>
+    <div class="ss-scroll"><table><thead><tr><th scope="col">Товар</th><th scope="col">Прогноз, шт.</th><th scope="col">Дней с данными</th></tr></thead><tbody id="ss-rows"></tbody></table></div>
+    <div class="ss-actions"><button class="low-link" type="button" id="ss-export">Скачать прогноз CSV</button></div>
+    <p class="muted">Расчёт берёт медиану продаж за четыре предыдущих таких же дня недели. Раскрой артикул, чтобы увидеть исходные значения. Для заказа дополнительно нужны остатки, поставки в пути и сроки годности.</p>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  function parseCSV(raw) {
+    const source = raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+    const separators = [';','\t',','];
+    const counts = [0,0,0];
+    let quoted = false;
+    for (let i=0;i<source.length;i++) {
+      const c=source[i];
+      if(c==='"' && quoted && source[i+1]==='"'){i++;continue}
+      if(c==='"'){quoted=!quoted;continue}
+      if(!quoted && c==='\n' && counts.some(Boolean))break;
+      if(!quoted && separators.includes(c))counts[separators.indexOf(c)]++;
+    }
+    const separator = separators[counts.indexOf(Math.max(...counts))];
+    let row=[], cell='', inQuotes=false, closed=false, line=1, start=1;
+    const records=[];
+    function endRecord(){
+      row.push(cell);
+      if(row.some(value=>value.trim()!==''))records.push({line:start,values:row});
+      row=[];cell='';closed=false;start=line+1;
+    }
+    for(let i=0;i<source.length;i++){
+      const c=source[i];
+      if(inQuotes){
+        if(c==='"' && source[i+1]==='"'){cell+='"';i++;continue}
+        if(c==='"'){inQuotes=false;closed=true;continue}
+        if(c==='\n')line++;
+        cell+=c;continue;
+      }
+      if(c===separator){row.push(cell);cell='';closed=false;continue}
+      if(c==='\n'){endRecord();line++;continue}
+      if(closed && c.trim()!=='')throw new Error('Проверь символы после закрывающей кавычки в строке '+line+'.');
+      if(c==='"'){
+        if(cell.trim()!=='')throw new Error('Проверь кавычки в строке '+line+'.');
+        cell='';inQuotes=true;continue;
+      }
+      cell+=c;
+    }
+    if(inQuotes)throw new Error('В строке '+start+' осталась незакрытая кавычка.');
+    endRecord();
+    if(!records.length || records[0].values.length<3)throw new Error('Нужны заголовки минимум трёх колонок. Допустимые разделители — точка с запятой, запятая и табуляция.');
+    if(records.length<2)throw new Error('Файл содержит заголовки. Добавь хотя бы одну строку с данными.');
+    return {headers:records[0].values.map(v=>v.trim()), rows:records.slice(1)};
+  }
+  function parseDate(value){
+    const text=value.trim();
+    const iso=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(text);
+    const ru=/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(text);
+    if(!iso && !ru)return null;
+    const [year,month,day]=iso ? iso.slice(1).map(Number) : [Number(ru[3]),Number(ru[2]),Number(ru[1])];
+    const t=new Date(Date.UTC(year,month-1,day));
+    if(year<1900||t.getUTCMonth()!==month-1||t.getUTCDate()!==day)return null;
+    return [String(year),String(month).padStart(2,'0'),String(day).padStart(2,'0')].join('-');
+  }
+  function parseQty(value){
+    const text=value.trim();
+    if(!/^\+?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:[.,]\d+)?$/.test(text))return null;
+    const qty=Number(text.replace(/[ \u00a0\u202f]/g,'').replace(',','.'));
+    return Number.isSafeInteger(qty) ? qty : null;
+  }
+  function init() {
+    const get = id => document.getElementById('ss-'+id);
+    const display = iso => iso.split('-').reverse().join('.');
+    const number = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:4});
+    const day = (iso,delta) => {
+      const dt=new Date(iso+'T00:00:00Z');
+      dt.setUTCDate(dt.getUTCDate()+delta);
+      return dt.toISOString().slice(0,10);
+    };
+    const newEl=(tag,label)=>{const el=document.createElement(tag);el.textContent=label;return el;};
+    const aliases = [
+      ['date','дата','датапродажи','день'],
+      ['sku','артикул','кодтовара','товар','кодноменклатуры'],
+      ['quantity','qty','sold','sales','salesqty','продано','количество','проданошт','продажишт','количествошт']
+    ];
+    const normalize = s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');
+    let sales=null, source='', sequence=0, shown=[];
+    const skuCompare=new Intl.Collator('ru',{numeric:true});
+    function readSales(raw) {
+      const {headers,rows}=parseCSV(raw);
+      const keys=headers.map(normalize);
+      const [d,s,q]=aliases.map((group,i)=>{
+        const matches=keys.map((v,idx)=>group.includes(v)?idx:-1).filter(idx=>idx>=0);
+        if(matches.length!==1)throw new Error('В заголовке нужна одна колонка '+['date (дата)','sku (артикул)','quantity (продано)'][i]+'.');
+        return matches[0];
+      });
+      const bySku=new Map();
+      let first='',last='';
+      for(const row of rows){
+        const error=message=>{throw new Error('Строка '+row.line+': '+message+'.');};
+        if(row.values.length!==headers.length)error('число полей отличается от заголовка');
+        const date=parseDate(row.values[d]), sku=row.values[s].trim(), qty=parseQty(row.values[q]);
+        if(!date)error('укажи дату ДД.ММ.ГГГГ или ГГГГ-ММ-ДД');
+        if(!sku)error('пропущен артикул');
+        if(qty===null||!Number.isSafeInteger(qty))error('укажи целое неотрицательное количество в штуках');
+        if(!bySku.has(sku))bySku.set(sku,new Map());
+        const history=bySku.get(sku);
+        if(history.has(date))error('повтор товара на эту дату. Укажи одну дневную сумму');
+        history.set(date,qty);
+        if(!first||date<first)first=date;
+        if(!last||date>last)last=date;
+      }
+      return {bySku,first,last};
+    }
+    const example=()=>{
+      const rows=['date;sku;quantity'];
+      for(let i=0;i<31;i++){
+        const date=day('2025-03-01',i);
+        const weekday=new Date(date+'T00:00:00Z').getUTCDay();
+        rows.push(date+';Демо-сэндвич;'+([3,5,8,7,5,6,3][weekday]+(i%3)));
+        if(i!==18)rows.push(date+';Демо-боул;'+([2,4,0,3,7,2,1][weekday]+(i%2)));
+      }
+      return rows.join('\r\n')+'\r\n';
+    };
+    function download(raw,name){
+      const blob=new Blob(['\uFEFF',raw],{type:'text/csv;charset=utf-8'});
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),2000);
+    }
+    function feedback(message){get('status').hidden=!message;get('status').textContent=message;}
+    function forecast(){
+      const cutoff=get('date').value;
+      const body=get('rows'); body.replaceChildren(); shown=[];
+      if(!cutoff||cutoff<sales.first||cutoff>sales.last){
+        get('title').textContent='Выбери дату закрытия';get('summary').textContent='Доступный период: '+display(sales.first)+' — '+display(sales.last)+'.';get('export').disabled=true;return;
+      }
+      const target=day(cutoff,2),dates=[28,21,14,7].map(offset=>day(target,-offset));
+      for(const [sku,history] of sales.bySku){
+        if(![...history.keys()].some(date=>date<=cutoff))continue;
+        const values=dates.map(date=>history.get(date)??null);
+        const available=values.filter(v=>v!==null).sort((a,b)=>a-b);
+        const median=available.length===4?available[1]+(available[2]-available[1])/2:null;
+        shown.push({sku,values,median,n:available.length});
+      }
+      shown.sort((a,b)=>get('sort').value==='sku'?skuCompare.compare(a.sku,b.sku):
+        Number(a.median===null)-Number(b.median===null)||(b.median??0)-(a.median??0)||skuCompare.compare(a.sku,b.sku));
+      get('title').textContent='Продажи на '+display(target);
+      get('summary').textContent=source+' · Прогноз есть для '+shown.filter(r=>r.median!==null).length+' из '+shown.length+' товаров.';
+      const table=document.createDocumentFragment();
+      for(const r of shown){
+        const tr=newEl('tr',''),td=newEl('td',''),details=newEl('details',''),list=newEl('ul','');
+        details.append(newEl('summary',r.sku));
+        dates.forEach((date,i)=>list.append(newEl('li',display(date)+' · '+(r.values[i]===null?'нет записи':number.format(r.values[i])+' шт.'))));
+        details.append(list);td.append(details);
+        const value=newEl('td',r.median===null?'Мало истории':number.format(r.median));
+        if(r.median===null)value.className='ss-missing';
+        tr.append(td,value,newEl('td',r.n+' / 4'));table.append(tr);
+      }
+      body.append(table);get('export').disabled=!shown.length;
+    }
+    function apply(raw,name) {
+      const validated=readSales(raw);
+      sales=validated;source=name;
+      const date=get('date');
+      date.min=sales.first;date.max=sales.last;date.value=sales.last;
+      get('results').hidden=false;feedback('');forecast();
+    }
+    get('open').onclick=()=>get('file').click();
+    get('example').onclick=()=>{sequence++;apply(example(),'Учебный пример · вымышленные продажи');};
+    get('template').onclick=()=>download(example(),'sales-demo-march-2025.csv');
+    get('date').onchange=forecast;get('sort').onchange=forecast;
+    get('export').onclick=()=>{
+      const cutoff=get('date').value,target=day(cutoff,2),dates=[28,21,14,7].map(n=>day(target,-n));
+      const quote=value=>'"'+String(value).replace(/"/g,'""')+'"';
+      const safeSku=sku=>/^[=+@\-\t\r\n]/.test(sku)?"'"+sku:sku;
+      const out=[['Дата закрытия','Дата прогноза','Артикул','Прогноз продаж, шт.','Наблюдений','Статус',...dates.map(d=>'Продано '+d+', шт.')]];
+      for(const r of shown)out.push([cutoff,target,safeSku(r.sku),r.median===null?'':String(r.median).replace('.',','),r.n,r.median===null?'Мало истории':'Рассчитан',...r.values.map(v=>v??'')]);
+      download(out.map(row=>row.map(quote).join(';')).join('\r\n')+'\r\n','sales-forecast-'+target+'.csv');
+    };
+    get('file').onchange=async event=>{
+      const f=event.target.files?.[0];event.target.value='';
+      if(!f)return;
+      const ticket=++sequence;
+      try {
+        if(f.size>4*1024*1024)throw new Error('Максимальный размер — 4 МБ.');
+        const bytes=await f.arrayBuffer();
+        if(ticket!==sequence)return;
+        const bom=new Uint8Array(bytes,0,Math.min(2,bytes.byteLength));
+        let raw;
+        if(bom[0]===255&&bom[1]===254)raw=new TextDecoder('utf-16le').decode(bytes);
+        else if(bom[0]===254&&bom[1]===255)raw=new TextDecoder('utf-16be').decode(bytes);
+        else {try {raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{raw=new TextDecoder('windows-1251').decode(bytes);}}
+        apply(raw,f.name);
+      }catch(error){if(ticket===sequence)feedback('Файл не применён. '+error.message);}
+    };
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>

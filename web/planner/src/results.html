@@ -1,0 +1,85 @@
+<style>
+.srf-r{color:#282b60;font-family:inherit;max-width:980px}
+.srf-r *{box-sizing:border-box}
+.srf-r h2,.srf-r h3,.srf-r p,.srf-r figure,.srf-r dl,.srf-r dd{margin:0}
+.srf-r h2{font-size:clamp(24px,3.8vw,40px);font-weight:620;letter-spacing:-.043em;line-height:1.13;text-wrap:balance;max-width:800px}
+.srf-r .srf-r-intro,.srf-r .srf-r-foot{font-size:.875rem;line-height:1.5;color:#535773;margin-top:8px}
+.srf-r .srf-r-choice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:23px 0 19px;font-size:.94rem;font-weight:550}
+.srf-r select{font:inherit;color:#282b60;background:#fff;border:1px solid #b2b4c6;border-radius:8px;padding:8px 11px;max-width:100%}
+.srf-r :focus-visible{outline:3px solid #5b65ac;outline-offset:3px}
+.srf-r .srf-r-plots{padding:18px 0 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;border-block:1px solid #d5d6dd}
+.srf-r figcaption{font-size:.98rem;font-weight:600;line-height:1.35;margin-bottom:10px}
+.srf-r .srf-r-bar{display:grid;grid-template-columns:minmax(0,1fr) 65px;column-gap:8px;align-items:center;margin-top:6px}
+.srf-r .srf-r-bar span{height:9px;min-width:0;background:#e8e8ed;border-radius:2px;overflow:hidden}
+.srf-r .srf-r-bar i{display:block;height:100%;border-radius:2px;background:#a4a8ba}
+.srf-r .srf-r-bar.sel i{background:#373d80}
+.srf-r .srf-r-bar b{font-variant-numeric:tabular-nums;font-weight:600;font-size:.88rem;text-align:right}
+.srf-r .srf-r-legend{display:flex;gap:8px 22px;flex-wrap:wrap;color:#525671;font-size:.8rem;margin:10px 0 0}
+.srf-r .srf-r-legend span:before{content:"";display:inline-block;width:12px;height:7px;margin:0 6px 1px 0;border-radius:2px;background:#a4a8ba}
+.srf-r .srf-r-legend span:nth-child(2):before{background:#373d80}
+.srf-r .srf-r-gain{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 20px;margin-top:17px}
+.srf-r .srf-r-gain strong{font-variant-numeric:tabular-nums;font-weight:600;font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.04em;white-space:nowrap}
+.srf-r .srf-r-gain p{line-height:1.45;font-size:.89rem}
+.srf-r .srf-r-detail{margin:17px 0 0;border-top:1px solid #d5d6dd;padding-top:12px}
+.srf-r .srf-r-detail[hidden]{display:none}
+.srf-r summary{cursor:pointer;font-size:.93rem;font-weight:600}
+.srf-r .srf-r-detail p,.srf-r .srf-r-detail ul{font-size:.84rem;line-height:1.5;margin:6px 0 0}
+.srf-r .srf-r-detail ul{padding-left:20px}
+.srf-r .srf-r-foot{max-width:920px;margin-top:12px}
+.srf-r .srf-r-source{font-size:.77rem;line-height:1.4;margin-top:8px;color:#636783;overflow-wrap:anywhere}
+@media(max-width:620px){.srf-r .srf-r-plots{grid-template-columns:1fr;gap:14px}.srf-r .srf-r-gain{grid-template-columns:1fr}.srf-r .srf-r-choice{gap:7px;margin:14px 0}.srf-r .srf-r-plots{padding:14px 0}}
+</style>
+<section class="srf-r" aria-labelledby="srf-results-title">
+<h2 id="srf-results-title">Как правило заказа меняет дефицит и списания?</h2>
+<p class="srf-r-intro">Симуляция за 2025 год · одна кофейня · 21 товар · одинаковый спрос в 21 805 шт.</p>
+<label class="srf-r-choice">Сравнить с календарной базой
+<select data-role="rule">
+<option value="buffer" selected>Календарные поправки с буфером</option><option value="guard">Защитный минимум и старт</option><option value="median">Медианный прогноз</option><option value="boost">Прогноз бустинга</option><option value="base">Календарная база</option>
+</select></label>
+<div class="srf-r-plots" aria-live="polite">
+<figure><figcaption>Доля неудовлетворённого спроса</figcaption><div class="srf-r-bar" aria-label="Календарная база"><span aria-hidden="true"><i style="width:34.26%"></i></span><b>34,26%</b></div><div class="srf-r-bar sel" aria-label="Выбранное правило"><span aria-hidden="true"><i data-role="share-bar"></i></span><b data-role="share"></b></div><p class="srf-r-legend"><span>Календарная база</span><span>Выбранное правило</span></p></figure>
+<figure><figcaption>Списано за год, шт.</figcaption><div class="srf-r-bar" aria-label="Календарная база"><span aria-hidden="true"><i style="width:82.125%"></i></span><b>3 285</b></div><div class="srf-r-bar sel" aria-label="Выбранное правило"><span aria-hidden="true"><i data-role="waste-bar"></i></span><b data-role="waste"></b></div><p class="srf-r-legend"><span>Календарная база</span><span>Выбранное правило</span></p></figure>
+</div>
+<div class="srf-r-gain" aria-live="polite"><strong data-role="gain"></strong><p><b>Изменение товарного результата за год</b><br><span data-role="gain-detail"></span></p></div>
+<details class="srf-r-detail" data-role="detail"><summary>У каких товаров вырос дефицит?</summary>
+<p>При календарных поправках с буфером дефицит вырос у 8 товаров, снизился у 8 и сохранился у 5. Количество единиц за год по двум позициям:</p>
+<ul><li><b>Сэндвич с рыбным муссом.</b> Дефицит 155 → 247 (+92), списания 191 → 105 (−86).</li><li><b>Боул «Цезарь».</b> Дефицит 1 314 → 1 045 (−269), списания 77 → 173 (+96).</li></ul></details>
+<p class="srf-r-foot">Это отдельное сравнение правил закупки на синтетической истории. Размер буфера подобрали после просмотра 2025 года. Для проверки эффекта нужен новый период. Расходы на внедрение и сопровождение в расчёт не вошли.</p>
+<details class="srf-r-source"><summary>Исходные таблицы</summary><p>В архиве проекта, раздел <code>outputs</code>. Объёмы первых четырёх правил — <code>surf_seasons_d2_procurement_guard/comparison.csv</code> (группа <code>all</code>). Пересчёт в рубли — <code>finance_volumes.csv</code> из той же папки и <code>surf_seasons_d2_procurement_econ/unit_costs.csv</code>. Поправки с буфером — <code>surf_seasons_sprint/results/buffer/policies_2025.csv</code> и <code>by_sku_2025.csv</code>.</p></details>
+</section>
+<script>
+(() => {
+  const panel = document.querySelector('.srf-r');
+  const get = role => panel.querySelector('[data-role="' + role + '"]');
+  const rules = {
+    buffer: {unmet:7193,waste:3188,margin:55851.20,writeoff:24572},
+    guard: {unmet:7452,waste:3291,margin:4235,writeoff:-1455},
+    median: {unmet:11671,waste:1125,margin:-963164.75,writeoff:518075.35},
+    boost: {unmet:13061,waste:1287,margin:-1283365.30,writeoff:484743.55},
+    base: {unmet:7471,waste:3285,margin:0,writeoff:0}
+  };
+  const quantity = new Intl.NumberFormat('ru-RU');
+  const percent = new Intl.NumberFormat('ru-RU', {style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
+  const kopecks = new Intl.NumberFormat('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2});
+  const money = n => {
+    const cents = Math.abs(Math.round(n*100));
+    return (cents%100 ? kopecks : quantity).format(cents/100)+' ₽';
+  };
+  const signedMoney = n => (n>0?'+':n<0?'−':'')+money(n);
+  function paint() {
+    const id = get('rule').value, policy = rules[id];
+    const share = policy.unmet/21805;
+    get('share').textContent = percent.format(share);
+    get('waste').textContent = quantity.format(policy.waste);
+    get('share-bar').style.width = (100*share)+'%';
+    get('waste-bar').style.width = (policy.waste/4000*100)+'%';
+    get('gain').textContent = signedMoney(policy.margin+policy.writeoff);
+    get('gain-detail').textContent = id==='base' ? 'Для сравнения выбрано то же правило.' :
+      'Вклад продаж '+signedMoney(policy.margin)+' · вклад списаний '+signedMoney(policy.writeoff);
+    get('detail').hidden = id!=='buffer';
+    if (id!=='buffer') get('detail').open=false;
+  }
+  get('rule').addEventListener('change',paint);
+  paint();
+})();
+</script>

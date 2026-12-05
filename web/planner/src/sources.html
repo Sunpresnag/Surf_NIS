@@ -1,0 +1,169 @@
+<section class="source-section">
+  <h3>Как читать план</h3>
+  <p>«Прогноз» в таблице — ожидаемые продажи за весь день поставки. Поле «К заказу» отвечает на другой вопрос: сколько нужно привезти к 11:00 с учётом того, что уже есть на точке и в пути.</p>
+  <p>В учебном примере Sando с красной рыбой на 1 января прогноз продаж равен 2,83 шт. До 11:00 спрос можно покрыть только из старых партий. После приёмки остаётся покрыть 2,57 шт. и ещё 0,54 шт. следующим утром. Округление вверх даёт заказ 4 шт.</p>
+</section>
+<section class="source-section">
+  <h3>Выгрузки и расчёт</h3>
+  <p>Продажи из iiko или 1С можно привести к формату <code>date;sku;quantity</code>. В разделе «Прогноз по своему CSV» дата означает закрытый день, артикул — стабильный код, количество — проданные штуки. Для каждого товара и дня нужна одна строка. Образец можно скачать в том же окне.</p>
+  <p>Для полноценного заказа потребуются партии с пригодным количеством и датой истечения, открытые поставки с количеством и временем приёмки, а также срок годности и единица заказа каждого товара. В учебном наборе эти поля уже заполнены. Свой файл продаж даёт отдельный прогноз медианой по дню недели. Прямого подключения к iiko, 1С или порталу поставщика нет.</p>
+</section>
+
+<section class="source-section">
+  <h3>Журнал списаний</h3>
+  <p id="sl-source" class="muted"></p>
+  <p id="sl-period"></p>
+  <ol id="sl-top" aria-label="Товары с наибольшим количеством списаний"></ol>
+  <p><button class="file-link" type="button" id="sl-open">Открыть свой CSV</button>
+    <a class="low-link" download="writeoffs-example.csv" href="data:text/csv;charset=utf-8,%EF%BB%BFdate%3Bsku%3Bquantity%0D%0A2026-03-31%3BDEMO-01%3B2%0D%0A2026-04-01%3BDEMO-01%3B0%0D%0A">Скачать образец</a>
+    <button class="low-link" type="button" id="sl-reset" hidden>Вернуть итог команды</button></p>
+  <input id="sl-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
+  <p class="muted">Для своих списаний выбери отдельный файл с колонками date, sku, quantity. Строка соответствует операции списания. Файл обрабатывается в браузере. Разделитель — точка с запятой, запятая или табуляция.</p>
+  <p id="sl-feedback" class="muted" role="status" aria-live="polite" hidden></p>
+</section>
+<script>
+(() => {
+  'use strict';
+  function parseCSV(raw) {
+    const source = raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+    const separators = [';','\t',','];
+    const counts = [0,0,0];
+    let quoted = false;
+    for (let i=0;i<source.length;i++) {
+      const c=source[i];
+      if(c==='"' && quoted && source[i+1]==='"'){i++;continue}
+      if(c==='"'){quoted=!quoted;continue}
+      if(!quoted && c==='\n' && counts.some(Boolean))break;
+      if(!quoted && separators.includes(c))counts[separators.indexOf(c)]++;
+    }
+    const separator = separators[counts.indexOf(Math.max(...counts))];
+    let row=[], cell='', inQuotes=false, closed=false, line=1, start=1;
+    const records=[];
+    function endRecord(){
+      row.push(cell);
+      if(row.some(value=>value.trim()!==''))records.push({line:start,values:row});
+      row=[];cell='';closed=false;start=line+1;
+    }
+    for(let i=0;i<source.length;i++){
+      const c=source[i];
+      if(inQuotes){
+        if(c==='"' && source[i+1]==='"'){cell+='"';i++;continue}
+        if(c==='"'){inQuotes=false;closed=true;continue}
+        if(c==='\n')line++;
+        cell+=c;continue;
+      }
+      if(c===separator){row.push(cell);cell='';closed=false;continue}
+      if(c==='\n'){endRecord();line++;continue}
+      if(closed && c.trim()!=='')throw new Error('Проверь символы после закрывающей кавычки в строке '+line+'.');
+      if(c==='"'){
+        if(cell.trim()!=='')throw new Error('Проверь кавычки в строке '+line+'.');
+        cell='';inQuotes=true;continue;
+      }
+      cell+=c;
+    }
+    if(inQuotes)throw new Error('В строке '+start+' осталась незакрытая кавычка.');
+    endRecord();
+    if(!records.length || records[0].values.length<3)throw new Error('Нужны заголовки минимум трёх колонок. Допустимые разделители — точка с запятой, запятая и табуляция.');
+    if(records.length<2)throw new Error('Файл содержит заголовки. Добавь хотя бы одну строку с данными.');
+    return {headers:records[0].values.map(v=>v.trim()), rows:records.slice(1)};
+  }
+  function parseDate(value){
+    const text=value.trim();
+    const iso=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(text);
+    const ru=/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(text);
+    if(!iso && !ru)return null;
+    const [year,month,day]=iso ? iso.slice(1).map(Number) : [Number(ru[3]),Number(ru[2]),Number(ru[1])];
+    const t=new Date(Date.UTC(year,month-1,day));
+    if(year<1900||t.getUTCMonth()!==month-1||t.getUTCDate()!==day)return null;
+    return [String(year),String(month).padStart(2,'0'),String(day).padStart(2,'0')].join('-');
+  }
+  function parseQty(value){
+    const plain=value.trim().replace(/[\s\u00a0\u202f]/g,'');
+    if(!/^\+?\d+(?:[.,]\d+)?$/.test(plain))return null;
+    const qty=Number(plain.replace(',','.'));
+    return Number.isFinite(qty)&&qty<=Number.MAX_SAFE_INTEGER ? qty : null;
+  }
+
+  function init() {
+    const get = id => document.getElementById('sl-' + id);
+    const journal = JSON.parse(document.getElementById('journal-json').textContent);
+    
+    const number = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 4});
+    const dateLabel = iso => iso.split('-').reverse().join('.');
+    let version = 0;
+    function feedback(message) {
+      get('feedback').hidden = !message;
+      get('feedback').textContent = message;
+    }
+    function render(records, filename) {
+      const bySku = new Map();
+      let total = 0, first = records[0].date, last = first;
+      for (const {sku, date, qty} of records) {
+        total += qty;
+        if (total > Number.MAX_SAFE_INTEGER) throw new Error('Суммарное количество слишком велико.');
+        bySku.set(sku, (bySku.get(sku) || 0) + qty);
+        if (date < first) first = date;
+        if (date > last) last = date;
+      }
+      const period = first === last ? dateLabel(first) : dateLabel(first) + ' — ' + dateLabel(last);
+      get('source').textContent = 'Загружен файл «' + filename + '».';
+      get('period').textContent = 'Списано ' + number.format(total) + ' шт. · ' + period;
+      const top = [...bySku].filter(([,qty]) => qty>0).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0],'ru')).slice(0,3);
+      showTop(top);
+      get('reset').hidden = false;
+    }
+    function showTop(entries) {
+      get('top').replaceChildren(...entries.map(([name, qty]) => {
+        const li = document.createElement('li');
+        li.textContent = name + ' — ' + number.format(qty) + ' шт.';
+        return li;
+      }));
+      get('top').hidden = !entries.length;
+    }
+    function showAggregate() {
+      get('source').textContent = 'Обезличенные итоги журнала списаний команды за март — июль 2026 года, версия ' + journal.version + '.';
+      get('period').textContent = 'Списано ' + number.format(journal.total) + ' шт. по ' + journal.rows + ' записям. Больше всего списали по трём товарам:';
+      showTop(journal.top.map(p=>[p.name,p.qty]));
+      get('reset').hidden = true;
+    }
+    get('open').onclick = () => get('file').click();
+    get('reset').onclick = () => { version++; showAggregate(); feedback('Показаны агрегаты команды.'); };
+    get('file').onchange = async event => {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      const readVersion = ++version;
+      try {
+        if (file.size > 4 * 1024 * 1024) throw new Error('Допустимый размер файла — до 4 МБ.');
+        const bytes = await file.arrayBuffer();
+        if (readVersion !== version) return;
+        const bom = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+        let raw;
+        if (bom[0]===255 && bom[1]===254) raw = new TextDecoder('utf-16le').decode(bytes);
+        else if (bom[0]===254 && bom[1]===255) raw = new TextDecoder('utf-16be').decode(bytes);
+        else {try {raw = new TextDecoder('utf-8', {fatal:true}).decode(bytes);} catch {raw = new TextDecoder('windows-1251').decode(bytes);}}
+        const {headers, rows} = parseCSV(raw);
+        const cols = headers.map(s => s.toLowerCase());
+        const required = ['date','sku','quantity'];
+        if (!required.every(key => cols.filter(c => c===key).length===1)) throw new Error('Проверь заголовки date, sku и quantity. Каждый нужен один раз.');
+        const [d,s,q] = required.map(key => cols.indexOf(key));
+        const values = rows.map(row => {
+          if (row.values.length !== headers.length) throw new Error('Строка '+row.line+': число полей отличается от заголовка.');
+          const date = parseDate(row.values[d]), sku = row.values[s].trim(), qty = parseQty(row.values[q]);
+          if (!date) throw new Error('Строка '+row.line+': укажи дату в формате ГГГГ-ММ-ДД или ДД.ММ.ГГГГ.');
+          if (!sku) throw new Error('Строка '+row.line+': пропущен артикул.');
+          if (qty===null) throw new Error('Строка '+row.line+': укажи неотрицательное количество. Если списаний не было, введи 0.');
+          return {date,sku,qty};
+        });
+        render(values,file.name);
+        feedback('Показаны данные из выбранного файла.');
+      } catch (error) {
+        if (readVersion === version) feedback('Файл не применён. ' + error.message);
+      }
+    };
+    showAggregate();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
