@@ -15,6 +15,8 @@
  const asDate = iso => new Date(iso+'T12:00:00Z');
  const showDate=(iso,options)=>asDate(iso).toLocaleDateString('ru-RU',{...options,timeZone:'UTC'}).replace(/ г\.$/,'');
  const dayMonth = iso=>showDate(iso,{day:'numeric',month:'long'});
+ const timingDate = new Intl.DateTimeFormat('ru-RU',{timeZone:planning.timezone,day:'numeric',month:'long'});
+ const timingTime = new Intl.DateTimeFormat('ru-RU',{timeZone:planning.timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const shift=(iso,count)=>{const d=asDate(iso);d.setUTCDate(d.getUTCDate()+count);return d.toISOString().slice(0,10)};
  const make=(tag,txt,cls)=>{const node=document.createElement(tag);if(txt!=null)node.textContent=txt;if(cls)node.className=cls;return node};
  const icon = name => {
@@ -28,7 +30,11 @@
  let day=days.get(pars.get('date'))||planning.days[0], selected=products.has(pars.get('sku'))?pars.get('sku'):'SURF_025', filter=['active','risk','out'].includes(pars.get('filter'))?pars.get('filter'):'active', section='plan';
  let expanded = products.has(pars.get('sku')) && pars.get('open') === '1';
  const drafts=new Map(), lines=id('lines'), pane=id('product-pane'), feed=id('feedback'), pick=id('pick');
- pick.min=dateKeys[0];pick.max=dateKeys[dateKeys.length-1];
+ const calendarRail=id('weekdays'), dateButtons=new Map(), prevDay=id('prev'), nextDay=id('next');
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ const timingHelp=id('timing-help'), timingNote=id('timing-note');
+ let timingPinned=false,timingHovered=false,timingFocused=false,timingDismissed=false,timingHoverTimer;
+ pick.min=dateKeys[0];pick.max=dateKeys.at(-1);
  function recordKey(row){return 'surf-plan/2/'+day.run_id+'/'+row.sku_id}
  function draftOf(row){
   const k=recordKey(row);if(drafts.has(k))return drafts.get(k);
@@ -67,22 +73,41 @@
   id('out-count').textContent=excluded;
  }
  function drawCal(){
-  const current=day.target_date,d=asDate(current),monday=shift(current,-((d.getUTCDay()+6)%7));
-  id('plan-title').textContent='Заказ на '+dayMonth(current);
-  id('cutoff').textContent='Расчёт по данным на '+dayMonth(day.date)+' в 23:00 МСК';
+  const current=day.target_date, orderAt=new Date(day.as_of_at), receiptAt=new Date(day.receipt_at);
+  const orderDate=timingDate.format(orderAt), orderTime=timingTime.format(orderAt);
+  const receiptDate=timingDate.format(receiptAt), receiptTime=timingTime.format(receiptAt);
+  id('plan-title').textContent='Поставка '+receiptDate+' в '+receiptTime;
+  id('cutoff').textContent='Оформить заказ '+orderDate+' в '+orderTime+' МСК';
+  timingNote.textContent='По учебному графику заказ оформляют после закрытия '+orderDate+' в '+orderTime+
+   ', когда известны продажи и остатки. Поставка через два календарных дня, '+receiptDate+' в '+receiptTime+' МСК.';
   id('cal-month').textContent=showDate(current,{month:'long',year:'numeric'});pick.value=current;
-  const events=day.events||[],holiday=day.calendar?.holiday_name||'';
-  id('day-context').hidden=!holiday&&!events.length;id('day-context').open=false;
-  id('day-context-title').textContent=dayMonth(current)+' · '+[holiday,events.length?events.length+' '+unit(events.length,'событие','событий','события'):''].filter(Boolean).join(' · ');
-  id('day-context-body').textContent=events.length?events.map(e=>e.event_name+' (известно с '+dayMonth(e.announced_date)+')').join('. ')+'. Влияние конкретного события отдельно не измерялось.':'Тип дня взят из календаря учебного набора.';
-  id('prev').disabled=monday<=dateKeys[0];id('next').disabled=shift(monday,7)>dateKeys.at(-1);
-  const list=id('weekdays');list.replaceChildren();for(let i=0;i<7;i++){
-   const k=shift(monday,i),dm=asDate(k),week=showDate(k,{weekday:'short'}),b=make('button',null,'day'+(i>=5?' weekend':''));
-   b.type='button';b.disabled=!days.has(k);b.setAttribute('aria-pressed',String(k===current));b.setAttribute('aria-label',dayMonth(k)+', '+showDate(k,{weekday:'long'}));b.dataset.day=k;
-   b.append(make('span',week),make('b',dm.getUTCDate()));b.addEventListener('click',()=>chooseDay(k));list.append(b);
+  const context=id('day-context');
+  if(context){
+   const events=day.events||[],holiday=day.calendar?.holiday_name||'';
+   context.hidden=!holiday&&!events.length;context.open=false;
+   id('day-context-title').textContent=dayMonth(current)+' · '+[holiday,events.length?events.length+' '+unit(events.length,'событие','событий','события'):''].filter(Boolean).join(' · ');
+   id('day-context-body').textContent=events.length?events.map(e=>e.event_name+' (известно с '+dayMonth(e.announced_date)+')').join('. ')+'. Влияние конкретного события отдельно не измерялось.':'Тип дня взят из календаря учебного набора.';
   }
-  id('prev').onclick=()=>chooseDay(shift(current,-7)<dateKeys[0]?dateKeys[0]:shift(current,-7));
-  id('next').onclick=()=>chooseDay(shift(current,7)>dateKeys.at(-1)?dateKeys.at(-1):shift(current,7));
+  prevDay.disabled=current===dateKeys[0];nextDay.disabled=current===dateKeys.at(-1);
+  for(const [date,button] of dateButtons){
+   const chosen=date===current;
+   button.setAttribute('aria-pressed',String(chosen));button.tabIndex=chosen?0:-1;
+  }
+ }
+ function revealCalendarDate(animate=false){
+  const button=dateButtons.get(day.target_date);
+  if(!button||!calendarRail.clientWidth)return;
+  const rail=calendarRail.getBoundingClientRect(), item=button.getBoundingClientRect();
+  const inset=calendarRail.clientLeft+2,left=rail.left+inset,right=rail.left+calendarRail.clientWidth+inset-4;
+  const delta=item.left<left?item.left-left:item.right>right?item.right-right:0;
+  if(delta)calendarRail.scrollTo({left:calendarRail.scrollLeft+delta,behavior:animate&&!reducedMotion.matches?'smooth':'instant'});
+ }
+ function syncTiming(){
+  const visible=!timingDismissed&&(timingPinned||timingHovered||timingFocused);
+  timingHelp.setAttribute('aria-expanded',String(visible));timingNote.hidden=!visible;
+ }
+ function dismissTiming(){
+  clearTimeout(timingHoverTimer);timingPinned=false;timingHovered=false;timingDismissed=true;syncTiming();
  }
  function filtered(){
   const query=id('search').value.toLocaleLowerCase('ru').trim();
@@ -189,24 +214,76 @@
   highlight();
  }
  function refresh(){drawCal();updatedSummary();drawList();setAddress()}
- function chooseDay(k){if(!days.has(k))return;if(day.target_date!==k)expanded=false;day=days.get(k);feedback();refresh()}
+ function chooseDay(k,focus=false){
+  if(!days.has(k))return;
+  if(day.target_date!==k)expanded=false;
+  day=days.get(k);feedback();refresh();
+  if(focus)dateButtons.get(k).focus({preventScroll:true});
+  revealCalendarDate(true);
+ }
  function switchSection(s){
   section=s;
   for(const view of views){
    id(sections[view]).hidden=view!==s;
    const tab=id(view+'-tab');tab.setAttribute('aria-selected',String(view===s));tab.tabIndex=view===s?0:-1;
   }
+  if(s==='plan')requestAnimationFrame(()=>{if(section==='plan')revealCalendarDate()});
+  else dismissTiming();
   setAddress();
  }
  document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{
   filter=button.dataset.filter;id('search').value='';drawList();setAddress();
  });
  id('search').oninput=()=>{drawList();setAddress()};
- id('date-toggle').onclick=()=>{
-  const calendar=id('delivery-calendar');calendar.hidden=!calendar.hidden;
-  id('date-toggle').setAttribute('aria-expanded',String(!calendar.hidden));
+ for(const date of dateKeys){
+  const d=asDate(date),button=make('button',null,'day'+([0,6].includes(d.getUTCDay())?' weekend':''));
+  button.type='button';button.dataset.day=date;
+  button.setAttribute('aria-label',dayMonth(date)+', '+showDate(date,{weekday:'long'}));
+  button.append(make('span',showDate(date,{weekday:'short'})),make('b',d.getUTCDate()));
+  button.addEventListener('click',()=>chooseDay(date));dateButtons.set(date,button);
+ }
+ calendarRail.replaceChildren(...dateButtons.values());
+ calendarRail.addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)||event.altKey||event.ctrlKey||event.metaKey)return;
+  const current=event.target.closest('button[data-day]');if(!current)return;
+  const index=dateKeys.indexOf(current.dataset.day),last=dateKeys.length-1;
+  const next=event.key==='Home'?0:event.key==='End'?last:Math.max(0,Math.min(last,index+(event.key==='ArrowRight'?1:-1)));
+  event.preventDefault();chooseDay(dateKeys[next],true);
+ });
+ prevDay.onclick=()=>chooseDay(dateKeys[dateKeys.indexOf(day.target_date)-1]);
+ nextDay.onclick=()=>chooseDay(dateKeys[dateKeys.indexOf(day.target_date)+1]);
+ pick.onchange=()=>{
+  if(days.has(pick.value))chooseDay(pick.value);
+  else{
+   pick.value=day.target_date;
+   feedback('На выбранную дату нет расчёта. Период поставок — с '+dayMonth(dateKeys[0])+' по '+dayMonth(dateKeys.at(-1))+'.',true);
+  }
  };
- pick.onchange=()=>{if(days.has(pick.value))chooseDay(pick.value);else{pick.value=day.target_date;feedback('Доступны поставки с 1 по 28 января 2025 года.',true)}};
+ window.addEventListener('resize',()=>{if(section==='plan')revealCalendarDate()});
+ for(const target of [timingHelp,timingNote]){
+  target.addEventListener('pointerenter',event=>{
+   if(event.pointerType!=='mouse')return;
+   clearTimeout(timingHoverTimer);timingHovered=true;timingDismissed=false;syncTiming();
+  });
+  target.addEventListener('pointerleave',event=>{
+   if(event.pointerType!=='mouse')return;
+   timingHoverTimer=setTimeout(()=>{timingHovered=false;syncTiming()},120);
+  });
+ }
+ timingHelp.setAttribute('aria-controls','timing-note');
+ timingHelp.setAttribute('aria-describedby','timing-note');
+ timingHelp.addEventListener('focus',()=>{timingFocused=true;timingDismissed=false;syncTiming()});
+ timingHelp.addEventListener('blur',()=>{timingFocused=false;syncTiming()});
+ timingHelp.addEventListener('click',()=>{
+  if(timingPinned)dismissTiming();
+  else{timingPinned=true;timingDismissed=false;syncTiming()}
+ });
+ document.addEventListener('pointerdown',event=>{
+  if(!timingNote.hidden&&!timingHelp.contains(event.target)&&!timingNote.contains(event.target))dismissTiming();
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!timingNote.hidden){event.preventDefault();dismissTiming()}
+ });
  for(const view of views)id(view+'-tab').onclick=()=>switchSection(view);
  id('srf-method').addEventListener('change',setAddress);
  id('plan-tab').parentElement.addEventListener('keydown',event=>{

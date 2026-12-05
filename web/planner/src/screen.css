@@ -40,14 +40,14 @@ a { color: var(--indigo); text-underline-offset: .2em }
 .tab:hover { color: var(--sf-accent) }
 .tab[aria-selected="true"] { color: var(--sf-accent); font-weight: 600 }
 .tab[aria-selected="true"]::after { content: ""; height: 2px; position: absolute; inset: auto 0 -1px; border-radius: 2px; background: var(--sf-accent) }
-.hero { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-block: clamp(25px, 3.3vw, 48px) clamp(22px, 2.8vw, 36px) }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-block: clamp(21px, 2.6vw, 36px) clamp(15px, 1.8vw, 24px) }
 .hero-main { min-width: 0 }
 .hero h1 { font-size: clamp(1.7rem, 3.2vw, 2.75rem); line-height: 1.12; font-weight: 605; letter-spacing: -.05em }
-.date-toggle { border: 0; border-radius: 4px; background: transparent; padding: 0; color: #211b2b; display: inline-flex; align-items: center; gap: .33em; line-height: inherit; letter-spacing: inherit; text-align: left }
-.date-toggle .sf-icon { width: .47em; height: .47em; color: #797081; stroke-width: 2.1 }
-.date-toggle:hover, .date-toggle:focus-visible { color: var(--sf-accent) }
-.date-toggle[aria-expanded="true"] .sf-icon { transform: rotate(180deg) }
-.datecap { color: #68636d; font-size: .88rem; margin-top: 7px }
+.timing-line { position: relative; display: flex; align-items: center; gap: 5px; width: fit-content; max-width: 100%; margin-top: 5px; color: #50495b; font-size: .96rem }
+.timing-help { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; padding: 0; background: transparent; color: #6a5b84 }
+.timing-help .sf-icon { width: 18px; height: 18px }
+.timing-help:hover, .timing-help[aria-expanded="true"] { color: var(--sf-accent); background: #eae5f5 }
+.timing-note { position: absolute; z-index: 4; left: 0; top: 100%; width: min(360px, calc(100vw - 40px)); padding: 12px 15px; border: 1px solid #d5cbe4; border-radius: 9px; background: #fff; box-shadow: 0 5px 20px #2c1e491a; color: #312843; font-size: .87rem; line-height: 1.48 }
 .textbtn, .low-link, .file-link { border: 0; background: transparent; padding: 4px 0; color: var(--indigo); text-decoration: underline; text-underline-offset: .24em; font-weight: 520; font-size: .9rem }
 .textbtn:hover, .low-link:hover, .file-link:hover { color: #6646ad }
 .order-actions { display: flex; align-items: center; flex: none; gap: 20px }
@@ -60,26 +60,31 @@ a { color: var(--indigo); text-underline-offset: .2em }
 .notice { margin: 0 0 15px; color: var(--indigo); font-size: .9rem }
 .notice:empty { display: none }
 .notice.error { color: var(--red) }
-.calendar-panel { margin: 0 0 18px }
-.cal { border: 1px solid var(--line); border-radius: 14px; padding: 9px 13px; display: grid; grid-template-columns: 152px minmax(0, 1fr) 40px; align-items: center; gap: 10px; background: var(--sf-surface) }
-.cal-title { display: grid; gap: 2px }
-.cal-title span, .day-context { font-size: .79rem; color: var(--muted) }
-.cal-title strong:first-letter { text-transform: uppercase }
-.cal-main { display: flex; gap: 6px; align-items: center; min-width: 0 }
-.cal-step { flex: none; width: 33px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--muted) }
-.cal-step:hover:enabled, .day:hover:enabled { background: var(--sf-lavender); color: var(--accent) }
-.weekdays { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px }
-.day { border: 0; min-height: 40px; display: grid; justify-items: center; align-content: center; gap: 3px; border-radius: 7px; color: var(--muted); background: transparent; font-size: .75rem; line-height: 1.1 }
-.day b { color: var(--ink); font-size: 1rem; font-weight: 600 }
-.day.weekend { background: var(--sf-wash) }
-.day[aria-pressed="true"], .day[aria-pressed="true"]:hover { background: var(--accent); color: #fff }
-.day[aria-pressed="true"] b { color: inherit }
-.cal-pick { position: relative; display: grid; place-items: center; height: 40px; border: 1px solid var(--line); border-radius: 8px; color: var(--accent) }
-.cal-pick:focus-within { outline: 2px solid var(--focus) }
+.calendar-panel { margin-bottom: 18px }
+.cal { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 7px 10px 7px 15px; border: 1px solid #dfdce2; border-radius: 10px; background: #fff }
+.cal-pick { position: relative; display: grid; align-content: center; row-gap: 2px; min-height: 44px; padding-right: 17px; border-right: 1px solid #e8e4ed; line-height: 1.25; cursor: pointer }
+.cal-label { color: #68636d; font-size: .75rem }
+.cal-month { display: flex; align-items: center; gap: 8px; color: var(--ink) }
+.cal-month strong { font-size: .96rem; font-weight: 560 }
+.cal-month strong::first-letter { text-transform: uppercase }
+.cal-month .sf-icon { width: 15px; height: 15px; color: #71647e }
+.cal-pick:focus-within { outline: 2px solid var(--focus); outline-offset: 3px }
 .cal-pick input, .cal-pick input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; opacity: 0; cursor: pointer }
-.day-context { margin: 7px 3px 0 }
-.calendar-cutoff { margin: 8px 3px 0; color: var(--muted); font-size: .82rem }
-.day-context p { margin: 6px 0; max-width: 90ch }
+.cal-main { display: flex; align-items: center; min-width: 0; gap: 8px }
+.cal-step { display: grid; place-items: center; flex: none; width: 36px; height: 42px; border: 0; padding: 0; border-radius: 6px; background: transparent; color: var(--sf-accent) }
+.cal-step:disabled { opacity: .3 }
+.cal-step:hover:enabled, .day:hover { background: #f0edf5; color: var(--sf-accent) }
+.weekdays { position: relative; flex: 1; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #cfc7db transparent; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 24px) / 7); gap: 4px }
+.day { border: 0; min-width: 0; min-height: 43px; padding: 4px 0; display: grid; justify-items: center; align-content: center; gap: 1px; border-radius: 7px; color: #625a69; background: transparent; font-size: .72rem; line-height: 1.15 }
+.day:focus-visible { outline-offset: -2px }
+.day b { color: var(--ink); font-size: 1rem; font-weight: 570 }
+.day.weekend { background: #f7f5fa }
+.day[aria-pressed="true"], .day[aria-pressed="true"]:hover { background: var(--sf-accent); color: #fff }
+.day[aria-pressed="true"] b { color: inherit }
+.day[aria-pressed="true"]:focus-visible { outline-color: #e5dcfa }
+.day-context { margin: 5px 2px 0; color: #68636d; font-size: .75rem }
+.day-context summary { width: fit-content; max-width: 100% }
+.day-context p { margin: 5px 0; max-width: 90ch }
 .order-tools { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 12px }
 .order-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 2px }
 .filter-link { border: 0; background: transparent; color: #625d68; border-radius: 7px; padding: 8px 11px; display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; font-size: .86rem; font-weight: 510; line-height: 1.3 }
@@ -175,11 +180,17 @@ dialog input[type="file"] { max-width: 100% }
   .sku-button { width: 30px; min-height: 38px }
   .calc-metrics dd { white-space: nowrap }
   .order-summary { font-size: .74rem }
-  .cal { grid-template-columns: minmax(0,1fr) 37px; gap: 6px; padding: 8px }
-  .cal-main { grid-column: 1/-1; grid-row: 2; gap: 2px }
-  .cal-pick { grid-column: 2; grid-row: 1 }
-  .cal-step { width: 25px }
-  .weekdays { gap: 2px }
+  .timing-line { font-size: .88rem }
+  .hero { padding-bottom: 14px }
+  .calendar-panel { margin-bottom: 10px }
+  .cal { grid-template-columns: minmax(0,1fr); gap: 4px; padding: 6px }
+  .cal-pick { display: flex; align-items: center; justify-self: start; gap: 7px; min-height: 30px; padding-inline: 5px; border-right: 0; }
+  .cal-month { gap: 5px }
+  .cal-month strong { font-size: .85rem }
+  .cal-main { gap: 3px }
+  .cal-step { width: 32px }
+  .weekdays { grid-auto-columns: calc((100% - 12px) / 5); gap: 3px }
+
 }
 @media (max-width: 360px) {
   .wrap { padding-inline: 12px }

@@ -35,12 +35,14 @@
     <section id="plan" role="tabpanel" aria-labelledby="plan-tab">
       <div class="hero">
         <div class="hero-main">
-          <h1><button type="button" class="date-toggle" id="date-toggle" aria-expanded="false" aria-controls="delivery-calendar" title="Выбрать дату поставки">
-            <span id="plan-title">Заказ</span>
-            <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-down"/></svg>
-            <span class="sronly">Выбрать дату поставки</span>
-          </button></h1>
-          <p class="datecap">Учебные данные · поставка в 11:00 МСК</p>
+          <h1 id="plan-title">Поставка</h1>
+          <div class="timing-line">
+            <p id="cutoff"></p>
+            <button type="button" id="timing-help" class="timing-help" aria-label="Как связаны даты заказа и поставки?" aria-expanded="false" aria-controls="timing-note" aria-describedby="timing-note">
+              <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-info"/></svg>
+            </button>
+            <p id="timing-note" class="timing-note" role="tooltip" hidden></p>
+          </div>
         </div>
         <div class="order-actions">
           <p class="order-total"><span>К заказу</span> <b><span id="order-count"></span> шт.</b></p>
@@ -48,19 +50,21 @@
         </div>
       </div>
       <p id="feedback" aria-live="polite" class="notice"></p>
-      <div class="calendar-panel" id="delivery-calendar" hidden>
-        <div class="cal" aria-label="Календарь дат поставки">
-          <div class="cal-title"><span>Дата поставки</span><strong id="cal-month"></strong></div>
+      <section class="calendar-panel" id="delivery-calendar" aria-label="Календарь поставок">
+        <div class="cal">
+          <label class="cal-pick" title="Выбрать дату поставки">
+            <span class="cal-label">Учебные поставки</span>
+            <span class="cal-month"><strong id="cal-month"></strong><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-calendar"/></svg></span>
+            <input aria-label="Выбрать дату поставки в календаре" id="pick" type="date">
+          </label>
           <div class="cal-main">
-            <button type="button" class="cal-step" id="prev" aria-label="Предыдущая неделя"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-left"/></svg></button>
-            <div class="weekdays" id="weekdays"></div>
-            <button type="button" class="cal-step" id="next" aria-label="Следующая неделя"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-right"/></svg></button>
+            <button type="button" class="cal-step" id="prev" aria-label="Предыдущая поставка" title="Предыдущая поставка"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-left"/></svg></button>
+            <div class="weekdays" id="weekdays" role="group" aria-label="Выбрать день поставки"></div>
+            <button type="button" class="cal-step" id="next" aria-label="Следующая поставка" title="Следующая поставка"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-right"/></svg></button>
           </div>
-          <label class="cal-pick" title="Выбрать дату поставки"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-calendar"/></svg><input aria-label="Выбрать дату поставки" id="pick" type="date"></label>
         </div>
-        <p class="calendar-cutoff" id="cutoff"></p>
         <details class="day-context" id="day-context" hidden><summary id="day-context-title"></summary><p id="day-context-body"></p></details>
-      </div>
+      </section>
       <div class="order-tools">
         <div class="order-filters" role="group" aria-label="Какие товары показать">
           <button type="button" class="filter-link" data-filter="active" aria-pressed="true">В расчёте <span id="active-count"></span></button>

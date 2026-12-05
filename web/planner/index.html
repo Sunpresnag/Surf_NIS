@@ -51,14 +51,14 @@ a { color: var(--indigo); text-underline-offset: .2em }
 .tab:hover { color: var(--sf-accent) }
 .tab[aria-selected="true"] { color: var(--sf-accent); font-weight: 600 }
 .tab[aria-selected="true"]::after { content: ""; height: 2px; position: absolute; inset: auto 0 -1px; border-radius: 2px; background: var(--sf-accent) }
-.hero { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-block: clamp(25px, 3.3vw, 48px) clamp(22px, 2.8vw, 36px) }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-block: clamp(21px, 2.6vw, 36px) clamp(15px, 1.8vw, 24px) }
 .hero-main { min-width: 0 }
 .hero h1 { font-size: clamp(1.7rem, 3.2vw, 2.75rem); line-height: 1.12; font-weight: 605; letter-spacing: -.05em }
-.date-toggle { border: 0; border-radius: 4px; background: transparent; padding: 0; color: #211b2b; display: inline-flex; align-items: center; gap: .33em; line-height: inherit; letter-spacing: inherit; text-align: left }
-.date-toggle .sf-icon { width: .47em; height: .47em; color: #797081; stroke-width: 2.1 }
-.date-toggle:hover, .date-toggle:focus-visible { color: var(--sf-accent) }
-.date-toggle[aria-expanded="true"] .sf-icon { transform: rotate(180deg) }
-.datecap { color: #68636d; font-size: .88rem; margin-top: 7px }
+.timing-line { position: relative; display: flex; align-items: center; gap: 5px; width: fit-content; max-width: 100%; margin-top: 5px; color: #50495b; font-size: .96rem }
+.timing-help { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; padding: 0; background: transparent; color: #6a5b84 }
+.timing-help .sf-icon { width: 18px; height: 18px }
+.timing-help:hover, .timing-help[aria-expanded="true"] { color: var(--sf-accent); background: #eae5f5 }
+.timing-note { position: absolute; z-index: 4; left: 0; top: 100%; width: min(360px, calc(100vw - 40px)); padding: 12px 15px; border: 1px solid #d5cbe4; border-radius: 9px; background: #fff; box-shadow: 0 5px 20px #2c1e491a; color: #312843; font-size: .87rem; line-height: 1.48 }
 .textbtn, .low-link, .file-link { border: 0; background: transparent; padding: 4px 0; color: var(--indigo); text-decoration: underline; text-underline-offset: .24em; font-weight: 520; font-size: .9rem }
 .textbtn:hover, .low-link:hover, .file-link:hover { color: #6646ad }
 .order-actions { display: flex; align-items: center; flex: none; gap: 20px }
@@ -71,26 +71,31 @@ a { color: var(--indigo); text-underline-offset: .2em }
 .notice { margin: 0 0 15px; color: var(--indigo); font-size: .9rem }
 .notice:empty { display: none }
 .notice.error { color: var(--red) }
-.calendar-panel { margin: 0 0 18px }
-.cal { border: 1px solid var(--line); border-radius: 14px; padding: 9px 13px; display: grid; grid-template-columns: 152px minmax(0, 1fr) 40px; align-items: center; gap: 10px; background: var(--sf-surface) }
-.cal-title { display: grid; gap: 2px }
-.cal-title span, .day-context { font-size: .79rem; color: var(--muted) }
-.cal-title strong:first-letter { text-transform: uppercase }
-.cal-main { display: flex; gap: 6px; align-items: center; min-width: 0 }
-.cal-step { flex: none; width: 33px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--muted) }
-.cal-step:hover:enabled, .day:hover:enabled { background: var(--sf-lavender); color: var(--accent) }
-.weekdays { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px }
-.day { border: 0; min-height: 40px; display: grid; justify-items: center; align-content: center; gap: 3px; border-radius: 7px; color: var(--muted); background: transparent; font-size: .75rem; line-height: 1.1 }
-.day b { color: var(--ink); font-size: 1rem; font-weight: 600 }
-.day.weekend { background: var(--sf-wash) }
-.day[aria-pressed="true"], .day[aria-pressed="true"]:hover { background: var(--accent); color: #fff }
-.day[aria-pressed="true"] b { color: inherit }
-.cal-pick { position: relative; display: grid; place-items: center; height: 40px; border: 1px solid var(--line); border-radius: 8px; color: var(--accent) }
-.cal-pick:focus-within { outline: 2px solid var(--focus) }
+.calendar-panel { margin-bottom: 18px }
+.cal { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 7px 10px 7px 15px; border: 1px solid #dfdce2; border-radius: 10px; background: #fff }
+.cal-pick { position: relative; display: grid; align-content: center; row-gap: 2px; min-height: 44px; padding-right: 17px; border-right: 1px solid #e8e4ed; line-height: 1.25; cursor: pointer }
+.cal-label { color: #68636d; font-size: .75rem }
+.cal-month { display: flex; align-items: center; gap: 8px; color: var(--ink) }
+.cal-month strong { font-size: .96rem; font-weight: 560 }
+.cal-month strong::first-letter { text-transform: uppercase }
+.cal-month .sf-icon { width: 15px; height: 15px; color: #71647e }
+.cal-pick:focus-within { outline: 2px solid var(--focus); outline-offset: 3px }
 .cal-pick input, .cal-pick input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; opacity: 0; cursor: pointer }
-.day-context { margin: 7px 3px 0 }
-.calendar-cutoff { margin: 8px 3px 0; color: var(--muted); font-size: .82rem }
-.day-context p { margin: 6px 0; max-width: 90ch }
+.cal-main { display: flex; align-items: center; min-width: 0; gap: 8px }
+.cal-step { display: grid; place-items: center; flex: none; width: 36px; height: 42px; border: 0; padding: 0; border-radius: 6px; background: transparent; color: var(--sf-accent) }
+.cal-step:disabled { opacity: .3 }
+.cal-step:hover:enabled, .day:hover { background: #f0edf5; color: var(--sf-accent) }
+.weekdays { position: relative; flex: 1; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #cfc7db transparent; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 24px) / 7); gap: 4px }
+.day { border: 0; min-width: 0; min-height: 43px; padding: 4px 0; display: grid; justify-items: center; align-content: center; gap: 1px; border-radius: 7px; color: #625a69; background: transparent; font-size: .72rem; line-height: 1.15 }
+.day:focus-visible { outline-offset: -2px }
+.day b { color: var(--ink); font-size: 1rem; font-weight: 570 }
+.day.weekend { background: #f7f5fa }
+.day[aria-pressed="true"], .day[aria-pressed="true"]:hover { background: var(--sf-accent); color: #fff }
+.day[aria-pressed="true"] b { color: inherit }
+.day[aria-pressed="true"]:focus-visible { outline-color: #e5dcfa }
+.day-context { margin: 5px 2px 0; color: #68636d; font-size: .75rem }
+.day-context summary { width: fit-content; max-width: 100% }
+.day-context p { margin: 5px 0; max-width: 90ch }
 .order-tools { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 12px }
 .order-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 2px }
 .filter-link { border: 0; background: transparent; color: #625d68; border-radius: 7px; padding: 8px 11px; display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; font-size: .86rem; font-weight: 510; line-height: 1.3 }
@@ -186,11 +191,17 @@ dialog input[type="file"] { max-width: 100% }
   .sku-button { width: 30px; min-height: 38px }
   .calc-metrics dd { white-space: nowrap }
   .order-summary { font-size: .74rem }
-  .cal { grid-template-columns: minmax(0,1fr) 37px; gap: 6px; padding: 8px }
-  .cal-main { grid-column: 1/-1; grid-row: 2; gap: 2px }
-  .cal-pick { grid-column: 2; grid-row: 1 }
-  .cal-step { width: 25px }
-  .weekdays { gap: 2px }
+  .timing-line { font-size: .88rem }
+  .hero { padding-bottom: 14px }
+  .calendar-panel { margin-bottom: 10px }
+  .cal { grid-template-columns: minmax(0,1fr); gap: 4px; padding: 6px }
+  .cal-pick { display: flex; align-items: center; justify-self: start; gap: 7px; min-height: 30px; padding-inline: 5px; border-right: 0; }
+  .cal-month { gap: 5px }
+  .cal-month strong { font-size: .85rem }
+  .cal-main { gap: 3px }
+  .cal-step { width: 32px }
+  .weekdays { grid-auto-columns: calc((100% - 12px) / 5); gap: 3px }
+
 }
 @media (max-width: 360px) {
   .wrap { padding-inline: 12px }
@@ -780,12 +791,14 @@ SOFTWARE.
     <section id="plan" role="tabpanel" aria-labelledby="plan-tab">
       <div class="hero">
         <div class="hero-main">
-          <h1><button type="button" class="date-toggle" id="date-toggle" aria-expanded="false" aria-controls="delivery-calendar" title="Выбрать дату поставки">
-            <span id="plan-title">Заказ</span>
-            <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-down"/></svg>
-            <span class="sronly">Выбрать дату поставки</span>
-          </button></h1>
-          <p class="datecap">Учебные данные · поставка в 11:00 МСК</p>
+          <h1 id="plan-title">Поставка</h1>
+          <div class="timing-line">
+            <p id="cutoff"></p>
+            <button type="button" id="timing-help" class="timing-help" aria-label="Как связаны даты заказа и поставки?" aria-expanded="false" aria-controls="timing-note" aria-describedby="timing-note">
+              <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-info"/></svg>
+            </button>
+            <p id="timing-note" class="timing-note" role="tooltip" hidden></p>
+          </div>
         </div>
         <div class="order-actions">
           <p class="order-total"><span>К заказу</span> <b><span id="order-count"></span> шт.</b></p>
@@ -793,19 +806,21 @@ SOFTWARE.
         </div>
       </div>
       <p id="feedback" aria-live="polite" class="notice"></p>
-      <div class="calendar-panel" id="delivery-calendar" hidden>
-        <div class="cal" aria-label="Календарь дат поставки">
-          <div class="cal-title"><span>Дата поставки</span><strong id="cal-month"></strong></div>
+      <section class="calendar-panel" id="delivery-calendar" aria-label="Календарь поставок">
+        <div class="cal">
+          <label class="cal-pick" title="Выбрать дату поставки">
+            <span class="cal-label">Учебные поставки</span>
+            <span class="cal-month"><strong id="cal-month"></strong><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-calendar"/></svg></span>
+            <input aria-label="Выбрать дату поставки в календаре" id="pick" type="date">
+          </label>
           <div class="cal-main">
-            <button type="button" class="cal-step" id="prev" aria-label="Предыдущая неделя"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-left"/></svg></button>
-            <div class="weekdays" id="weekdays"></div>
-            <button type="button" class="cal-step" id="next" aria-label="Следующая неделя"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-right"/></svg></button>
+            <button type="button" class="cal-step" id="prev" aria-label="Предыдущая поставка" title="Предыдущая поставка"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-left"/></svg></button>
+            <div class="weekdays" id="weekdays" role="group" aria-label="Выбрать день поставки"></div>
+            <button type="button" class="cal-step" id="next" aria-label="Следующая поставка" title="Следующая поставка"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-right"/></svg></button>
           </div>
-          <label class="cal-pick" title="Выбрать дату поставки"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-calendar"/></svg><input aria-label="Выбрать дату поставки" id="pick" type="date"></label>
         </div>
-        <p class="calendar-cutoff" id="cutoff"></p>
         <details class="day-context" id="day-context" hidden><summary id="day-context-title"></summary><p id="day-context-body"></p></details>
-      </div>
+      </section>
       <div class="order-tools">
         <div class="order-filters" role="group" aria-label="Какие товары показать">
           <button type="button" class="filter-link" data-filter="active" aria-pressed="true">В расчёте <span id="active-count"></span></button>
@@ -2993,6 +3008,8 @@ SOFTWARE.
  const asDate = iso => new Date(iso+'T12:00:00Z');
  const showDate=(iso,options)=>asDate(iso).toLocaleDateString('ru-RU',{...options,timeZone:'UTC'}).replace(/ г\.$/,'');
  const dayMonth = iso=>showDate(iso,{day:'numeric',month:'long'});
+ const timingDate = new Intl.DateTimeFormat('ru-RU',{timeZone:planning.timezone,day:'numeric',month:'long'});
+ const timingTime = new Intl.DateTimeFormat('ru-RU',{timeZone:planning.timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const shift=(iso,count)=>{const d=asDate(iso);d.setUTCDate(d.getUTCDate()+count);return d.toISOString().slice(0,10)};
  const make=(tag,txt,cls)=>{const node=document.createElement(tag);if(txt!=null)node.textContent=txt;if(cls)node.className=cls;return node};
  const icon = name => {
@@ -3006,7 +3023,11 @@ SOFTWARE.
  let day=days.get(pars.get('date'))||planning.days[0], selected=products.has(pars.get('sku'))?pars.get('sku'):'SURF_025', filter=['active','risk','out'].includes(pars.get('filter'))?pars.get('filter'):'active', section='plan';
  let expanded = products.has(pars.get('sku')) && pars.get('open') === '1';
  const drafts=new Map(), lines=id('lines'), pane=id('product-pane'), feed=id('feedback'), pick=id('pick');
- pick.min=dateKeys[0];pick.max=dateKeys[dateKeys.length-1];
+ const calendarRail=id('weekdays'), dateButtons=new Map(), prevDay=id('prev'), nextDay=id('next');
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ const timingHelp=id('timing-help'), timingNote=id('timing-note');
+ let timingPinned=false,timingHovered=false,timingFocused=false,timingDismissed=false,timingHoverTimer;
+ pick.min=dateKeys[0];pick.max=dateKeys.at(-1);
  function recordKey(row){return 'surf-plan/2/'+day.run_id+'/'+row.sku_id}
  function draftOf(row){
   const k=recordKey(row);if(drafts.has(k))return drafts.get(k);
@@ -3045,22 +3066,41 @@ SOFTWARE.
   id('out-count').textContent=excluded;
  }
  function drawCal(){
-  const current=day.target_date,d=asDate(current),monday=shift(current,-((d.getUTCDay()+6)%7));
-  id('plan-title').textContent='Заказ на '+dayMonth(current);
-  id('cutoff').textContent='Расчёт по данным на '+dayMonth(day.date)+' в 23:00 МСК';
+  const current=day.target_date, orderAt=new Date(day.as_of_at), receiptAt=new Date(day.receipt_at);
+  const orderDate=timingDate.format(orderAt), orderTime=timingTime.format(orderAt);
+  const receiptDate=timingDate.format(receiptAt), receiptTime=timingTime.format(receiptAt);
+  id('plan-title').textContent='Поставка '+receiptDate+' в '+receiptTime;
+  id('cutoff').textContent='Оформить заказ '+orderDate+' в '+orderTime+' МСК';
+  timingNote.textContent='По учебному графику заказ оформляют после закрытия '+orderDate+' в '+orderTime+
+   ', когда известны продажи и остатки. Поставка через два календарных дня, '+receiptDate+' в '+receiptTime+' МСК.';
   id('cal-month').textContent=showDate(current,{month:'long',year:'numeric'});pick.value=current;
-  const events=day.events||[],holiday=day.calendar?.holiday_name||'';
-  id('day-context').hidden=!holiday&&!events.length;id('day-context').open=false;
-  id('day-context-title').textContent=dayMonth(current)+' · '+[holiday,events.length?events.length+' '+unit(events.length,'событие','событий','события'):''].filter(Boolean).join(' · ');
-  id('day-context-body').textContent=events.length?events.map(e=>e.event_name+' (известно с '+dayMonth(e.announced_date)+')').join('. ')+'. Влияние конкретного события отдельно не измерялось.':'Тип дня взят из календаря учебного набора.';
-  id('prev').disabled=monday<=dateKeys[0];id('next').disabled=shift(monday,7)>dateKeys.at(-1);
-  const list=id('weekdays');list.replaceChildren();for(let i=0;i<7;i++){
-   const k=shift(monday,i),dm=asDate(k),week=showDate(k,{weekday:'short'}),b=make('button',null,'day'+(i>=5?' weekend':''));
-   b.type='button';b.disabled=!days.has(k);b.setAttribute('aria-pressed',String(k===current));b.setAttribute('aria-label',dayMonth(k)+', '+showDate(k,{weekday:'long'}));b.dataset.day=k;
-   b.append(make('span',week),make('b',dm.getUTCDate()));b.addEventListener('click',()=>chooseDay(k));list.append(b);
+  const context=id('day-context');
+  if(context){
+   const events=day.events||[],holiday=day.calendar?.holiday_name||'';
+   context.hidden=!holiday&&!events.length;context.open=false;
+   id('day-context-title').textContent=dayMonth(current)+' · '+[holiday,events.length?events.length+' '+unit(events.length,'событие','событий','события'):''].filter(Boolean).join(' · ');
+   id('day-context-body').textContent=events.length?events.map(e=>e.event_name+' (известно с '+dayMonth(e.announced_date)+')').join('. ')+'. Влияние конкретного события отдельно не измерялось.':'Тип дня взят из календаря учебного набора.';
   }
-  id('prev').onclick=()=>chooseDay(shift(current,-7)<dateKeys[0]?dateKeys[0]:shift(current,-7));
-  id('next').onclick=()=>chooseDay(shift(current,7)>dateKeys.at(-1)?dateKeys.at(-1):shift(current,7));
+  prevDay.disabled=current===dateKeys[0];nextDay.disabled=current===dateKeys.at(-1);
+  for(const [date,button] of dateButtons){
+   const chosen=date===current;
+   button.setAttribute('aria-pressed',String(chosen));button.tabIndex=chosen?0:-1;
+  }
+ }
+ function revealCalendarDate(animate=false){
+  const button=dateButtons.get(day.target_date);
+  if(!button||!calendarRail.clientWidth)return;
+  const rail=calendarRail.getBoundingClientRect(), item=button.getBoundingClientRect();
+  const inset=calendarRail.clientLeft+2,left=rail.left+inset,right=rail.left+calendarRail.clientWidth+inset-4;
+  const delta=item.left<left?item.left-left:item.right>right?item.right-right:0;
+  if(delta)calendarRail.scrollTo({left:calendarRail.scrollLeft+delta,behavior:animate&&!reducedMotion.matches?'smooth':'instant'});
+ }
+ function syncTiming(){
+  const visible=!timingDismissed&&(timingPinned||timingHovered||timingFocused);
+  timingHelp.setAttribute('aria-expanded',String(visible));timingNote.hidden=!visible;
+ }
+ function dismissTiming(){
+  clearTimeout(timingHoverTimer);timingPinned=false;timingHovered=false;timingDismissed=true;syncTiming();
  }
  function filtered(){
   const query=id('search').value.toLocaleLowerCase('ru').trim();
@@ -3167,24 +3207,76 @@ SOFTWARE.
   highlight();
  }
  function refresh(){drawCal();updatedSummary();drawList();setAddress()}
- function chooseDay(k){if(!days.has(k))return;if(day.target_date!==k)expanded=false;day=days.get(k);feedback();refresh()}
+ function chooseDay(k,focus=false){
+  if(!days.has(k))return;
+  if(day.target_date!==k)expanded=false;
+  day=days.get(k);feedback();refresh();
+  if(focus)dateButtons.get(k).focus({preventScroll:true});
+  revealCalendarDate(true);
+ }
  function switchSection(s){
   section=s;
   for(const view of views){
    id(sections[view]).hidden=view!==s;
    const tab=id(view+'-tab');tab.setAttribute('aria-selected',String(view===s));tab.tabIndex=view===s?0:-1;
   }
+  if(s==='plan')requestAnimationFrame(()=>{if(section==='plan')revealCalendarDate()});
+  else dismissTiming();
   setAddress();
  }
  document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{
   filter=button.dataset.filter;id('search').value='';drawList();setAddress();
  });
  id('search').oninput=()=>{drawList();setAddress()};
- id('date-toggle').onclick=()=>{
-  const calendar=id('delivery-calendar');calendar.hidden=!calendar.hidden;
-  id('date-toggle').setAttribute('aria-expanded',String(!calendar.hidden));
+ for(const date of dateKeys){
+  const d=asDate(date),button=make('button',null,'day'+([0,6].includes(d.getUTCDay())?' weekend':''));
+  button.type='button';button.dataset.day=date;
+  button.setAttribute('aria-label',dayMonth(date)+', '+showDate(date,{weekday:'long'}));
+  button.append(make('span',showDate(date,{weekday:'short'})),make('b',d.getUTCDate()));
+  button.addEventListener('click',()=>chooseDay(date));dateButtons.set(date,button);
+ }
+ calendarRail.replaceChildren(...dateButtons.values());
+ calendarRail.addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)||event.altKey||event.ctrlKey||event.metaKey)return;
+  const current=event.target.closest('button[data-day]');if(!current)return;
+  const index=dateKeys.indexOf(current.dataset.day),last=dateKeys.length-1;
+  const next=event.key==='Home'?0:event.key==='End'?last:Math.max(0,Math.min(last,index+(event.key==='ArrowRight'?1:-1)));
+  event.preventDefault();chooseDay(dateKeys[next],true);
+ });
+ prevDay.onclick=()=>chooseDay(dateKeys[dateKeys.indexOf(day.target_date)-1]);
+ nextDay.onclick=()=>chooseDay(dateKeys[dateKeys.indexOf(day.target_date)+1]);
+ pick.onchange=()=>{
+  if(days.has(pick.value))chooseDay(pick.value);
+  else{
+   pick.value=day.target_date;
+   feedback('На выбранную дату нет расчёта. Период поставок — с '+dayMonth(dateKeys[0])+' по '+dayMonth(dateKeys.at(-1))+'.',true);
+  }
  };
- pick.onchange=()=>{if(days.has(pick.value))chooseDay(pick.value);else{pick.value=day.target_date;feedback('Доступны поставки с 1 по 28 января 2025 года.',true)}};
+ window.addEventListener('resize',()=>{if(section==='plan')revealCalendarDate()});
+ for(const target of [timingHelp,timingNote]){
+  target.addEventListener('pointerenter',event=>{
+   if(event.pointerType!=='mouse')return;
+   clearTimeout(timingHoverTimer);timingHovered=true;timingDismissed=false;syncTiming();
+  });
+  target.addEventListener('pointerleave',event=>{
+   if(event.pointerType!=='mouse')return;
+   timingHoverTimer=setTimeout(()=>{timingHovered=false;syncTiming()},120);
+  });
+ }
+ timingHelp.setAttribute('aria-controls','timing-note');
+ timingHelp.setAttribute('aria-describedby','timing-note');
+ timingHelp.addEventListener('focus',()=>{timingFocused=true;timingDismissed=false;syncTiming()});
+ timingHelp.addEventListener('blur',()=>{timingFocused=false;syncTiming()});
+ timingHelp.addEventListener('click',()=>{
+  if(timingPinned)dismissTiming();
+  else{timingPinned=true;timingDismissed=false;syncTiming()}
+ });
+ document.addEventListener('pointerdown',event=>{
+  if(!timingNote.hidden&&!timingHelp.contains(event.target)&&!timingNote.contains(event.target))dismissTiming();
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!timingNote.hidden){event.preventDefault();dismissTiming()}
+ });
  for(const view of views)id(view+'-tab').onclick=()=>switchSection(view);
  id('srf-method').addEventListener('change',setAddress);
  id('plan-tab').parentElement.addEventListener('keydown',event=>{

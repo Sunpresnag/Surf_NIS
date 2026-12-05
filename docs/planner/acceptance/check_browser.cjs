@@ -88,20 +88,76 @@ async function checkBrowser(page, address, {checkBoost=false}={}) {
   const line=orderFile.contents.split(/\r?\n/).find(s=>s.startsWith('"SURF_004";'));
   assert(line?.includes('"2025-01-01T11:00:00+03:00"')&&line.endsWith(';"4";"3";"Контрольная корректировка"'),'H04: строка CSV');
   result.H04={file:orderFile.file,verifiedFields:['SURF_004','01.01.2025 11:00 МСК',4,3,'Контрольная корректировка']};
-  await page.reload();assert(await qty.inputValue()==='3' && await why.inputValue()==='Контрольная корректировка','H05: черновик после перезагрузки');
-  const openCalendar=async()=>{
-    if (!await el('#delivery-calendar').isVisible()) await el('#date-toggle').click();
+  await page.reload();
+  assert(await qty.inputValue()==='3' && await why.inputValue()==='Контрольная корректировка','H05: черновик после перезагрузки');
+  const {days:deliveryPlans}=require('../../../web/planner/data/planning.json');
+  const deliveryDates=deliveryPlans.map(day=>day.target_date);
+  const firstDelivery=deliveryDates[0], secondDelivery=deliveryDates[1], lastDelivery=deliveryDates.at(-1);
+  const calendar=el('#delivery-calendar'), dateStrip=el('#weekdays'), pick=el('#pick');
+  const prevDelivery=el('#prev'), nextDelivery=el('#next');
+  const dateButton=date=>dateStrip.locator(`button[data-day="${date}"]`);
+  const checkSelectedDelivery=async date=>{
+    const hash=new URLSearchParams(new URL(page.url()).hash.slice(1));
+    assert(await pick.inputValue()===date && await dateButton(date).getAttribute('aria-pressed')==='true' && hash.get('date')===date,
+      'Календарь: поле, выбранная дата и URL расходятся для '+date);
   };
+  assert(await calendar.isVisible() && await el('#cutoff').isVisible(),'H05: календарь или срок оформления скрыты');
+  const buttons=await dateStrip.locator('button[data-day]:enabled').evaluateAll(nodes=>nodes.map(node=>node.dataset.day));
+  assert(buttons.length===28 && buttons.join('|')===deliveryDates.join('|') && await pick.getAttribute('type')==='date' &&
+    await pick.getAttribute('min')===firstDelivery && await pick.getAttribute('max')===lastDelivery && await prevDelivery.isDisabled(),
+    'H05: календарь не показывает весь диапазон доступных поставок');
+  await checkSelectedDelivery(firstDelivery);
+  const initialDeliveryTitle=await text('#plan-title'), initialCutoff=await text('#cutoff');
+  assert(initialDeliveryTitle.startsWith('Поставка') && initialDeliveryTitle.includes('1 января') && initialDeliveryTitle.includes('11:00') &&
+    initialCutoff.startsWith('Оформить заказ') && initialCutoff.includes('30 декабря') && initialCutoff.includes('23:00'),
+    'H05: даты и время поставки и оформления в заголовке');
+
+  const timingHelp=el('#timing-help'), timingNote=el('#timing-note');
+  const expectTimingOpen=async message=>{
+    await timingNote.waitFor({state:'visible'});
+    assert(await timingHelp.getAttribute('aria-expanded')==='true' && !!(await timingNote.innerText()).trim(),message);
+  };
+  await timingHelp.hover();
+  await expectTimingOpen('H05: наведение на подсказку о сроках');
+  await el('#plan-title').hover();
+  await timingNote.waitFor({state:'hidden'});
+  assert(await timingHelp.getAttribute('aria-expanded')==='false','H05: подсказка о сроках осталась раскрытой после наведения');
+  await timingHelp.focus();
+  await expectTimingOpen('H05: клавиатурный фокус на подсказке о сроках');
+  await nextDelivery.focus();
+  await timingNote.waitFor({state:'hidden'});
+  await timingHelp.click();
+  await expectTimingOpen('H05: нажатие на подсказку о сроках');
+
   if (!await productDetails.isVisible()) await disclosure.click();
-  await openCalendar();
-  await el('#next').click();
-  assert(await el('#pick').inputValue()==='2025-01-08' && await expandedCards()===0,'H05: календарь или раскрытие после смены даты');
-  await openCalendar();
-  await el('#prev').click();assert(await el('#pick').inputValue()==='2025-01-01' && await qty.inputValue()==='3','H05: возврат к черновику');
-  await openCalendar();
-  await el('#pick').fill('2025-01-22');await el('#pick').dispatchEvent('change');
+  const adjacentPlan=deliveryPlans[1];
+  const adjacentTotal=adjacentPlan.rows.reduce((sum,row)=>sum+(row.recommended_order_qty??0),0);
+  const adjacentOrder=adjacentPlan.rows.find(row=>row.sku_id==='SURF_001').recommended_order_qty;
+  await nextDelivery.click();
+  await checkSelectedDelivery(secondDelivery);
+  assert(await expandedCards()===0 && await text('#order-count')===String(adjacentTotal) &&
+    await el('[data-qty=SURF_001]').inputValue()===String(adjacentOrder) && !await why.isVisible(),
+    'H05: переход на соседнюю дату не обновил заказ или смешал черновики');
+  assert((await text('#plan-title')).includes('2 января') && (await text('#cutoff')).includes('31 декабря'),
+    'H05: при смене поставки не обновилось расписание');
+  const adjacentFile=await downloadFrom('#export');
+  assert(adjacentFile.file===`Surf-Seasons-${secondDelivery}.csv` &&
+    adjacentFile.contents.includes(`"${adjacentPlan.as_of_at}";"${adjacentPlan.receipt_at}"`),
+    'H05: выгрузка не соответствует выбранной поставке');
+  await prevDelivery.click();
+  await checkSelectedDelivery(firstDelivery);
+  assert(await qty.inputValue()==='3' && await why.inputValue()==='Контрольная корректировка' && await text('#order-count')==='41',
+    'H05: возврат к первой поставке потерял черновик');
+  await pick.fill('2025-01-22');
+  await pick.dispatchEvent('change');
+  await checkSelectedDelivery('2025-01-22');
   await expectText('#cutoff','20 января');
-  result.H05={draftAfterReload:'3',receiptAfterWeek:'2025-01-08',restored:'3',calendar:await text('#cutoff')};
+  const calendarAfterPick=await text('#cutoff');
+  await dateButton(lastDelivery).click();
+  await checkSelectedDelivery(lastDelivery);
+  assert(await nextDelivery.isDisabled() && await calendar.isVisible(),'H05: последнее доступное окно календаря');
+  result.H05={dates:buttons.length,firstDelivery,lastDelivery,receiptAfterNext:secondDelivery,adjacentTotal,adjacentFile:adjacentFile.file,
+    initialDeliveryTitle,initialCutoff,calendarAfterPick,help:['hover','focus','click'],draftAfterReload:'3',restored:'3'};
   await el('#sales-open').click();await el('#ss-example').click();await expectText('#ss-title','02.04.2025');
   const sample=await text('#ss-rows');assert(sample.includes('Мало истории')&&sample.includes('3 / 4')&&sample.includes('4 / 4'),'H06: недостаточно истории');
   result.H06={period:'02.04.2025',rows:sample};
@@ -125,6 +181,25 @@ async function checkBrowser(page, address, {checkBoost=false}={}) {
   const narrowOrder=await inspectOrderLayout();
   assert(narrowOrder.width===320 && narrowOrder.overflow.length===0 && await expandedCards()===0,
     'H09: узкий список заказов переполняется или сам раскрывает карточку');
+  assert(await calendar.isVisible() && await dateStrip.evaluate(strip=>strip.scrollWidth>strip.clientWidth),
+    'H09: узкий календарь не прокручивается по горизонтали');
+  await dateStrip.hover();
+  const initialScroll=await dateStrip.evaluate(strip=>strip.scrollLeft);
+  await page.mouse.wheel(420,0);
+  await page.waitForFunction(left=>document.getElementById('weekdays').scrollLeft>left,initialScroll);
+  const wheelScroll=await dateStrip.evaluate(strip=>strip.scrollLeft)-initialScroll;
+  await checkSelectedDelivery(firstDelivery);
+  const moveOnCalendar=async (from,key,to)=>{
+    await dateButton(from).press(key);
+    await checkSelectedDelivery(to);
+    assert(await dateButton(to).evaluate(day=>day===document.activeElement),'H09: потерян клавиатурный фокус календаря');
+  };
+  await moveOnCalendar(firstDelivery,'ArrowRight',secondDelivery);
+  await moveOnCalendar(secondDelivery,'ArrowLeft',firstDelivery);
+  await moveOnCalendar(firstDelivery,'End',lastDelivery);
+  assert(await nextDelivery.isDisabled(),'H09: календарь вышел за конечную поставку');
+  await moveOnCalendar(lastDelivery,'Home',firstDelivery);
+  assert(await prevDelivery.isDisabled(),'H09: календарь вышел за начальную поставку');
   await page.setViewportSize({width:390,height:844});
   const mobileOrder=await inspectOrderLayout();
   assert(mobileOrder.overflow.length===0 && await qty.isVisible(),'H09: количество закрыто или строки заказа выходят за границы');
@@ -137,7 +212,7 @@ async function checkBrowser(page, address, {checkBoost=false}={}) {
   const widths=[mobileOrder.width];
   await el('#results-tab').click();widths.push(await page.evaluate(()=>document.documentElement.scrollWidth));
   assert(widths.every(n=>n===390)&&errors.length===0,'H09: ошибки браузера или ширина страницы');
-  result.H09={widths,narrowOrder,mobileOrder,errors};
+  result.H09={widths,narrowOrder,mobileOrder,calendar:{wheelScroll,keyboard:['ArrowRight','ArrowLeft','End','Home']},errors};
 
   const methods=['base','guard','boost','minmax'];
   const compact=value=>value.replace(/\s/g,'');

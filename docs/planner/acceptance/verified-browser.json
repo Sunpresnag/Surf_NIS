@@ -1,5 +1,5 @@
 {
-  "buildSha256": "749257cc04f394ac78e56823ba7c04534ecf494e9f57d6ea879de753ba26a76a",
+  "buildSha256": "eb6a37719799f461129bc9952de7d1fe9ac17cf8a60867abd55275ee417191dd",
   "H01": {
     "initial": [
       "42",
@@ -11,7 +11,7 @@
     "desktop": {
       "width": 1320,
       "cards": 20,
-      "inViewport": 11,
+      "inViewport": 9,
       "overflow": []
     },
     "historyAvailable": true
@@ -36,10 +36,22 @@
     ]
   },
   "H05": {
+    "dates": 28,
+    "firstDelivery": "2025-01-01",
+    "lastDelivery": "2025-01-28",
+    "receiptAfterNext": "2025-01-02",
+    "adjacentTotal": 36,
+    "adjacentFile": "Surf-Seasons-2025-01-02.csv",
+    "initialDeliveryTitle": "Поставка 1 января в 11:00",
+    "initialCutoff": "Оформить заказ 30 декабря в 23:00 МСК",
+    "calendarAfterPick": "Оформить заказ 20 января в 23:00 МСК",
+    "help": [
+      "hover",
+      "focus",
+      "click"
+    ],
     "draftAfterReload": "3",
-    "receiptAfterWeek": "2025-01-08",
-    "restored": "3",
-    "calendar": "Расчёт по данным на 20 января в 23:00 МСК"
+    "restored": "3"
   },
   "H06": {
     "period": "02.04.2025",
@@ -63,14 +75,23 @@
     "narrowOrder": {
       "width": 320,
       "cards": 20,
-      "inViewport": 7,
+      "inViewport": 4,
       "overflow": []
     },
     "mobileOrder": {
       "width": 390,
       "cards": 20,
-      "inViewport": 7,
+      "inViewport": 5,
       "overflow": []
+    },
+    "calendar": {
+      "wheelScroll": 420,
+      "keyboard": [
+        "ArrowRight",
+        "ArrowLeft",
+        "End",
+        "Home"
+      ]
     },
     "errors": []
   },
