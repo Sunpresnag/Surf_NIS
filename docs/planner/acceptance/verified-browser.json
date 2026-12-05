@@ -1,9 +1,21 @@
 {
-  "H01": [
-    "42",
-    "9",
-    "35,1"
-  ],
+  "buildSha256": "749257cc04f394ac78e56823ba7c04534ecf494e9f57d6ea879de753ba26a76a",
+  "H01": {
+    "initial": [
+      "42",
+      "9",
+      "35,1"
+    ],
+    "closedByDefault": true,
+    "explicitOpen": true,
+    "desktop": {
+      "width": 1320,
+      "cards": 20,
+      "inViewport": 11,
+      "overflow": []
+    },
+    "historyAvailable": true
+  },
   "H02": {
     "risk": 9,
     "excluded": 5,
@@ -27,7 +39,7 @@
     "draftAfterReload": "3",
     "receiptAfterWeek": "2025-01-08",
     "restored": "3",
-    "calendar": "Поставка в 11:00 · расчёт в понедельник, 20 января в 23:00"
+    "calendar": "Расчёт по данным на 20 января в 23:00 МСК"
   },
   "H06": {
     "period": "02.04.2025",
@@ -48,6 +60,18 @@
       390,
       390
     ],
+    "narrowOrder": {
+      "width": 320,
+      "cards": 20,
+      "inViewport": 7,
+      "overflow": []
+    },
+    "mobileOrder": {
+      "width": 390,
+      "cards": 20,
+      "inViewport": 7,
+      "overflow": []
+    },
     "errors": []
   },
   "H10": {

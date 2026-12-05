@@ -15,20 +15,15 @@
 </head>
 <body>
   [[ICONS]]
-  <header class="mast wrap">
-    <div class="mastinner">
+  <header class="mast">
+    <div class="mastinner wrap">
       <span class="word">Surf Coffee Seasons</span>
       <nav class="topnav" aria-label="Разделы" role="tablist">
         <button type="button" class="tab" id="plan-tab" role="tab" aria-controls="plan" aria-selected="true">Заказ</button>
-        <button type="button" class="tab" id="results-tab" role="tab" aria-controls="results" aria-selected="false" tabindex="-1">Сравнение методик</button>
+        <button type="button" class="tab" id="results-tab" role="tab" aria-controls="results" aria-label="Сравнение методик" aria-selected="false" tabindex="-1">Сравнение</button>
         <button type="button" class="tab" id="forecast-tab" role="tab" aria-controls="own-sales" aria-selected="false" tabindex="-1">Прогноз по CSV</button>
         <button type="button" class="tab" id="history-tab" role="tab" aria-controls="history" aria-selected="false" tabindex="-1">История</button>
       </nav>
-      <ol class="order-steps" id="order-steps" aria-label="Этапы подготовки заказа">
-        <li>Прогноз продаж <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-arrow-right"/></svg></li>
-        <li>Расчёт заказа <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-arrow-right"/></svg></li>
-        <li aria-current="step">Ваше решение</li>
-      </ol>
     </div>
   </header>
   <script type="application/json" id="minmax-json">[[MINMAX]]</script>
@@ -40,15 +35,17 @@
     <section id="plan" role="tabpanel" aria-labelledby="plan-tab">
       <div class="hero">
         <div class="hero-main">
-          <h1 id="plan-title">Заказ</h1>
-          <div class="date-line">
-            <p class="datecap" id="cutoff"></p>
-            <button type="button" class="textbtn date-toggle" id="date-toggle" aria-expanded="false" aria-controls="delivery-calendar">
-              <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-calendar"/></svg> Дата поставки
-            </button>
-          </div>
+          <h1><button type="button" class="date-toggle" id="date-toggle" aria-expanded="false" aria-controls="delivery-calendar" title="Выбрать дату поставки">
+            <span id="plan-title">Заказ</span>
+            <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-down"/></svg>
+            <span class="sronly">Выбрать дату поставки</span>
+          </button></h1>
+          <p class="datecap">Учебные данные · поставка в 11:00 МСК</p>
         </div>
-        <button type="button" class="solid export" id="export"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-download"/></svg> Скачать заказ</button>
+        <div class="order-actions">
+          <p class="order-total"><span>К заказу</span> <b><span id="order-count"></span> шт.</b></p>
+          <button type="button" class="solid export" id="export"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-download"/></svg> Скачать заказ</button>
+        </div>
       </div>
       <p id="feedback" aria-live="polite" class="notice"></p>
       <div class="calendar-panel" id="delivery-calendar" hidden>
@@ -61,27 +58,30 @@
           </div>
           <label class="cal-pick" title="Выбрать дату поставки"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-calendar"/></svg><input aria-label="Выбрать дату поставки" id="pick" type="date"></label>
         </div>
+        <p class="calendar-cutoff" id="cutoff"></p>
         <details class="day-context" id="day-context" hidden><summary id="day-context-title"></summary><p id="day-context-body"></p></details>
       </div>
       <div class="order-tools">
-        <p class="risk-banner" id="risk-banner"><svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-warning"/></svg><span><span id="risk-message"></span><strong id="risk-count"></strong> <span id="risk-unit"></span></span></p>
-        <button type="button" class="textbtn filter-link" id="risk-shortcut" data-filter="risk" aria-pressed="false">Посмотреть товары <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-right"/></svg></button>
-        <button type="button" class="textbtn filter-link excluded-link" data-filter="out" aria-pressed="false"><span id="out-label"></span> <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-right"/></svg></button>
-        <input id="search" type="search" autocomplete="off" class="search" placeholder="Найти товар" aria-label="Найти товар по названию или артикулу">
+        <div class="order-filters" role="group" aria-label="Какие товары показать">
+          <button type="button" class="filter-link" data-filter="active" aria-pressed="true">В расчёте <span id="active-count"></span></button>
+          <button type="button" class="filter-link" id="risk-shortcut" data-filter="risk" aria-pressed="false" title="Могут закончиться до поставки в 11:00">Риск нехватки <span id="risk-count"></span></button>
+          <button type="button" class="filter-link" data-filter="out" aria-pressed="false">Без расчёта <span id="out-count"></span></button>
+        </div>
+        <label class="order-search">
+          <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-search"/></svg>
+          <input id="search" type="search" autocomplete="off" placeholder="Найти товар" aria-label="Найти товар по названию или артикулу">
+        </label>
       </div>
 
       <section id="order-list" class="order-list" aria-labelledby="order-list-title">
-        <div class="list-header">
-          <div class="list-title"><h2 id="order-list-title">Обзор всех товаров</h2><button type="button" class="textbtn" data-filter="active" aria-pressed="true" hidden>Все товары</button></div>
-          <div class="order-legend" aria-label="Обозначения">
-            <span><i class="legend-mark forecast-mark" aria-hidden="true"></i>Прогноз продаж за весь день</span>
-            <span><i class="legend-mark order-mark" aria-hidden="true"></i>Рекомендуемое количество к заказу</span>
-          </div>
+        <h2 id="order-list-title" class="sronly">Товары в заказе</h2>
+        <div class="order-columns" aria-hidden="true">
+          <span>Товар</span><span>Прогноз<span class="column-extended"> продаж</span><span class="column-unit"><span class="unit-comma">, </span>шт.</span></span><span>К заказу<span class="column-unit"><span class="unit-comma">, </span>шт.</span></span>
         </div>
         <div id="lines" class="order-items"></div>
         <div class="order-summary" aria-label="Сводка выбранной поставки">
-          <div><span>К заказу</span> <strong id="order-count"></strong> шт. <span id="order-coverage"></span></div>
-          <div><span>Прогноз продаж</span> <strong id="sales-count"></strong> шт. <span id="sales-coverage"></span></div>
+          <p id="order-coverage"></p>
+          <p>Прогноз продаж <strong id="sales-count"></strong> шт. <span id="sales-coverage"></span></p>
         </div>
       </section>
     </section>
