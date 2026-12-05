@@ -6,6 +6,8 @@
  const products = new Map(planning.products.map(p => [p.sku_id,p]));
  const days = new Map(planning.days.map(d => [d.target_date,d]));
  const dateKeys = [...days.keys()].sort();
+ const sections = {plan:'plan',results:'results',forecast:'own-sales'};
+ const views = Object.keys(sections);
  const valid = row => row.recommended_order_qty !== null;
  const risk = row => valid(row) && row.shortage_before_delivery > 1e-9;
  const format = (v, digits=1) => v == null ? '—' : new Intl.NumberFormat('ru-RU',{maximumFractionDigits:digits}).format(v);
@@ -43,7 +45,12 @@
   drafts.set(k,draft);return draft;
  }
  function persist(row){try{localStorage.setItem(recordKey(row),JSON.stringify(draftOf(row)))}catch{}}
- function setAddress(){const state=new URLSearchParams({date:day.target_date,sku:selected,view:section,filter});if(!expanded)state.set('open','0');try{history.replaceState(null,'','#'+state.toString())}catch{}}
+ function setAddress(){
+  const state=new URLSearchParams({date:day.target_date,sku:selected,view:section,filter});
+  if(!expanded)state.set('open','0');
+  if(section==='results')state.set('method',id('srf-method').value);
+  try{history.replaceState(null,'','#'+state.toString())}catch{}
+ }
  function feedback(text='',bad=false){feed.textContent=text;feed.classList.toggle('error',bad)}
  const isQty=s=>/^\d{1,4}$/.test(s);
  function updatedSummary(){
@@ -204,8 +211,9 @@
  function refresh(){drawCal();updatedSummary();drawList();setAddress()}
  function chooseDay(k){if(!days.has(k))return;day=days.get(k);feedback();refresh()}
  function switchSection(s){
-  section=s;id('plan').hidden=s!=='plan';id('results').hidden=s!=='results';id('order-steps').hidden=s!=='plan';
-  for(const view of ['plan','results']){
+  section=s;id('order-steps').hidden=s!=='plan';
+  for(const view of views){
+   id(sections[view]).hidden=view!==s;
    const tab=id(view+'-tab');tab.setAttribute('aria-selected',String(view===s));tab.tabIndex=view===s?0:-1;
   }
   setAddress();
@@ -220,17 +228,18 @@
   id('date-toggle').setAttribute('aria-expanded',String(!calendar.hidden));
  };
  pick.onchange=()=>{if(days.has(pick.value))chooseDay(pick.value);else{pick.value=day.target_date;feedback('Доступны поставки с 1 по 28 января 2025 года.',true)}};
- id('plan-tab').onclick=()=>switchSection('plan');id('results-tab').onclick=()=>switchSection('results');
+ for(const view of views)id(view+'-tab').onclick=()=>switchSection(view);
+ id('srf-method').addEventListener('change',setAddress);
  id('plan-tab').parentElement.addEventListener('keydown',event=>{
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
   event.preventDefault();
-  const next=event.key==='Home'?'plan':event.key==='End'?'results':section==='plan'?'results':'plan';
+  const step=event.key==='ArrowRight'?1:-1;
+  const next=event.key==='Home'?views[0]:event.key==='End'?views.at(-1):views[(views.indexOf(section)+step+views.length)%views.length];
   switchSection(next);id(next+'-tab').focus();
  });
- for(const [button,dialog] of [['sales-open','own-sales'],['sources-open','source']]){
-  id(button).onclick=()=>id(dialog).showModal();
- }
- for(const dialog of ['own-sales','source','product-history']){
+ id('sales-open').onclick=()=>{switchSection('forecast');id('forecast-title').focus()};
+ id('sources-open').onclick=()=>id('source').showModal();
+ for(const dialog of ['source','product-history']){
   const el=id(dialog);el.setAttribute('aria-label',el.querySelector('h2').textContent);
   el.querySelector('[data-close]').onclick=()=>el.close();el.addEventListener('click',e=>{if(e.target===el){const box=el.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)el.close()}})
  }
@@ -250,5 +259,5 @@
   a.href=url;a.download='Surf-Seasons-'+day.target_date+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
   feedback('CSV подготовлен · строк: '+(records.length-1)+' · к заказу '+id('order-count').textContent+' шт.');
  };
- const requestedView=pars.get('view');refresh();switchSection(requestedView==='results'?'results':'plan');
+ const requestedView=pars.get('view');refresh();switchSection(views.includes(requestedView)?requestedView:'plan');
 })();

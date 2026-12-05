@@ -30,6 +30,23 @@ def resource(name):
 def json_script(obj):
     return json.dumps(obj,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<','\\u003c')
 
+def load_minmax(planning):
+    report = HERE.parents[1] / 'outputs' / 'surf_seasons_d2_procurement_minmax' / 'summary.json'
+    result = json.loads(report.read_text(encoding='utf-8'))
+    comparison = result['comparison']
+    if comparison['potential_demand_qty'] != result['baseline']['potential_demand_qty']:
+        raise ValueError('Min–Max and calendar demand differ')
+    if comparison['sold_qty'] + comparison['unmet_demand_qty'] != comparison['potential_demand_qty']:
+        raise ValueError('Min–Max sales and unmet demand do not balance')
+    catalog = {row['sku_id'] for row in planning['products']}
+    limits = result['limits']
+    if len(limits) != 20 or len({row['sku_id'] for row in limits}) != 20:
+        raise ValueError('Expected one Min–Max threshold pair for each of the 20 core products')
+    for row in limits:
+        if row['sku_id'] not in catalog or not 1 <= row['min_stock'] < row['max_stock']:
+            raise ValueError('Invalid Min–Max threshold pair')
+    return result
+
 def assemble():
     data = HERE/'data'
     planning = json.loads((data/'planning.json').read_text(encoding='utf-8'))
@@ -42,6 +59,8 @@ def assemble():
     assert all(r['date']>=r['as_of'][:10] for r in past)
     values = {
         'JOURNAL':json_script(summary),'PLANNING':json_script(planning),'PAST':json_script(past),
+        'MINMAX':json_script(load_minmax(planning)),
+        'SALESEXAMPLE':json_script((data/'sales-forecast-example.csv').read_text(encoding='utf-8-sig')),
         'FONT':base64.b64encode((HERE/'assets/golos-text.woff2').read_bytes()).decode('ascii'),
         'OFL':(HERE/'assets/OFL.txt').read_text(encoding='utf-8'),
         'SCREENCSS':resource('screen.css'),'ICONS':resource('icons.html'),

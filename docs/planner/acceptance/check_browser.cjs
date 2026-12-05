@@ -9,6 +9,12 @@ async function checkBrowser(page, address) {
     await page.waitForFunction(([selector,expected]) => document.querySelector(selector)?.textContent.includes(expected), [selector,expected]);
   };
   const upload = raw => el('#ss-file').setInputFiles({name:'demo.csv',mimeType:'text/csv',buffer:Buffer.from(raw)});
+  const downloadFrom = async selector => {
+    const [download]=await Promise.all([page.waitForEvent('download'),el(selector).click()]);
+    const chunks=[];
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+    return {file:download.suggestedFilename(),contents:Buffer.concat(chunks).toString('utf8').replace(/^\uFEFF/,'')};
+  };
   await page.setViewportSize({width:1320,height:940});
   await page.goto(address+'#date=2025-01-01&sku=SURF_004&view=plan');
   await el('#order-count').waitFor();
@@ -32,12 +38,10 @@ async function checkBrowser(page, address) {
   result.H03={order:await text('#order-count'),blocked:await text('#feedback')};
   assert(result.H03.order==='41','H03: сумма после изменения');
   await why.fill('Контрольная корректировка');
-  const waiting=page.waitForEvent('download');await el('#export').click();
-  const download=await waiting, stream=await download.createReadStream(), chunks=[];
-  for await (const chunk of stream) chunks.push(chunk);
-  const line=Buffer.concat(chunks).toString('utf8').split(/\r?\n/).find(s=>s.startsWith('"SURF_004";'));
+  const orderFile=await downloadFrom('#export');
+  const line=orderFile.contents.split(/\r?\n/).find(s=>s.startsWith('"SURF_004";'));
   assert(line?.includes('"2025-01-01T11:00:00+03:00"')&&line.endsWith(';"4";"3";"Контрольная корректировка"'),'H04: строка CSV');
-  result.H04={file:download.suggestedFilename(),verifiedFields:['SURF_004','01.01.2025 11:00 МСК',4,3,'Контрольная корректировка']};
+  result.H04={file:orderFile.file,verifiedFields:['SURF_004','01.01.2025 11:00 МСК',4,3,'Контрольная корректировка']};
   await page.reload();assert(await qty.inputValue()==='3' && await why.inputValue()==='Контрольная корректировка','H05: черновик после перезагрузки');
   const openCalendar=async()=>{
     if (!await el('#delivery-calendar').isVisible()) await el('#date-toggle').click();
@@ -65,20 +69,23 @@ async function checkBrowser(page, address) {
   assert((await text('#ss-rows')).includes('2,5'),'H08: ошибочный файл изменил расчёт');
   await upload(csv+'\n2025-03-31;A;0');await expectText('#ss-status','повтор товара');
   result.H08={emptyRejected:true,duplicateRejected:true,previousForecast:'2,5'};
-  await page.keyboard.press('Escape');
+  await el('#plan-tab').click();
   await page.setViewportSize({width:390,height:844});
   const widths=[await page.evaluate(()=>document.documentElement.scrollWidth)];
   await el('#results-tab').click();widths.push(await page.evaluate(()=>document.documentElement.scrollWidth));
   assert(widths.every(n=>n===390)&&errors.length===0,'H09: ошибки браузера или ширина страницы');
   result.H09={widths,errors};
 
-  const methods=['base','guard','boost'];
+  const methods=['base','guard','boost','minmax'];
   const compact=value=>value.replace(/\s/g,'');
   const chart=kind=>`[data-role="${kind}-chart"]`;
   const chartRow=(kind,method)=>`${chart(kind)} [data-method="${method}"]`;
   const rule=el('select[data-role=rule]');
   const radio=method=>el(`input[name=srf-rule][value="${method}"]`);
-  for (const [kind,expected] of [['share',['34,26%','34,18%','59,90%']],['waste',['3285','3291','1287']]]) {
+  const {comparison,economy,limits}=require('../../../outputs/surf_seasons_d2_procurement_minmax/summary.json');
+  const percent=new Intl.NumberFormat('ru-RU',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
+  const expectedShare=compact(percent.format(comparison.unmet_demand_qty/comparison.potential_demand_qty));
+  for (const [kind,expected] of [['share',['34,26%','34,18%','59,90%',expectedShare]],['waste',['3285','3291','1287',String(comparison.wasted_qty)]]]) {
     assert(await el(`${chart(kind)} [data-method]:visible`).count()===methods.length,`H10: состав диаграммы ${kind}`);
     for (const [index,method] of methods.entries()) {
       assert(compact(await text(`${chartRow(kind,method)} .srf-r-value`))===expected[index],`H10: значение на диаграмме ${kind}, ${method}`);
@@ -93,12 +100,91 @@ async function checkBrowser(page, address) {
   for (const kind of ['share','waste']) {
     assert(await el(chartRow(kind,'boost')).getAttribute('aria-current')==='true',`H10: выбранная методика не выделена на диаграмме ${kind}`);
   }
-  assert(await radio('minmax').isDisabled(),'H10: Min–Max доступен без расчёта');
+  assert(await radio('minmax').isEnabled(),'H10: рассчитанный Min–Max недоступен');
+  await radio('minmax').check();
+  assert(await rule.inputValue()==='minmax','H10: выбор Min–Max не отражён в списке');
+  for (const kind of ['share','waste']) {
+    assert(await el(chartRow(kind,'minmax')).getAttribute('aria-current')==='true',`H10: Min–Max не выделен на диаграмме ${kind}`);
+  }
+  const wasteBarFits=await el(`${chartRow('waste','minmax')} .srf-r-track`).evaluate(track=>
+    track.firstElementChild.getBoundingClientRect().right<=track.getBoundingClientRect().right+1
+  );
+  assert(wasteBarFits,'H10: столбик Min–Max выходит за пределы шкалы списаний');
+  const gain=Number(compact(await text('[data-role=gain]')).replace('−','-').replace('₽','').replace(',','.'));
+  assert(gain===economy.gross_product_gain_rub,'H10: товарный результат Min–Max отличается от эксперимента');
   const minmax=el('details[data-role=minmax]');
+  assert(await minmax.isVisible() && await minmax.evaluate(node=>node.open),'H10: параметры Min–Max скрыты');
   await minmax.locator('summary').click();
-  assert(await minmax.evaluate(node=>node.open) && await rule.inputValue()==='boost','H10: пояснение Min–Max изменило методику');
+  await el('[data-role=minmax-jump]').click();
+  assert(await minmax.evaluate(node=>node.open && document.activeElement===node.querySelector('summary')),'H10: переход к границам Min–Max');
+  const limitRows=el('[data-role=minmax-limits] tr[data-sku]');
+  const expectedLimits=limits.map(r=>[r.sku_id,String(r.min_stock),String(r.max_stock)]);
+  const visibleLimits=await limitRows.evaluateAll(rows=>rows.map(row=>[
+    row.dataset.sku, ...Array.from(row.cells).slice(-2).map(cell=>cell.textContent.trim())
+  ]));
+  assert(limits.length>0 && JSON.stringify(visibleLimits)===JSON.stringify(expectedLimits),'H10: пороги Min–Max в таблице отличаются от эксперимента');
+  const minmaxFile=await downloadFrom('[data-role=minmax-download]');
+  const [header,...exportedLimits]=minmaxFile.contents.trim().split(/\r?\n/).map(row=>row.replaceAll('"','').split(';'));
+  assert(header.join(';')==='sku_id;min_stock;max_stock' && JSON.stringify(exportedLimits)===JSON.stringify(expectedLimits),'H10: CSV Min–Max отличается от порогов эксперимента');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth)===390,'H10: таблица порогов расширяет мобильную страницу');
   assert(errors.length===0,'H10: ошибки браузера при смене методики');
-  result.H10={methods, selected:'boost',minmaxAvailable:false};
+  result.H10={methods,selected:'minmax',expectedShare,waste:comparison.wasted_qty,gain,limits:limits.length,file:minmaxFile.file};
+
+  await el('#forecast-tab').click();
+  const rawSales=[
+    'date;sku;quantity;available_at;projected_usable_qty;min_qty;max_qty',
+    '2025-03-05;A;0;;;;',
+    '2025-03-12;A;2;;;;',
+    '2025-03-19;A;3;;;;',
+    '2025-03-26;A;6;2025-03-31T23:00:00+03:00;;;',
+    '2025-03-31;A;4;;2,5;4;9',
+    '2025-04-02;A;4;;;;',
+    '2025-04-07;A;4;;4;4;9',
+    '2025-04-09;A;5;;;;',
+    '2025-04-09;B;99;;;;',
+    '2025-03-05;C;0;;;;',
+    '2025-03-12;C;2;;;;',
+    '2025-03-19;C;3;;;;',
+    '2025-03-26;C;6;2025-03-31T23:01:00+03:00;;;'
+  ].join('\n');
+  await upload(rawSales);
+  await expectText('#ss-title','11.04.2025');
+  const forecastOn=async(cutoff,target)=>{
+    await el('#ss-date').fill(cutoff);
+    await el('#ss-date').dispatchEvent('change');
+    await expectText('#ss-title',target);
+  };
+  const skuRow=sku=>el('#ss-rows tr').filter({has:page.getByText(sku,{exact:true})});
+  await forecastOn('2025-03-31','02.04.2025');
+  const orderForA=skuRow('A').locator('[data-role=order]');
+  assert(await skuRow('A').locator('td').nth(1).innerText()==='2,5','H11: прогноз использовал данные после 23:00 или потерял своевременную строку');
+  assert(compact(await orderForA.innerText()).replace('шт.','')==='7','H11: Min–Max не округлил заказ 9 − 2,5 вверх');
+  assert(await skuRow('C').locator('td').nth(1).innerText()==='Мало истории','H11: в прогноз попала строка, доступная в 23:01');
+  await skuRow('C').locator('summary').click();
+  assert((await skuRow('C').innerText()).includes('опубликовано позже'),'H11: причина пропуска поздней строки не видна');
+  assert(await skuRow('B').count()===0,'H11: в прогноз попал будущий товар');
+  const forecastFile=await downloadFrom('#ss-export');
+  const quotedRow=cells=>cells.map(cell=>`"${cell}"`).join(';');
+  const forecastRow=quotedRow(['2025-03-31','2025-04-02','A','2,5','4','Рассчитан','0','2','3','6',
+    '2,5','4','9','7','Рассчитан','2025-03-31T23:00:00+03:00']);
+  assert(forecastFile.file==='sales-forecast-2025-04-02.csv' && forecastFile.contents.split(/\r?\n/).includes(forecastRow),
+    'H11: дата D+2, история и заказ в CSV прогноза');
+
+  await forecastOn('2025-04-07','09.04.2025');
+  assert(await skuRow('A').locator('td').nth(1).innerText()==='3,5','H11: неверный прогноз после изменения даты закрытия');
+  assert(compact(await orderForA.innerText()).replace('шт.','')==='0','H11: при запасе, равном минимуму, появился заказ');
+  const pairCount=await text('#ss-backtest-count');
+  const medianMae=await text('#ss-backtest-median');
+  const baselineMae=await text('#ss-backtest-naive');
+  assert([pairCount,medianMae,baselineMae].join('|')==='1|1,5|2','H11: MAE по общим парам расчёта');
+  const backtestFile=await downloadFrom('#ss-backtest-export');
+  const backtestRows=backtestFile.contents.trim().split(/\r?\n/);
+  const backtestRow=quotedRow(['2025-03-31','2025-04-02','A','4','2,5','6','1,5','2','2025-03-31T23:00:00+03:00']);
+  assert(backtestFile.file==='sales-backtest-through-2025-04-07.csv' && backtestRows.length===2 && backtestRows[1]===backtestRow,
+    'H11: дата отсечения и единственная общая пара в CSV аудита');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth)===390,'H11: CSV-прогноз расширяет мобильную страницу');
+  assert(errors.length===0,'H11: ошибки браузера при проверке CSV-прогноза');
+  result.H11={forecast:'2,5',order:7,orderAtMin:0,pairCount,medianMae,baselineMae,forecastFile:forecastFile.file,backtestFile:backtestFile.file};
   return result;
 }
 module.exports=checkBrowser;

@@ -148,7 +148,7 @@
   accent-color: var(--sf-accent, #3b2b83);
   cursor: inherit;
 }
-.srf-r .srf-r-minmax { margin-top: clamp(10px, 1.6vw, 24px); }
+.srf-r .srf-r-minmax { margin-top: 20px; border: 1px solid var(--sf-line); border-radius: 15px; padding: 13px 15px; }
 .srf-r .srf-r-minmax summary {
   display: flex;
   width: fit-content;
@@ -163,6 +163,16 @@
 .srf-r .srf-r-minmax summary::-webkit-details-marker { display: none; }
 .srf-r .srf-r-minmax[open] .sf-icon { transform: rotate(90deg); }
 .srf-r .srf-r-minmax p { margin: 8px 0 0; color: var(--sf-muted, #51466a); font-size: .93rem; line-height: 1.45; }
+.srf-r .srf-r-minmax dl { display: flex; flex-wrap: wrap; gap: 5px 25px; margin: 11px 0 5px; }
+.srf-r .srf-r-minmax dl div { display: flex; align-items: baseline; gap: 6px; }
+.srf-r .srf-r-minmax dt { color: var(--sf-muted); }
+.srf-r .srf-r-minmax dd { margin: 0; font-weight: 650; }
+.srf-r .srf-r-minmax-scroll { overflow: auto; margin: 10px 0 3px; }
+.srf-r .srf-r-minmax table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.srf-r .srf-r-minmax :is(th,td) { text-align: left; padding: 6px; border-bottom: 1px solid var(--sf-line); }
+.srf-r .srf-r-minmax :is(th,td):nth-last-child(-n+2) { text-align: right; white-space: nowrap; }
+.srf-r .srf-r-minmax th { color: var(--sf-muted); font-weight: 580; }
+.srf-r .srf-r-minmax-jump { margin-top: 12px; }
 .srf-r .srf-r-note {
   grid-column: 1;
   display: grid;
@@ -250,6 +260,7 @@
           <option value="base" selected>Календарная база</option>
           <option value="guard">Защитный минимум</option>
           <option value="boost">Заказ по прогнозу бустинга</option>
+          <option value="minmax">Min–Max</option>
           <optgroup label="Другие рассчитанные методики">
             <option value="buffer">Календарные поправки с буфером</option>
             <option value="median">Медианный прогноз</option>
@@ -262,13 +273,10 @@
         <label class="srf-r-option"><input type="radio" name="srf-rule" value="base" checked> <span>Календарная база</span></label>
         <label class="srf-r-option"><input type="radio" name="srf-rule" value="guard"> <span>Защитный минимум</span></label>
         <label class="srf-r-option"><input type="radio" name="srf-rule" value="boost"> <span>Заказ по прогнозу бустинга</span></label>
+        <label class="srf-r-option"><input type="radio" name="srf-rule" value="minmax"> <span>Min–Max</span></label>
         <label class="srf-r-option" data-role="extra-rule" hidden><input type="radio" name="srf-rule" disabled> <span></span></label>
-        <label class="srf-r-option"><input type="radio" name="srf-rule" value="minmax" disabled> <span>Min–Max — ещё не рассчитано</span></label>
       </fieldset>
-      <details class="srf-r-minmax" data-role="minmax">
-        <summary>Min–Max — нет расчёта <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-right"></use></svg></summary>
-        <p>Для сравнения Min–Max нужен отдельный прогон с заданными нижней и верхней границами запаса по каждому товару.</p>
-      </details>
+      <button type="button" class="textbtn srf-r-minmax-jump" data-role="minmax-jump" hidden>Границы запаса по товарам</button>
       <p class="srf-r-sr" data-role="announcement" role="status"></p>
     </div>
     <aside class="srf-r-note">
@@ -280,6 +288,23 @@
     <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-info"></use></svg>
     <span>Данные синтетические. Эффект в реальной кофейне предстоит проверить.</span>
   </p>
+  <details class="srf-r-minmax" data-role="minmax" hidden>
+    <summary>Как посчитан Min–Max · границы запаса <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-chevron-right"></use></svg></summary>
+    <p>Если к приёмке в 11:00 годного товара ожидается меньше минимума, заказываем столько, чтобы пополнить запас до максимума. При запасе на уровне минимума или выше заказ равен нулю.</p>
+    <p>Для 20 основных товаров минимум основан на медиане продаж за интервал, который покрывает новая поставка, максимум — на 75-м процентиле. Границы округляются вверх. Минимум составляет хотя бы 1 шт., максимум как минимум на 1 шт. выше минимума. Использованы продажи 2024 года. Для позднего товара без истории применено календарное правило.</p>
+    <dl>
+      <div><dt>Принято, шт.</dt><dd data-role="minmax-received"></dd></div>
+      <div><dt>Продано, шт.</dt><dd data-role="minmax-sold"></dd></div>
+      <div><dt>Не хватило, шт.</dt><dd data-role="minmax-unmet"></dd></div>
+    </dl>
+    <button class="textbtn" type="button" data-role="minmax-download">Скачать границы Min–Max в CSV</button>
+    <div class="srf-r-minmax-scroll">
+      <table>
+        <thead><tr><th scope="col">Артикул</th><th scope="col">Товар</th><th scope="col">Мин., шт.</th><th scope="col">Макс., шт.</th></tr></thead>
+        <tbody data-role="minmax-limits"></tbody>
+      </table>
+    </div>
+  </details>
   <details class="srf-r-detail" data-role="finance">
     <summary>Изменение товарного результата за год <strong class="srf-r-gain" data-role="gain"></strong></summary>
     <p data-role="gain-detail"></p>
@@ -296,6 +321,7 @@
   </details>
   <details class="srf-r-detail srf-r-source">
     <summary>Исходные таблицы</summary>
+    <p>Итоги отдельного прогона Min–Max загружены из <code>outputs/surf_seasons_d2_procurement_minmax/summary.json</code>.</p>
     <p>Календарная база, защитный минимум со стартовым заказом, медиана и бустинг взяты из <code>outputs/surf_seasons_d2_procurement_guard/comparison.csv</code> (группа <code>all</code>). Пересчёт в рубли использует <code>finance_volumes.csv</code> из той же папки и <code>surf_seasons_d2_procurement_econ/unit_costs.csv</code>. Поправки с буфером описаны в <code>surf_seasons_sprint/results/buffer/policies_2025.csv</code> и <code>by_sku_2025.csv</code>.</p>
   </details>
 </section>
@@ -307,15 +333,24 @@
   const extraOption = get('extra-rule');
   const extraRadio = extraOption.querySelector('input');
   const radios = [...panel.querySelectorAll('input[name="srf-rule"]')];
-  const primary = ['base', 'guard', 'boost'];
-  const demand = 21805;
+  const primary = ['base', 'guard', 'boost', 'minmax'];
+  const minmax = JSON.parse(document.getElementById('minmax-json').textContent);
+  const demand = minmax.comparison.potential_demand_qty;
+  const catalog = JSON.parse(document.getElementById('planning-json').textContent).products;
+  const names = new Map(catalog.map(product => [product.sku_id, product.product_name]));
+  const minmaxWriteoffGain = -minmax.economy.writeoff_cost_delta_rub;
   const rules = {
     base: {name: 'Календарная база', unmet: 7471, waste: 3285, margin: 0, writeoff: 0},
     guard: {name: 'Защитный минимум', unmet: 7452, waste: 3291, margin: 4235, writeoff: -1455},
     boost: {name: 'Заказ по прогнозу бустинга', unmet: 13061, waste: 1287, margin: -1283365.30, writeoff: 484743.55},
     buffer: {name: 'Календарные поправки с буфером', unmet: 7193, waste: 3188, margin: 55851.20, writeoff: 24572},
-    median: {name: 'Медианный прогноз', unmet: 11671, waste: 1125, margin: -963164.75, writeoff: 518075.35}
+    median: {name: 'Медианный прогноз', unmet: 11671, waste: 1125, margin: -963164.75, writeoff: 518075.35},
+    minmax: {
+      name: 'Min–Max', unmet: minmax.comparison.unmet_demand_qty, waste: minmax.comparison.wasted_qty,
+      margin: minmax.economy.gross_product_gain_rub - minmaxWriteoffGain, writeoff: minmaxWriteoffGain
+    }
   };
+  const wasteScale = Math.max(3600, Math.ceil(Math.max(...Object.values(rules).map(rule => rule.waste)) / 400) * 400);
   const quantity = new Intl.NumberFormat('ru-RU');
   const percent = new Intl.NumberFormat('ru-RU', {
     style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2
@@ -342,7 +377,7 @@
     track.className = 'srf-r-track';
     track.setAttribute('aria-hidden', 'true');
     const fill = document.createElement('span');
-    fill.style.setProperty('--bar-width', (isShare ? share : policy.waste / 3600) * 100 + '%');
+    fill.style.setProperty('--bar-width', (isShare ? share : policy.waste / wasteScale) * 100 + '%');
     track.append(fill);
     const value = document.createElement('b');
     value.className = 'srf-r-value';
@@ -377,6 +412,10 @@
     const detail = get('detail');
     detail.hidden = selected !== 'buffer';
     if (detail.hidden) detail.open = false;
+    const minmaxDetail = get('minmax');
+    if (selected === 'minmax' && minmaxDetail.hidden) minmaxDetail.open = true;
+    minmaxDetail.hidden = selected !== 'minmax';
+    get('minmax-jump').hidden = minmaxDetail.hidden;
     get('announcement').textContent = policy.name + '. Неудовлетворённый спрос ' +
       percent.format(policy.unmet / demand) + '. Списания: ' + quantity.format(policy.waste) + ' шт.';
   }
@@ -384,9 +423,42 @@
   for (const radio of radios) {
     radio.addEventListener('change', () => {
       select.value = radio.value;
-      paint();
+      select.dispatchEvent(new Event('change'));
     });
   }
+  for (const [label, field] of [['received','received_qty'],['sold','sold_qty'],['unmet','unmet_demand_qty']]) {
+    get('minmax-' + label).textContent = quantity.format(minmax.comparison[field]);
+  }
+  get('minmax-limits').append(...minmax.limits.map(row => {
+    const line = document.createElement('tr');
+    line.dataset.sku = row.sku_id;
+    for (const value of [row.sku_id, names.get(row.sku_id), row.min_stock, row.max_stock]) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      line.append(cell);
+    }
+    return line;
+  }));
+  get('minmax-jump').addEventListener('click', () => {
+    const detail = get('minmax');
+    detail.open = true;
+    detail.querySelector('summary').focus();
+    detail.scrollIntoView({block:'start'});
+  });
+  get('minmax-download').addEventListener('click', () => {
+    const lines = minmax.limits.map(row => [row.sku_id,row.min_stock,row.max_stock].join(';'));
+    const csv = ['sku_id;min_stock;max_stock', ...lines].join('\r\n') + '\r\n';
+    const url = URL.createObjectURL(new Blob(['\uFEFF',csv], {type:'text/csv;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'surf-minmax-limits-2024.csv';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+  const requestedMethod = new URLSearchParams(location.hash.slice(1)).get('method');
+  if (Object.hasOwn(rules, requestedMethod)) select.value = requestedMethod;
   paint();
 })();
 </script>

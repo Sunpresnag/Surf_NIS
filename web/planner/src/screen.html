@@ -21,6 +21,7 @@
       <nav class="topnav" aria-label="Разделы" role="tablist">
         <button type="button" class="tab" id="plan-tab" role="tab" aria-controls="plan" aria-selected="true">Заказ</button>
         <button type="button" class="tab" id="results-tab" role="tab" aria-controls="results" aria-selected="false" tabindex="-1">Сравнение методик</button>
+        <button type="button" class="tab" id="forecast-tab" role="tab" aria-controls="own-sales" aria-selected="false" tabindex="-1">Прогноз по CSV</button>
       </nav>
       <ol class="order-steps" id="order-steps" aria-label="Этапы подготовки заказа">
         <li>Прогноз продаж <svg class="sf-icon" aria-hidden="true"><use href="#sf-icon-arrow-right"/></svg></li>
@@ -29,6 +30,9 @@
       </ol>
     </div>
   </header>
+  <script type="application/json" id="minmax-json">[[MINMAX]]</script>
+  <script type="application/json" id="sales-example-json">[[SALESEXAMPLE]]</script>
+  <script type="application/json" id="planning-json">[[PLANNING]]</script>
   <main class="wrap">
     <section id="plan" role="tabpanel" aria-labelledby="plan-tab">
       <div class="hero">
@@ -79,22 +83,24 @@
       </section>
     </section>
     <section id="results" class="results-region" role="tabpanel" aria-labelledby="results-tab" hidden>[[RESULTS]]</section>
+    <section id="own-sales" class="forecast-region" role="tabpanel" aria-labelledby="forecast-tab" hidden>
+      <header class="forecast-heading">
+        <h1 id="forecast-title" tabindex="-1">Прогноз по своим продажам</h1>
+        <p>Загрузите закрытые продажи по дням и товарам. Сайт рассчитает прогноз на дату поставки и покажет, на каких данных он основан.</p>
+      </header>
+      [[OWN]]
+    </section>
     <footer class="foot">
       <p>Surf Coffee Seasons · учебные данные · время московское</p>
       <div><button type="button" class="textbtn" id="sales-open">Прогноз по своему CSV</button><button type="button" class="textbtn" id="sources-open">Источники</button></div>
     </footer>
   </main>
   <script type="application/json" id="journal-json">[[JOURNAL]]</script>
-  <script type="application/json" id="planning-json">[[PLANNING]]</script>
   <script type="application/json" id="past-json">[[PAST]]</script>
   <dialog id="source">
     <div class="dhead"><h2>Источники данных</h2><button type="button" class="textbtn" data-close>Закрыть</button></div>
     <p class="srctrail">В плане показаны 28 поставок из учебного набора, с 1 по 28 января 2025 года. Для каждой даты показан расчёт по данным, известным к закрытию двумя днями раньше. Алгоритм учитывает партии, годность и поставки в пути.</p>
     [[SOURCE]]
-  </dialog>
-  <dialog id="own-sales">
-    <div class="dhead"><h2>Прогноз по своим продажам</h2><button type="button" class="textbtn" data-close>Закрыть</button></div>
-    [[OWN]]
   </dialog>
   <dialog id="product-history">
     <div class="dhead"><h2>Продажи и остатки</h2><button type="button" class="textbtn" data-close>Закрыть</button></div>

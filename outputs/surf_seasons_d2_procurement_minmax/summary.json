@@ -1,0 +1,316 @@
+{
+  "train": {
+    "start": "2024-01-03",
+    "end_inclusive": "2024-12-30",
+    "sku_count": 20,
+    "inputs": "observed sales before and after 11:00 MSK"
+  },
+  "test": {
+    "start": "2025-01-01",
+    "end_inclusive": "2025-12-31",
+    "sku_count": 21,
+    "pairs_per_policy": 7479,
+    "common_initial_state": {
+      "stock": 11,
+      "incoming_units": 23,
+      "incoming_shipments": 12
+    },
+    "historical_period_previously_used": true,
+    "baseline_parity": {
+      "matching_day_sku_rows": 7665,
+      "matching_positive_orders": 7018,
+      "matching_movement_fields": [
+        "opening_stock_qty",
+        "received_qty",
+        "sold_before_arrival_qty",
+        "sold_after_arrival_qty",
+        "sold_qty",
+        "wasted_qty",
+        "closing_stock_qty"
+      ]
+    }
+  },
+  "cold_start": {
+    "sku_id": "SURF_028",
+    "policy": "calendar",
+    "first_order": "2025-07-04",
+    "first_arrival": "2025-07-06"
+  },
+  "baseline": {
+    "date_from": "2025-01-01",
+    "date_to": "2025-12-31",
+    "pairs": 7479,
+    "potential_demand_qty": 21805,
+    "received_qty": 17625,
+    "sold_qty": 14334,
+    "wasted_qty": 3285,
+    "unmet_demand_qty": 7471,
+    "unmet_before_arrival_qty": 2501,
+    "unmet_after_arrival_qty": 4970,
+    "unmet_share": 0.3426278376519147,
+    "waste_share": 0.18638297872340426,
+    "mean_closing_stock_qty": 23.512328767123286,
+    "writeoff_cost_kopecks": 77354525,
+    "lost_margin_kopecks": 148853155,
+    "loss_kopecks": 226207680
+  },
+  "comparison": {
+    "date_from": "2025-01-01",
+    "date_to": "2025-12-31",
+    "pairs": 7479,
+    "potential_demand_qty": 21805,
+    "received_qty": 17699,
+    "sold_qty": 13961,
+    "wasted_qty": 3724,
+    "unmet_demand_qty": 7844,
+    "unmet_before_arrival_qty": 2705,
+    "unmet_after_arrival_qty": 5139,
+    "unmet_share": 0.35973400596193533,
+    "waste_share": 0.2104073676478897,
+    "mean_closing_stock_qty": 16.75890410958904,
+    "writeoff_cost_kopecks": 84293610,
+    "lost_margin_kopecks": 160744475,
+    "loss_kopecks": 245038085
+  },
+  "economy": {
+    "gross_product_gain_rub": -188304.05,
+    "writeoff_cost_delta_rub": 69390.85,
+    "lost_margin_delta_rub": 118913.2,
+    "additional_cost_rub": null,
+    "net_gain_rub": null,
+    "rates_sha256": "53d6a7c6e074d2b39ca236594db65939fa309fd322d8b0351fa0e3ce905c572d"
+  },
+  "limits": [
+    {
+      "sku_id": "SURF_001",
+      "shelf_life_days": 2,
+      "observations": 362,
+      "morning_sales_mean": 0.09641873278236915,
+      "afternoon_sales_mean": 1.022038567493113,
+      "service_sales_p50": 1.0,
+      "service_sales_p75": 2.0,
+      "min_stock": 1,
+      "max_stock": 2
+    },
+    {
+      "sku_id": "SURF_003",
+      "shelf_life_days": 2,
+      "observations": 362,
+      "morning_sales_mean": 0.09641873278236915,
+      "afternoon_sales_mean": 0.7796143250688705,
+      "service_sales_p50": 1.0,
+      "service_sales_p75": 1.0,
+      "min_stock": 1,
+      "max_stock": 2
+    },
+    {
+      "sku_id": "SURF_004",
+      "shelf_life_days": 2,
+      "observations": 362,
+      "morning_sales_mean": 0.24242424242424243,
+      "afternoon_sales_mean": 2.647382920110193,
+      "service_sales_p50": 3.0,
+      "service_sales_p75": 4.0,
+      "min_stock": 3,
+      "max_stock": 4
+    },
+    {
+      "sku_id": "SURF_005",
+      "shelf_life_days": 2,
+      "observations": 362,
+      "morning_sales_mean": 0.15977961432506887,
+      "afternoon_sales_mean": 1.8512396694214877,
+      "service_sales_p50": 2.0,
+      "service_sales_p75": 3.0,
+      "min_stock": 2,
+      "max_stock": 3
+    },
+    {
+      "sku_id": "SURF_006",
+      "shelf_life_days": 2,
+      "observations": 362,
+      "morning_sales_mean": 0.1763085399449036,
+      "afternoon_sales_mean": 1.4683195592286502,
+      "service_sales_p50": 2.0,
+      "service_sales_p75": 2.0,
+      "min_stock": 2,
+      "max_stock": 3
+    },
+    {
+      "sku_id": "SURF_007",
+      "shelf_life_days": 2,
+      "observations": 362,
+      "morning_sales_mean": 0.12121212121212122,
+      "afternoon_sales_mean": 1.1763085399449036,
+      "service_sales_p50": 1.0,
+      "service_sales_p75": 2.0,
+      "min_stock": 1,
+      "max_stock": 2
+    },
+    {
+      "sku_id": "SURF_013",
+      "shelf_life_days": 1,
+      "observations": 363,
+      "morning_sales_mean": 0,
+      "afternoon_sales_mean": 0.6804407713498623,
+      "service_sales_p50": 1.0,
+      "service_sales_p75": 1.0,
+      "min_stock": 1,
+      "max_stock": 2
+    },
+    {
+      "sku_id": "SURF_014",
+      "shelf_life_days": 1,
+      "observations": 363,
+      "morning_sales_mean": 0,
+      "afternoon_sales_mean": 0.7272727272727273,
+      "service_sales_p50": 1.0,
+      "service_sales_p75": 1.0,
+      "min_stock": 1,
+      "max_stock": 2
+    },
+    {
+      "sku_id": "SURF_015",
+      "shelf_life_days": 1,
+      "observations": 363,
+      "morning_sales_mean": 0,
+      "afternoon_sales_mean": 0.6060606060606061,
+      "service_sales_p50": 1.0,
+      "service_sales_p75": 1.0,
+      "min_stock": 1,
+      "max_stock": 2
+    },
+    {
+      "sku_id": "SURF_018",
+      "shelf_life_days": 1,
+      "observations": 363,
+      "morning_sales_mean": 0,
+      "afternoon_sales_mean": 0.9201101928374655,
+      "service_sales_p50": 1.0,
+      "service_sales_p75": 1.0,
+      "min_stock": 1,
+      "max_stock": 2
+    },
+    {
+      "sku_id": "SURF_023",
+      "shelf_life_days": 2,
+      "observations": 362,
+      "morning_sales_mean": 0.256198347107438,
+      "afternoon_sales_mean": 2.159779614325069,
+      "service_sales_p50": 2.0,
+      "service_sales_p75": 3.0,
+      "min_stock": 2,
+      "max_stock": 3
+    },
+    {
+      "sku_id": "SURF_024",
+      "shelf_life_days": 2,
+      "observations": 362,
+      "morning_sales_mean": 0.18181818181818182,
+      "afternoon_sales_mean": 1.6198347107438016,
+      "service_sales_p50": 2.0,
+      "service_sales_p75": 3.0,
+      "min_stock": 2,
+      "max_stock": 3
+    },
+    {
+      "sku_id": "SURF_025",
+      "shelf_life_days": 2,
+      "observations": 362,
+      "morning_sales_mean": 0.42699724517906334,
+      "afternoon_sales_mean": 3.809917355371901,
+      "service_sales_p50": 4.0,
+      "service_sales_p75": 6.0,
+      "min_stock": 4,
+      "max_stock": 6
+    },
+    {
+      "sku_id": "SURF_026",
+      "shelf_life_days": 2,
+      "observations": 362,
+      "morning_sales_mean": 0.209366391184573,
+      "afternoon_sales_mean": 1.8292011019283747,
+      "service_sales_p50": 2.0,
+      "service_sales_p75": 3.0,
+      "min_stock": 2,
+      "max_stock": 3
+    },
+    {
+      "sku_id": "SURF_027",
+      "shelf_life_days": 2,
+      "observations": 362,
+      "morning_sales_mean": 0.23415977961432508,
+      "afternoon_sales_mean": 1.9944903581267217,
+      "service_sales_p50": 2.0,
+      "service_sales_p75": 3.0,
+      "min_stock": 2,
+      "max_stock": 3
+    },
+    {
+      "sku_id": "SURF_029",
+      "shelf_life_days": 1,
+      "observations": 363,
+      "morning_sales_mean": 0,
+      "afternoon_sales_mean": 2.2148760330578514,
+      "service_sales_p50": 2.0,
+      "service_sales_p75": 3.0,
+      "min_stock": 2,
+      "max_stock": 3
+    },
+    {
+      "sku_id": "SURF_030",
+      "shelf_life_days": 1,
+      "observations": 363,
+      "morning_sales_mean": 0,
+      "afternoon_sales_mean": 0.36639118457300274,
+      "service_sales_p50": 0.0,
+      "service_sales_p75": 1.0,
+      "min_stock": 1,
+      "max_stock": 2
+    },
+    {
+      "sku_id": "SURF_031",
+      "shelf_life_days": 1,
+      "observations": 363,
+      "morning_sales_mean": 0,
+      "afternoon_sales_mean": 0.6639118457300276,
+      "service_sales_p50": 1.0,
+      "service_sales_p75": 1.0,
+      "min_stock": 1,
+      "max_stock": 2
+    },
+    {
+      "sku_id": "SURF_035",
+      "shelf_life_days": 2,
+      "observations": 362,
+      "morning_sales_mean": 0.2369146005509642,
+      "afternoon_sales_mean": 4.289256198347108,
+      "service_sales_p50": 4.0,
+      "service_sales_p75": 6.0,
+      "min_stock": 4,
+      "max_stock": 6
+    },
+    {
+      "sku_id": "SURF_036",
+      "shelf_life_days": 2,
+      "observations": 362,
+      "morning_sales_mean": 0.2369146005509642,
+      "afternoon_sales_mean": 4.0578512396694215,
+      "service_sales_p50": 4.0,
+      "service_sales_p75": 6.0,
+      "min_stock": 4,
+      "max_stock": 6
+    }
+  ],
+  "example": {
+    "sku_id": "SURF_004",
+    "as_of_at": "2024-12-30T23:00:00+03:00",
+    "target_date": "2025-01-01",
+    "closing_stock_as_of_qty": 1,
+    "known_receipt_d1_qty": 3,
+    "projected_arrival_stock_qty": 0.8677685950413223,
+    "min_stock": 3,
+    "max_stock": 4,
+    "order_qty": 4
+  }
+}

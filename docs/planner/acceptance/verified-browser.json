@@ -27,11 +27,11 @@
     "draftAfterReload": "3",
     "receiptAfterWeek": "2025-01-08",
     "restored": "3",
-    "calendar": "Расчёт на 20 января, 23:00 · поставка 22 января, 11:00"
+    "calendar": "Поставка в 11:00 · расчёт в понедельник, 20 января в 23:00"
   },
   "H06": {
     "period": "02.04.2025",
-    "rows": "Демо-сэндвич\n\t8\t4 / 4\n\nДемо-боул\n\tМало истории\t3 / 4"
+    "rows": "Демо-сэндвич\n\t8\t4 / 4\t7\n\nДемо-боул\n\tМало истории\t3 / 4\tНет данных"
   },
   "H07": {
     "forecast": "2,5",
@@ -49,5 +49,29 @@
       390
     ],
     "errors": []
+  },
+  "H10": {
+    "methods": [
+      "base",
+      "guard",
+      "boost",
+      "minmax"
+    ],
+    "selected": "minmax",
+    "expectedShare": "35,97%",
+    "waste": 3724,
+    "gain": -188304.05,
+    "limits": 20,
+    "file": "surf-minmax-limits-2024.csv"
+  },
+  "H11": {
+    "forecast": "2,5",
+    "order": 7,
+    "orderAtMin": 0,
+    "pairCount": "1",
+    "medianMae": "1,5",
+    "baselineMae": "2",
+    "forecastFile": "sales-forecast-2025-04-02.csv",
+    "backtestFile": "sales-backtest-through-2025-04-07.csv"
   }
 }
