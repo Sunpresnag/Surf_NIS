@@ -564,6 +564,73 @@ async function checkBrowser(page, address, {checkBoost=false}={}) {
     result.H14={cutoff,target,sku:sandwich,forecast:exportedForecast,recommended:5,approved:6,reason,file:fifoFile.file,
       received:5,sold:6,wasted:1,mae:maeLabel,duplicateRowsAdded:0};
   }
+  await page.goto(address+'#view=results&study=external');
+  await page.reload();
+  const study = await el('#external-study-json').textContent().then(JSON.parse);
+  assert(await el('#external-study').isVisible() && !await el('#surf-study').isVisible(),
+    'H15: прямая ссылка должна открыть внешний эксперимент');
+  for(const group of ['all','no_stockout_06_21','other']){
+    await el('#external-group').selectOption(group);
+    const expected = study.forecast.filter(row => row.group===group && row.n>0);
+    assert(expected.length===4 && await el('#external-bars li').count()===expected.length,
+      'H15: выбор группы не показал четыре рассчитанных метода');
+  }
+  await el('#external-study details summary').click();
+  for(const variant of ['imputed','observed_lower']){
+   await el('#external-demand').selectOption(variant);
+   for(const scenario of ['on_time_full','disruptions']){
+    await el('#external-delivery').selectOption(scenario);
+    const expected = study.procurement.filter(row => row.delivery_scenario===scenario && row.demand_variant===variant);
+    const waste = await el('#external-policies tr td:last-child').allTextContents();
+    assert(expected.length>=3 && expected.length===waste.length &&
+      expected.every((row,i)=>row.waste_qty===Number(waste[i].replace(/\s/g,''))),
+      'H15: значения списаний расходятся со сводкой сценария');
+   }
+  }
+  const externalSales = await downloadFrom('#external-sales');
+  const externalActuals = await downloadFrom('#external-actuals');
+  assert(externalSales.contents===study.sales && externalActuals.contents===study.actuals,
+    'H15: выгрузка примера не совпала с исходными файлами');
+  await el('#external-run').click();
+  assert(await el('#ss-results').isVisible() && await el('#forecast-tab').getAttribute('aria-selected')==='true' &&
+    await el('#ss-use-availability').isChecked(),
+    'H15: переход из сравнения не загрузил пример в планировщик');
+  if(checkBoost){
+    const [externalResponse] = await Promise.all([
+      page.waitForResponse(r=>new URL(r.url()).pathname===forecastPath && r.request().method()==='POST'),
+      el('#ss-boost-run').click()
+    ]);
+    const body = await externalResponse.json();
+    const raw = externalResponse.request().postDataJSON();
+    const controlled = body.predictions.find(row => row.sku==='S0-P296');
+    assert(externalResponse.ok() && body.method==='boosting_calendar_availability' &&
+      raw.use_availability===true && raw.rows.some(row=>row.stockout_hours===0) &&
+      controlled?.order?.quantity===7 && Math.abs(controlled.forecast-10.73511202)<0.0001,
+      'H15: сервер не рассчитал прогноз и заказ по истории наличия');
+    await el('#ss-review-order').click();
+    await el('#ss-order-archive').click();
+    await el('#history-tab[aria-selected=true]').waitFor();
+    const exampleSku = body.predictions.find(row => Number.isInteger(row.order?.quantity)).sku;
+    await el(historyRow(body.target, exampleSku)).waitFor();
+    await el('#history-status[data-state=success]').waitFor();
+    await historyUpload([[externalActuals.file,externalActuals.contents]]);
+    await el('#history-status[data-state=success]').waitFor();
+    await historySku.selectOption(exampleSku);
+    assert(await metric('pairs')==='1' && await metric('received')==='—' && !await el('[data-metric="writeoffs"]').count(),
+      'H15: фактические продажи не сопоставлены или незаполненные складские показатели стали нулями');
+    await el('#forecast-tab').click();
+    await el('#ss-use-availability').uncheck();
+    const [regular] = await Promise.all([
+      page.waitForResponse(r=>new URL(r.url()).pathname===forecastPath && r.request().method()==='POST'),
+      el('#ss-boost-run').click()
+    ]);
+    const regularBody = await regular.json();
+    assert(regularBody.method==='boosting_calendar' && regularBody.predictions.find(row=>row.sku==='S0-P296')?.order?.quantity===6,
+      'H15: обычный режим не дал контрольную заявку в 6 шт.');
+  }
+  assert(errors.length===0 && await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),
+    'H15: ошибка страницы или горизонтальная прокрутка');
+  result.H15={series:study.series,start:study.start,end:study.end,groups:3,scenarios:2,files:2,checkedApi:checkBoost};
   return result;
 }
 module.exports=checkBrowser;

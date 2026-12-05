@@ -28,6 +28,7 @@
   </header>
   <script type="application/json" id="minmax-json">[[MINMAX]]</script>
   <script type="application/json" id="sales-example-json">[[SALESEXAMPLE]]</script>
+  <script type="application/json" id="external-study-json">[[EXTERNALDATA]]</script>
   <script type="application/json" id="planning-json">[[PLANNING]]</script>
   <script type="application/json" id="history-examples-json">[[HISTORYEXAMPLES]]</script>
   <script>[[HISTORYDATA]]</script>
@@ -89,7 +90,14 @@
         </div>
       </section>
     </section>
-    <section id="results" class="results-region" role="tabpanel" aria-labelledby="results-tab" hidden>[[RESULTS]]</section>
+    <section id="results" class="results-region" role="tabpanel" aria-labelledby="results-tab" hidden>
+      <div class="study-switch" role="group" aria-label="Данные для сравнения">
+        <button type="button" class="filter-link" id="study-surf" aria-pressed="true" aria-controls="surf-study">Учебные данные Surf</button>
+        <button type="button" class="filter-link" id="study-external" aria-pressed="false" aria-controls="external-study">Внешняя проверка</button>
+      </div>
+      <div id="surf-study">[[RESULTS]]</div>
+      [[EXTERNAL]]
+    </section>
     <section id="own-sales" class="forecast-region" role="tabpanel" aria-labelledby="forecast-tab" hidden>
       <header class="forecast-heading">
         <h1 id="forecast-title" tabindex="-1">Прогноз и заказ по своим данным</h1>

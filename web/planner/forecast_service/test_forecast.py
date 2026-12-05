@@ -3,10 +3,13 @@
 from datetime import date, timedelta
 from http.client import HTTPConnection
 import json
+from random import Random
 from threading import Thread
 import unittest
 
-from engine import InputError, MIN_TRAINING, features, forecast, parse_upload
+from engine import (
+    AVAILABILITY_FEATURES, AVAILABILITY_METHOD, InputError, METHOD, MIN_TRAINING, features, forecast, parse_upload,
+)
 from server import ForecastServer, MAX_BODY
 
 
@@ -19,6 +22,14 @@ def upload(days, quantity=3):
     start = date(2025, 1, 1)
     rows = [sale(start + timedelta(days=offset), quantity=quantity) for offset in range(days)]
     return {"cutoff": rows[-1]["date"], "rows": rows}
+
+
+def upload_availability(days, quantity=3):
+    data = upload(days, quantity)
+    data["use_availability"] = True
+    for row in data["rows"]:
+        row["stockout_hours"] = 0
+    return data
 
 
 def stock(sku="A", **changes):
@@ -126,6 +137,75 @@ class ForecastTests(unittest.TestCase):
                 forecast({**data, "inventory": snapshots})
 
 
+class AvailabilityTests(unittest.TestCase):
+    def test_features_match_closed_day_and_recent_stockout_shares(self):
+        data = upload_availability(45)
+        data["rows"][-1]["stockout_hours"] = 16
+        data["rows"][-4]["stockout_hours"] = 8
+        data["rows"][-10]["stockout_hours"] = 4
+        data["rows"][-28]["stockout_hours"] = 16
+        data["rows"][-29]["stockout_hours"] = 16
+        cutoff, known = parse_upload(data)
+        row = features("A", known["A"], cutoff, cutoff + timedelta(days=2), use_availability=True)
+        self.assertEqual([row[column] for column in AVAILABILITY_FEATURES], [1, 1.5 / 7, 2.75 / 28])
+
+    def test_missing_flags_remove_windows_and_do_not_replace_zero(self):
+        data = upload_availability(140)
+        data["rows"][60].pop("stockout_hours")
+        result = forecast(data)
+        self.assertEqual(result["training_rows"], 111 - 28)
+        self.assertEqual(result["predictions"], [{"sku": "A", "forecast": 3.0, "status": "ok"}])
+        data["rows"][-1]["stockout_hours"] = None
+        result = forecast(data)
+        self.assertEqual(result["method"], AVAILABILITY_METHOD)
+        self.assertEqual(result["training_rows"], 111 - 28)
+        self.assertEqual(result["predictions"], [{"sku": "A", "forecast": None, "status": "insufficient_history"}])
+        self.assertEqual(forecast(upload_availability(108))["predictions"][0]["status"], "insufficient_training")
+
+    def test_future_and_late_stockout_data_cannot_change_forecast(self):
+        data = upload_availability(140)
+        cutoff = date.fromisoformat(data["cutoff"])
+        extra = [
+            {**sale(cutoff + timedelta(days=1), quantity=999), "stockout_hours": 16},
+            {**sale(cutoff, sku="FUTURE_ONLY", quantity=999, lag=1), "stockout_hours": 16},
+        ]
+        self.assertEqual(forecast(data), forecast({**data, "rows": [*data["rows"], *extra]}))
+        day = date.fromisoformat(data["rows"][29]["date"])
+        data["rows"][29]["available_at"] = f"{day + timedelta(days=1)}T20:00:00Z"
+        data["rows"][29]["stockout_hours"] = 16
+        _, known = parse_upload(data)
+        self.assertIsNone(features("A", known["A"], day, day + timedelta(days=2), use_availability=True))
+        next_day = day + timedelta(days=1)
+        row = features("A", known["A"], next_day, next_day + timedelta(days=2), use_availability=True)
+        self.assertEqual(row["stockout_share_mean_7"], 1 / 7)
+
+    def test_model_uses_the_opted_in_availability_columns(self):
+        data = upload_availability(200)
+        generator = Random(231)
+        flags = [generator.choice([0, 16]) for _ in data["rows"]]
+        for i, row in enumerate(data["rows"]):
+            row["stockout_hours"] = flags[i]
+            row["quantity"] = 2 if i >= 2 and flags[i - 2] else 11
+        data["rows"][-1]["stockout_hours"] = 0
+        high = forecast(data)
+        data["rows"][-1]["stockout_hours"] = 16
+        low = forecast(data)
+        self.assertEqual(high["training_rows"], low["training_rows"])
+        self.assertGreater(high["predictions"][0]["forecast"], low["predictions"][0]["forecast"] + 3)
+
+    def test_invalid_opt_in_is_rejected_without_affecting_legacy_requests(self):
+        data = upload_availability(109)
+        for value in (True, -1, 17, "0", 1.5):
+            data["rows"][-1]["stockout_hours"] = value
+            with self.subTest(value=value), self.assertRaisesRegex(InputError, "stockout_hours"):
+                forecast(data)
+        with self.assertRaisesRegex(InputError, "use_availability"):
+            forecast({**data, "use_availability": "true"})
+        base = forecast({**data, "use_availability": False})
+        self.assertEqual(base["method"], METHOD)
+        self.assertEqual(base, forecast(upload(109)))
+
+
 class HttpTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -164,6 +244,14 @@ class HttpTests(unittest.TestCase):
                                                                       "Content-Length": str(MAX_BODY + 1)})
         self.assertEqual(status, 413)
         self.assertIn("error", body)
+
+    def test_post_trains_enriched_variant_and_keeps_fifo_response(self):
+        payload = {**upload_availability(110), "inventory": [stock()]}
+        status, cache, body = self.request("POST", "/api/forecast", json.dumps(payload).encode(),
+                                            {"Content-Type": "application/json"})
+        self.assertEqual((status, cache, body["method"]), (200, "no-store", AVAILABILITY_METHOD))
+        prediction = body["predictions"][0]
+        self.assertEqual((prediction["status"], prediction["forecast"], prediction["order"]["quantity"]), ("ok", 3, 3))
 
     def test_post_returns_fifo_order_with_inventory(self):
         payload = {**upload(110), "inventory": [stock()]}

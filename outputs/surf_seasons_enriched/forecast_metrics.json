@@ -1,0 +1,457 @@
+{
+  "protocol": {
+    "target": "Сумма наблюдаемых нормированных продаж за полные календарные сутки",
+    "test_start": "2024-06-12",
+    "test_end": "2024-07-02",
+    "test_calendar_days": 21,
+    "train_cutoff": "2024-06-10",
+    "horizon_days": 2,
+    "source_official_eval_start": "2024-06-26",
+    "source_official_eval_end": "2024-07-02",
+    "source_file_sha256": "1c5477ed48cd6c5e8f5e53d57f0054940eccbe990420687efcedc8016d26e3fe",
+    "availability": "Решение принимается после завершения всех 24 часов исходной даты D. Часовой пояс и фактические времена публикации неизвестны. Отметка закрытия движка задаёт порядок по датам. Обучение заморожено в D первой тестовой цели. Лаги используют только закрытые к D даты.",
+    "train_features": "Признаки сайта на D = T−2, без признака праздника. Прогнозные лаги берутся из уже закрытых дат.",
+    "hgb_availability_features": "Доля часов отсутствия с 06:00 по 21:59 на D, среднее за 7 и 28 закрытых дней, включая D. В бенчмарке те же фиксированные обучающие строки и параметры, что у бустинга без учёта наличия.",
+    "groups": {
+      "no_stockout_06_21": "Ноль флагов отсутствия за все 16 исходных часов 06:00–21:59",
+      "other": "Хотя бы один флаг отсутствия за эти 16 часов"
+    },
+    "weekly_metrics": "Три последовательные полные недели внутри теста. Описательная разбивка на тех же общих строках.",
+    "estimator": "HistGradientBoostingRegressor",
+    "hgb_parameters": {
+      "loss": "absolute_error",
+      "max_iter": 160,
+      "max_leaf_nodes": 15,
+      "learning_rate": 0.06,
+      "l2_regularization": 5,
+      "min_samples_leaf": 40,
+      "early_stopping": false,
+      "random_state": 20261115
+    },
+    "scikit_learn_version": "1.9.1",
+    "website_features": "web/planner/forecast_service/engine.py:features",
+    "website_encoder": "outputs/surf_seasons_d2_models/run_forecast.py:design_matrix",
+    "interpretation": "Прокси внешней проверки наблюдаемых продаж на ограниченной выборке из другого источника. Отсутствие флага за рассматриваемые часы не доказывает наблюдаемость полного спроса."
+  },
+  "coverage": {
+    "series": 20,
+    "stores": 1,
+    "series_ids": [
+      "S0-P296",
+      "S0-P310",
+      "S0-P379",
+      "S0-P38",
+      "S0-P4",
+      "S0-P411",
+      "S0-P496",
+      "S0-P548",
+      "S0-P580",
+      "S0-P596",
+      "S0-P600",
+      "S0-P631",
+      "S0-P633",
+      "S0-P638",
+      "S0-P644",
+      "S0-P686",
+      "S0-P699",
+      "S0-P72",
+      "S0-P740",
+      "S0-P834"
+    ],
+    "source_hour_rows": 46560,
+    "complete_days": 1940,
+    "incomplete_days_excluded": 0,
+    "training_rows": 920,
+    "training_series": 20,
+    "held_out_observed": 420,
+    "method_coverages": {
+      "site_hgb": 420,
+      "hgb_availability": 420,
+      "t_minus_7": 420,
+      "median4": 420
+    },
+    "common": 420,
+    "groups": {
+      "all": 420,
+      "no_stockout_06_21": 212,
+      "other": 208
+    }
+  },
+  "metrics": [
+    {
+      "group": "all",
+      "method": "site_hgb",
+      "n": 420,
+      "mae": 0.361020380389679,
+      "rmse": 0.5142504694101959,
+      "wape": 0.3995482470715815,
+      "actual_total": 379.5,
+      "forecast_total": 376.4319727987204
+    },
+    {
+      "group": "all",
+      "method": "hgb_availability",
+      "n": 420,
+      "mae": 0.3528801403584568,
+      "rmse": 0.5090195389203246,
+      "wape": 0.3905392857722051,
+      "actual_total": 379.5,
+      "forecast_total": 378.7447730010686
+    },
+    {
+      "group": "all",
+      "method": "t_minus_7",
+      "n": 420,
+      "mae": 0.41966666666666663,
+      "rmse": 0.6131441219531623,
+      "wape": 0.4644532279314888,
+      "actual_total": 379.5,
+      "forecast_total": 385.98
+    },
+    {
+      "group": "all",
+      "method": "median4",
+      "n": 420,
+      "mae": 0.4428690476190476,
+      "rmse": 0.6920893573603256,
+      "wape": 0.49013175230566536,
+      "actual_total": 379.5,
+      "forecast_total": 393.575
+    },
+    {
+      "group": "no_stockout_06_21",
+      "method": "site_hgb",
+      "n": 212,
+      "mae": 0.38384994231513303,
+      "rmse": 0.5420460682813466,
+      "wape": 0.4416857781741652,
+      "actual_total": 184.24,
+      "forecast_total": 200.4169076265437
+    },
+    {
+      "group": "no_stockout_06_21",
+      "method": "hgb_availability",
+      "n": 212,
+      "mae": 0.36881558131487363,
+      "rmse": 0.5247114025439181,
+      "wape": 0.4243861443701325,
+      "actual_total": 184.24,
+      "forecast_total": 201.65029455071084
+    },
+    {
+      "group": "no_stockout_06_21",
+      "method": "t_minus_7",
+      "n": 212,
+      "mae": 0.41773584905660377,
+      "rmse": 0.6267398425093775,
+      "wape": 0.4806773773339123,
+      "actual_total": 184.24,
+      "forecast_total": 213.48000000000002
+    },
+    {
+      "group": "no_stockout_06_21",
+      "method": "median4",
+      "n": 212,
+      "mae": 0.4706132075471698,
+      "rmse": 0.7144720309563335,
+      "wape": 0.5415219279201041,
+      "actual_total": 184.24,
+      "forecast_total": 207.85
+    },
+    {
+      "group": "other",
+      "method": "site_hgb",
+      "n": 208,
+      "mae": 0.337751788427197,
+      "rmse": 0.48428145479674334,
+      "wape": 0.3597888558478796,
+      "actual_total": 195.26000000000002,
+      "forecast_total": 176.01506517217666
+    },
+    {
+      "group": "other",
+      "method": "hgb_availability",
+      "n": 208,
+      "mae": 0.33663824861441655,
+      "rmse": 0.4925117060190273,
+      "wape": 0.3586026616398578,
+      "actual_total": 195.26000000000002,
+      "forecast_total": 177.09447845035777
+    },
+    {
+      "group": "other",
+      "method": "t_minus_7",
+      "n": 208,
+      "mae": 0.4216346153846154,
+      "rmse": 0.5989694675665221,
+      "wape": 0.4491447301034518,
+      "actual_total": 195.26000000000002,
+      "forecast_total": 172.5
+    },
+    {
+      "group": "other",
+      "method": "median4",
+      "n": 208,
+      "mae": 0.41459134615384613,
+      "rmse": 0.6685055268455729,
+      "wape": 0.4416419133463074,
+      "actual_total": 195.26000000000002,
+      "forecast_total": 185.725
+    }
+  ],
+  "weekly_metrics": [
+    {
+      "start": "2024-06-12",
+      "end": "2024-06-18",
+      "metrics": [
+        {
+          "group": "all",
+          "method": "site_hgb",
+          "n": 140,
+          "mae": 0.36059752431627257,
+          "rmse": 0.5239071330431323,
+          "wape": 0.418153345517089,
+          "actual_total": 120.73,
+          "forecast_total": 124.01074772882264
+        },
+        {
+          "group": "all",
+          "method": "hgb_availability",
+          "n": 140,
+          "mae": 0.36087679937376577,
+          "rmse": 0.5264140382727509,
+          "wape": 0.41847719632508246,
+          "actual_total": 120.73,
+          "forecast_total": 123.79165295139886
+        },
+        {
+          "group": "all",
+          "method": "t_minus_7",
+          "n": 140,
+          "mae": 0.45107142857142857,
+          "rmse": 0.6791428421179155,
+          "wape": 0.5230680029818603,
+          "actual_total": 120.73,
+          "forecast_total": 127.92
+        },
+        {
+          "group": "all",
+          "method": "median4",
+          "n": 140,
+          "mae": 0.43592857142857144,
+          "rmse": 0.7213472019175549,
+          "wape": 0.5055081587012341,
+          "actual_total": 120.73,
+          "forecast_total": 134.35
+        }
+      ]
+    },
+    {
+      "start": "2024-06-19",
+      "end": "2024-06-25",
+      "metrics": [
+        {
+          "group": "all",
+          "method": "site_hgb",
+          "n": 140,
+          "mae": 0.3668282035920662,
+          "rmse": 0.5418801955002467,
+          "wape": 0.3739601580345829,
+          "actual_total": 137.33,
+          "forecast_total": 122.98875210845893
+        },
+        {
+          "group": "all",
+          "method": "hgb_availability",
+          "n": 140,
+          "mae": 0.34418203798119124,
+          "rmse": 0.5238830186890149,
+          "wape": 0.35087370070171675,
+          "actual_total": 137.33,
+          "forecast_total": 123.83570889270173
+        },
+        {
+          "group": "all",
+          "method": "t_minus_7",
+          "n": 140,
+          "mae": 0.43514285714285716,
+          "rmse": 0.6169243991655009,
+          "wape": 0.4436030000728173,
+          "actual_total": 137.33,
+          "forecast_total": 120.73
+        },
+        {
+          "group": "all",
+          "method": "median4",
+          "n": 140,
+          "mae": 0.45432142857142854,
+          "rmse": 0.7345225611627888,
+          "wape": 0.46315444549624984,
+          "actual_total": 137.33,
+          "forecast_total": 130.055
+        }
+      ]
+    },
+    {
+      "start": "2024-06-26",
+      "end": "2024-07-02",
+      "metrics": [
+        {
+          "group": "all",
+          "method": "site_hgb",
+          "n": 140,
+          "mae": 0.3556354132606982,
+          "rmse": 0.4746027871146153,
+          "wape": 0.40998812464177986,
+          "actual_total": 121.44,
+          "forecast_total": 129.43247296143878
+        },
+        {
+          "group": "all",
+          "method": "hgb_availability",
+          "n": 140,
+          "mae": 0.3535815837204133,
+          "rmse": 0.4751184231816733,
+          "wape": 0.40762040283973866,
+          "actual_total": 121.44,
+          "forecast_total": 131.11741115696802
+        },
+        {
+          "group": "all",
+          "method": "t_minus_7",
+          "n": 140,
+          "mae": 0.37278571428571433,
+          "rmse": 0.5347956886245705,
+          "wape": 0.42975955204216076,
+          "actual_total": 121.44,
+          "forecast_total": 137.33
+        },
+        {
+          "group": "all",
+          "method": "median4",
+          "n": 140,
+          "mae": 0.4383571428571429,
+          "rmse": 0.6140829399542518,
+          "wape": 0.5053524374176549,
+          "actual_total": 121.44,
+          "forecast_total": 129.17000000000002
+        }
+      ]
+    }
+  ],
+  "demo": {
+    "cutoff": "2024-06-10",
+    "target": "2024-06-12",
+    "sku": [
+      "S0-P296",
+      "S0-P310"
+    ],
+    "inventory_is_scenario": true,
+    "inventory": {
+      "sku": "S0-P296",
+      "shelf_life_days": 2,
+      "morning_share": 0.25,
+      "stock_lots": [
+        {
+          "quantity": 2,
+          "expires_on": "2024-06-11"
+        }
+      ],
+      "incoming_d1_qty": 4,
+      "incoming_d2_qty": 4
+    },
+    "conditional_units_per_normalized_unit": 6.9565217391304355,
+    "scale_rule": "8 / медиана положительных продаж двух показанных SKU до даты D, затем округление половин вверх",
+    "stockout_hours": "Сумма исходных флагов отсутствия с 06:00 по 21:59 в тот же день",
+    "historical_actuals": [
+      {
+        "date": "2024-06-12",
+        "sku": "S0-P296",
+        "sold_qty": 10,
+        "received_qty": "",
+        "wasted_qty": "",
+        "opening_stock_qty": "",
+        "closing_stock_qty": "",
+        "unmet_demand_qty": "",
+        "data_note": "Наблюдавшиеся нормированные продажи в условных штуках, складские факты отсутствуют"
+      },
+      {
+        "date": "2024-06-12",
+        "sku": "S0-P310",
+        "sold_qty": 8,
+        "received_qty": "",
+        "wasted_qty": "",
+        "opening_stock_qty": "",
+        "closing_stock_qty": "",
+        "unmet_demand_qty": "",
+        "data_note": "Наблюдавшиеся нормированные продажи в условных штуках, складские факты отсутствуют"
+      }
+    ],
+    "site_result": {
+      "method": "boosting_calendar",
+      "model": "HistGradientBoostingRegressor",
+      "cutoff": "2024-06-10",
+      "target": "2024-06-12",
+      "training_rows": 92,
+      "predictions": [
+        {
+          "sku": "S0-P296",
+          "forecast": 10.000186831519589,
+          "status": "ok",
+          "order": {
+            "quantity": 6,
+            "status": "recommended",
+            "need_after_receipt": 3.5001401236396914,
+            "need_next_morning": 2.0,
+            "shortage_before_delivery": 2.500046707879897
+          }
+        },
+        {
+          "sku": "S0-P310",
+          "forecast": 10.000186831519589,
+          "status": "ok",
+          "order": {
+            "quantity": null,
+            "status": "missing_inventory",
+            "need_after_receipt": null,
+            "need_next_morning": null,
+            "shortage_before_delivery": null
+          }
+        }
+      ]
+    },
+    "site_availability_result": {
+      "method": "boosting_calendar_availability",
+      "model": "HistGradientBoostingRegressor",
+      "cutoff": "2024-06-10",
+      "target": "2024-06-12",
+      "training_rows": 92,
+      "predictions": [
+        {
+          "sku": "S0-P296",
+          "forecast": 10.735112016668149,
+          "status": "ok",
+          "order": {
+            "quantity": 7,
+            "status": "recommended",
+            "need_after_receipt": 4.051334012501112,
+            "need_next_morning": 2.0,
+            "shortage_before_delivery": 2.683778004167037
+          }
+        },
+        {
+          "sku": "S0-P310",
+          "forecast": 10.700232275180518,
+          "status": "ok",
+          "order": {
+            "quantity": null,
+            "status": "missing_inventory",
+            "need_after_receipt": null,
+            "need_next_morning": null,
+            "shortage_before_delivery": null
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,123 @@
+<style>
+.study-switch { display:flex; flex-wrap:wrap; gap:4px; padding-top:16px }
+#external-study { margin-block:20px 34px; color:var(--sf-ink) }
+#external-study h1 { font-size:clamp(1.9rem,3.8vw,3.25rem); letter-spacing:-.045em; line-height:1.08; margin:0 0 8px }
+#external-study h2 { font-size:clamp(1.2rem,2vw,1.56rem); letter-spacing:-.028em; margin:0 }
+#external-study p { line-height:1.48; margin:8px 0 }
+.ex-sub, .ex-text { color:var(--sf-muted) }
+.ex-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:start; margin:22px 0 16px }
+.ex-card { border:1px solid var(--sf-line); border-radius:15px; padding:clamp(15px,2.4vw,25px); min-width:0 }
+.ex-control { display:flex; flex-wrap:wrap; align-items:center; gap:5px 12px; margin:16px 0 11px; font-size:.86rem }
+.ex-control select { background:#fff; font:inherit; border:1px solid var(--sf-line); color:inherit; border-radius:8px; padding:7px; max-width:100% }
+.ex-bars { list-style:none; padding:0; margin:16px 0 }
+.ex-bars li { display:grid; grid-template-columns:1fr max-content; column-gap:12px; align-items:baseline; margin:12px 0 }
+.ex-bars strong,.ex-table td { font-variant-numeric:tabular-nums }
+.ex-track { grid-column:1/-1; height:7px; border-radius:8px; background:#ece7f4; margin-top:5px; overflow:hidden }
+.ex-track span { display:block; height:100%; background:#907ecd; border-radius:8px }
+.ex-table { border-collapse:collapse; width:100%; font-size:.91rem; margin:12px 0 }
+.ex-table :is(td,th) { text-align:right; padding:9px 3px; border-bottom:1px solid var(--sf-line) }
+.ex-table :is(td,th):first-child { text-align:left }
+.ex-table thead th { font-size:.8rem; font-weight:550; color:var(--sf-muted) }
+#external-study .ex-text,.ex-card details { font-size:.86rem }
+#external-study details summary { cursor:pointer; color:var(--sf-accent); padding:4px 0 }
+.ex-actions { display:flex; align-items:center; gap:8px 18px; flex-wrap:wrap; margin-top:14px }
+.ex-actions .solid { font-size:.93rem; padding:9px 15px }
+@media(max-width:760px){.ex-cards{grid-template-columns:1fr}.ex-card{padding:16px}}
+</style>
+<section id="external-study" aria-labelledby="external-title" hidden>
+  <h1 id="external-title">Прогноз и заказ на внешних данных</h1>
+  <p class="ex-sub" id="external-scope"></p>
+  <div class="ex-cards">
+    <article class="ex-card">
+      <h2>Как точно предсказали продажи?</h2>
+      <p class="ex-text">Сравниваем прогноз за два дня с продажами магазина. Чем короче полоса, тем меньше средняя ошибка.</p>
+      <label class="ex-control">Дни в проверке
+        <select id="external-group">
+          <option value="all">Все дни</option>
+          <option value="no_stockout_06_21">В наличии с 06:00 до 22:00</option>
+          <option value="other">Были часы без товара</option>
+        </select>
+      </label>
+      <ul class="ex-bars" id="external-bars" aria-label="Средняя абсолютная ошибка прогноза"></ul>
+      <p class="ex-text" id="external-count" aria-live="polite"></p>
+    </article>
+    <article class="ex-card">
+      <h2>Сколько не хватило и списали?</h2>
+      <p class="ex-text">Симуляция заказа в условных штуках. Каждый метод получает один и тот же сценарный спрос и условия поставок.</p>
+      <label class="ex-control">Поставки
+        <select id="external-delivery">
+          <option value="on_time_full">В срок и полностью</option>
+          <option value="disruptions">Задержки и недопоставки</option>
+        </select>
+      </label>
+      <table class="ex-table" aria-label="Результат правил закупки">
+        <thead><tr><th scope="col">Метод</th><th scope="col">Дефицит, %</th><th scope="col">Списано, шт.</th></tr></thead>
+        <tbody id="external-policies"></tbody>
+      </table>
+      <details>
+        <summary>Как посчитан дефицит</summary>
+        <p>Дефицит — доля спроса, которую запас не покрыл. В первом сценарии к продажам в часы отсутствия товара добавляем оценку по прошлым наблюдениям. Во втором берём только зарегистрированные продажи. Приёмки, сроки годности и сбои заданы для эксперимента.</p>
+        <p>В этом прогоне бустинг использует историю продаж и календарь. Для каждой методики запас и будущие продажи меняются после её собственных заказов.</p>
+        <label class="ex-control">Сценарий спроса
+          <select id="external-demand">
+            <option value="imputed">С оценкой спроса в часы отсутствия</option>
+            <option value="observed_lower">Только наблюдаемые продажи</option>
+          </select>
+        </label>
+      </details>
+    </article>
+  </div>
+  <h2>Проверить заказ по примеру</h2>
+  <p class="ex-text">Продажи из выборки переведены в условные целые штуки для загрузки в планировщик. Данные о партиях и ожидаемых поставках заданы для примера.</p>
+  <div class="ex-actions">
+    <button class="solid" type="button" id="external-run">Открыть в расчёте заказа</button>
+    <button class="low-link" type="button" id="external-sales">Скачать продажи CSV</button>
+    <button class="low-link" type="button" id="external-actuals">Скачать факт продаж CSV</button>
+  </div>
+  <p class="ex-text">Источник почасовых продаж и наличия — Dingdong-Inc,
+    <a href="https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K" target="_blank" rel="noopener noreferrer">FreshRetailNet-50K</a>
+    (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Выборка охватывает один магазин. В исходнике продажи нормированы.
+  </p>
+</section>
+<script>
+(() => {
+  const data = JSON.parse(document.getElementById('external-study-json').textContent);
+  const el = key => document.getElementById('external-' + key);
+  const names = {site_hgb:'Бустинг сайта',hgb_availability:'Бустинг с историей наличия',t_minus_7:'Как неделю назад',median4:'Медиана четырёх недель',
+                 calendar_median:'Календарная медиана',min_max:'Min–Max',calendar_guard:'Защитный минимум'};
+  const number = (value, digits) => value.toLocaleString('ru-RU',{maximumFractionDigits:digits});
+  const date = value => value.split('-').reverse().join('.');
+  el('scope').textContent = 'FreshRetailNet · ' + data.series + ' рядов «магазин × товар» · проверка с ' +
+    date(data.start) + ' по ' + date(data.end) + '.';
+  function paintForecast(){
+    const rows = data.forecast.filter(row => row.group === el('group').value);
+    const max = Math.max(0,...rows.map(row => row.mae));
+    el('bars').replaceChildren(...rows.filter(row => row.n > 0).map(row => {
+      const line = document.createElement('li'), label = document.createElement('span'), value = document.createElement('strong');
+      label.textContent = names[row.method];
+      value.textContent = number(row.mae,4);
+      const track = document.createElement('span'), bar = document.createElement('span');
+      track.className = 'ex-track'; track.setAttribute('aria-hidden','true');
+      bar.style.width = (max > 0 ? 100 * row.mae / max : 0) + '%';
+      track.append(bar); line.append(label,value,track); return line;
+    }));
+    el('count').textContent = rows[0]?.n ? 'Пар «ряд × день»: ' + number(rows[0].n,0) +
+      '. Ошибка в нормированных единицах продаж источника.' : 'В этой группе нет наблюдений.';
+  }
+  function paintPolicy(){
+    const rows = data.procurement.filter(row => row.delivery_scenario === el('delivery').value &&
+      row.demand_variant === el('demand').value);
+    el('policies').replaceChildren(...rows.map(row => {
+      const line = document.createElement('tr');
+      for(const [index,text] of [names[row.policy],number(100*row.unmet_share,1)+'%',number(row.waste_qty,0)].entries()){
+        const cell = document.createElement(index ? 'td' : 'th');
+        if(!index)cell.scope='row';
+        cell.textContent=text;line.append(cell);
+      }
+      return line;
+    }));
+  }
+  el('group').onchange=paintForecast;el('delivery').onchange=paintPolicy;el('demand').onchange=paintPolicy;
+  paintForecast();paintPolicy();
+})();
+</script>

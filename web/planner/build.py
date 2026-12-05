@@ -2,12 +2,17 @@
 import argparse
 import base64
 from collections import Counter
+import csv
 from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
 
 HERE = Path(__file__).resolve().parent
+SOURCE_LINKS = {
+    'https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K',
+    'https://creativecommons.org/licenses/by/4.0/',
+}
 
 class MarkupCheck(HTMLParser):
     def __init__(self):
@@ -21,6 +26,8 @@ class MarkupCheck(HTMLParser):
             self.ids[attrs['id']] += 1
         for key in ('href','src','action'):
             value = attrs.get(key,'')
+            if tag == 'a' and key == 'href' and value in SOURCE_LINKS:
+                continue
             if value.startswith(('https://','http://','//','file:')):
                 self.remote.append(value)
 
@@ -47,6 +54,29 @@ def load_minmax(planning):
             raise ValueError('Invalid Min–Max threshold pair')
     return result
 
+def load_external_study():
+    dataset = HERE.parents[1] / 'outputs' / 'surf_seasons_enriched'
+    with (dataset/'forecast_metrics.csv').open(encoding='utf-8-sig', newline='') as stream:
+        forecast = [
+            {'group': r['group'], 'method': r['method'], 'n': int(r['n']),
+             'mae': float(r['mae']) if int(r['n']) else None}
+            for r in csv.DictReader(stream)
+        ]
+    with (dataset/'procurement_summary.csv').open(encoding='utf-8-sig', newline='') as stream:
+        policies = [
+            {'delivery_scenario': r['delivery_scenario'], 'demand_variant': r['demand_variant'], 'policy': r['policy'],
+             'unmet_share': float(r['unmet_share']), 'waste_qty': int(r['waste_qty'])}
+            for r in csv.DictReader(stream)
+        ]
+    meta = json.loads((dataset/'forecast_metrics.json').read_text(encoding='utf-8'))
+    return {
+        'series': meta['coverage']['series'],
+        'start': meta['protocol']['test_start'], 'end': meta['protocol']['test_end'],
+        'forecast': forecast, 'procurement': policies,
+        'sales': (dataset/'demo-sales.csv').read_text(encoding='utf-8-sig'),
+        'actuals': (dataset/'demo-actuals.csv').read_text(encoding='utf-8-sig'),
+    }
+
 def assemble():
     data = HERE/'data'
     planning = json.loads((data/'planning.json').read_text(encoding='utf-8'))
@@ -60,6 +90,7 @@ def assemble():
     values = {
         'JOURNAL':json_script(summary),'PLANNING':json_script(planning),'PAST':json_script(past),
         'MINMAX':json_script(load_minmax(planning)),
+        'EXTERNALDATA':json_script(load_external_study()), 'EXTERNAL':resource('external-study.html'),
         'SALESEXAMPLE':json_script((data/'sales-forecast-example.csv').read_text(encoding='utf-8-sig')),
         'HISTORYEXAMPLES':json_script([
             {'name': name, 'raw': (data/name).read_text(encoding='utf-8-sig'), 'archive_demo': name.startswith('history-')}

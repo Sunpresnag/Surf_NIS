@@ -1,5 +1,6 @@
 {
-  "buildSha256": "0d12917c8aaeaf986808e85fb0e9c962310a3c34d567b4c41afe889f4fcc3227",
+  "buildSha256": "2d685ecef2295455ad67aad7c2ab31630b5feeb91e2e9e60dc89eddd939cf20b",
+  "testedUrl": "https://surf.rdan.cc/",
   "H01": {
     "initial": [
       "42",
@@ -151,5 +152,14 @@
     "wasted": 1,
     "mae": "1,72",
     "duplicateRowsAdded": 0
+  },
+  "H15": {
+    "series": 20,
+    "start": "2024-06-12",
+    "end": "2024-07-02",
+    "groups": 3,
+    "scenarios": 2,
+    "files": 2,
+    "checkedApi": true
   }
 }

@@ -29,6 +29,8 @@
   display: grid; gap: 8px; padding: 14px; border: 1px solid var(--sf-line, #d8d1e5);
   border-radius: 12px; background: var(--sf-lavender, #ebe1f6);
 }
+#sales-lab .ss-availability { display: flex; align-items: center; gap: 8px; width: fit-content; cursor: pointer; }
+#sales-lab .ss-availability input { margin: 0; accent-color: var(--sf-accent); }
 #sales-lab #ss-boost-status { font-size: .9rem; line-height: 1.4; overflow-wrap: anywhere; }
 #sales-lab #ss-boost-status[data-state="error"] { color: #842d15; }
 #sales-lab td[data-role="boost"][data-status="ok"] { font-weight: 690; }
@@ -74,6 +76,7 @@
       <li><code>date, sku, quantity</code> — дата продажи, артикул и целое число штук. Одна строка на товар и дату. Ноль означает день без продаж. Для неизвестных продаж пропустите строку.</li>
       <li><code>available_at</code> — необязательное время готовности дневных данных с часовым поясом, например <code>2025-03-31T23:15:00+03:00</code>. Если поле пустое, данные считаются доступными в 23:00 МСК в день продажи.</li>
       <li>Для прогноза бустинга по товару нужны 28 известных дней подряд до даты закрытия включительно. Для обучения модели нужны не менее 80 строк с полной историей по всем товарам. За расчёт принимается до 15 000 известных строк по 100 товарам.</li>
+      <li><code>stockout_hours</code> — необязательное число часовых интервалов с отсутствием товара с 06:00 по 21:59 (целое от 0 до 16). Ноль означает, что отсутствия не было. Неизвестное значение оставьте пустым. Для режима с наличием нужны эти данные за те же 28 дней.</li>
       <li>Для заказа FIFO на строке даты закрытия укажите срок годности <code>shelf_life_days</code> (1 или 2 дня), долю продаж до 11:00 <code>morning_share</code> (от 0 до 1), пригодные партии на закрытии <code>stock_lots</code> (до 100 партий, например, <code>[{"quantity":2,"expires_on":"2025-04-01"}]</code>), уже заказанные поставки <code>incoming_d1_qty</code> и <code>incoming_d2_qty</code> в целых штуках. При отсутствии партий укажите <code>[]</code>, при отсутствии поставки — 0. Пропущенное значение оставляет заказ пустым. Прогноз продаж рассчитывается отдельно.</li>
       <li>Для Min–Max заполните на строке даты закрытия D <code>projected_usable_qty, min_qty, max_qty</code>. Первый показатель — ожидаемые пригодные штуки на D+2 в 11:00, после утренних продаж и до новой поставки. Границы запаса задаёте вы. Если запас ниже минимума, заказ пополняет его до максимума с округлением вверх. Иначе заказ равен нулю. При пропуске любого из трёх значений заказ остаётся пустым.</li>
     </ul>
@@ -87,6 +90,7 @@
     <h3 id="ss-title"></h3>
     <p class="muted" id="ss-summary" aria-live="polite"></p>
     <div class="ss-boost">
+      <label class="ss-availability" id="ss-availability-control" hidden><input type="checkbox" id="ss-use-availability"> Учесть историю наличия</label>
       <div class="ss-actions">
         <button class="ss-primary" type="button" id="ss-boost-run">Рассчитать бустинг и заказ</button>
         <button class="low-link" type="button" id="ss-review-order" aria-expanded="false" aria-controls="ss-order-review" hidden>Проверить заказ</button>
@@ -188,6 +192,8 @@
   const CLOSING_TIME = 'T23:00:00+03:00';
   const RECEIPT_TIME = 'T11:00:00+03:00';
   const DAYS_BEFORE_TARGET = [28, 21, 14, 7];
+  const BOOST_HISTORY_DAYS = 28;
+  const BOOST_MIN_TRAINING = 80;
 
   function parseQty(value, whole = true) {
     const text = value.trim();
@@ -293,6 +299,7 @@
     const s = findColumn('sku (артикул)', ['sku', 'артикул', 'кодтовара', 'товар', 'кодноменклатуры']);
     const q = findColumn('quantity (продано)', ['quantity', 'qty', 'sold', 'soldqty', 'sales', 'salesqty', 'продано', 'количество', 'проданошт', 'продажишт', 'количествошт']);
     const published = findColumn('available_at', ['availableat', 'времяготовности'], true);
+    const stockout = findColumn('stockout_hours', ['stockouthours', 'часыотсутствия'], true);
     const stock = findColumn('projected_usable_qty', ['projectedusableqty', 'прогнозпригодногоостатка'], true);
     const min = findColumn('min_qty', ['minqty', 'минимумшт'], true);
     const max = findColumn('max_qty', ['maxqty', 'максимумшт'], true);
@@ -304,7 +311,7 @@
       field, findColumn(field, [alias], true)
     ]));
     const bySku = new Map();
-    let first = '', last = '';
+    let first = '', last = '', firstAvailabilityAt = Infinity;
     for (const row of rows) {
       const error = message => { throw new Error('Строка ' + row.line + ': ' + message + '.'); };
       if (row.values.length !== headers.length) error('число полей отличается от заголовка');
@@ -315,6 +322,12 @@
       const availableAt = availability(row.values[published]?.trim(), date);
       if (availableAt === null) error('укажите available_at в формате ISO 8601 с часовым поясом');
       if (availableAt < closingTime(date)) error('available_at раньше закрытия этого дня в 23:00 МСК');
+      const stockoutText = row.values[stockout]?.trim();
+      const stockoutHours = stockoutText ? parseQty(stockoutText) : null;
+      if (stockoutText && (stockoutHours === null || stockoutHours > 16)) {
+        error('поле stockout_hours должно содержать целое число от 0 до 16');
+      }
+      if (stockoutHours !== null) firstAvailabilityAt = Math.min(firstAvailabilityAt, availableAt);
       const limits = [
         [stock, 'projected_usable_qty', false],
         [min, 'min_qty', true],
@@ -332,11 +345,11 @@
       const history = bySku.get(sku);
       if (history.has(date)) error('повтор товара на эту дату. Укажите одну дневную сумму');
       const inventory = parseInventory(row.values, inventoryColumns, date, error);
-      history.set(date, {qty, availableAt, usable, minimum, maximum, inventory});
+      history.set(date, {qty, availableAt, stockoutHours, usable, minimum, maximum, inventory});
       if (!first || date < first) first = date;
       if (!last || date > last) last = date;
     }
-    return {bySku, first, last};
+    return {bySku, first, last, firstAvailabilityAt};
   }
 
   function backtest(sales, cutoff) {
@@ -367,7 +380,7 @@
 
   const BOOST_METHODS = {
     boosting_calendar: 'с календарём',
-    boosting_events: 'с календарём и событиями'
+    boosting_calendar_availability: 'с календарём и историей наличия'
   };
   const BOOST_STATUS = {
     insufficient_history: 'Мало истории',
@@ -384,17 +397,45 @@
     unavailable: 'Сервер не вернул расчёт FIFO'
   };
 
-  function boostInput(sales, cutoff) {
+  function hasAvailabilityWindow(history, cutoff) {
+    const close = closingTime(cutoff);
+    for (let offset = 0, date = cutoff; offset < BOOST_HISTORY_DAYS; offset++, date = day(date, -1)) {
+      const record = history.get(date);
+      if (!record || record.stockoutHours === null || record.availableAt > close) return false;
+    }
+    return true;
+  }
+
+  function enoughAvailabilityHistory(sales, cutoff) {
+    if (![...sales.bySku.values()].some(history => hasAvailabilityWindow(history, cutoff))) return false;
+    const close = closingTime(cutoff);
+    let training = 0;
+    for (const history of sales.bySku.values()) {
+      for (const [target, record] of history) {
+        if (target > cutoff || record.availableAt > close || !hasAvailabilityWindow(history, day(target, -2))) continue;
+        training++;
+        if (training >= BOOST_MIN_TRAINING) return true;
+      }
+    }
+    return false;
+  }
+
+  function boostInput(sales, cutoff, useAvailability) {
     const rows = [], inventory = [], close = closingTime(cutoff);
     for (const [sku, history] of sales.bySku) {
       for (const [date, record] of history) {
         if (date > cutoff || record.availableAt > close) continue;
-        rows.push({date, sku, quantity: record.qty, available_at: new Date(record.availableAt).toISOString()});
+        const row = {date, sku, quantity: record.qty, available_at: new Date(record.availableAt).toISOString()};
+        if (useAvailability && record.stockoutHours !== null) row.stockout_hours = record.stockoutHours;
+        rows.push(row);
       }
       const snapshot = history.get(cutoff);
       if (snapshot?.inventory && snapshot.availableAt <= close) inventory.push({sku, ...snapshot.inventory});
     }
-    return inventory.length ? {cutoff, rows, inventory} : {cutoff, rows};
+    const payload = {cutoff, rows};
+    if (useAvailability) payload.use_availability = true;
+    if (inventory.length) payload.inventory = inventory;
+    return payload;
   }
 
   function validFifoOrder(order, forecastStatus) {
@@ -415,9 +456,9 @@
     }
   }
 
-  function boostResult(data, cutoff, skus) {
+  function boostResult(data, cutoff, skus, method) {
     const error = 'Сервер вернул неполный или некорректный результат.';
-    if (!data || !Object.hasOwn(BOOST_METHODS, data.method) || data.model !== 'HistGradientBoostingRegressor' ||
+    if (!data || data.method !== method || data.model !== 'HistGradientBoostingRegressor' ||
         data.cutoff !== cutoff || data.target !== day(cutoff, 2) ||
         !Number.isSafeInteger(data.training_rows) || data.training_rows < 0 ||
         !Array.isArray(data.predictions) || data.predictions.length !== skus.size) {
@@ -453,7 +494,7 @@
       timeZone: 'Europe/Moscow', dateStyle: 'short', timeStyle: 'short'
     });
     let sales = null, source = '', sequence = 0, shown = [], evaluation = null;
-    let displayedCutoff = '', request = null, boost = {state: 'idle'};
+    let displayedCutoff = '', request = null, boost = {state: 'idle'}, availabilityPreference = null;
     const orderDrafts = new Map();
     const skuCompare = new Intl.Collator('ru', {numeric: true});
 
@@ -656,7 +697,9 @@
           number.format(result.trainingRows) + ' · Прогноз есть для ' + ready + ' из ' + result.predictions.size +
           ' товаров. Заказ FIFO рассчитан для ' + orders + ' из ' + result.predictions.size + '.';
       } else if (boost.state === 'loading') {
-        status.textContent = 'Модель обучается на продажах из CSV. Затем рассчитываются прогноз D+2 и заказ при наличии данных для FIFO.';
+        status.textContent = get('use-availability').checked
+          ? 'Модель обучается на продажах и истории наличия из CSV. Затем рассчитываются прогноз D+2 и заказ при наличии данных для FIFO.'
+          : 'Модель обучается на продажах из CSV. Затем рассчитываются прогноз D+2 и заказ при наличии данных для FIFO.';
       } else if (boost.state === 'error') {
         status.textContent = boost.message;
       } else {
@@ -669,6 +712,12 @@
       request = null;
       boost = {state: 'idle'};
       resetOrder();
+    }
+
+    function paintAvailability(cutoff) {
+      const hasData = !!cutoff && sales.firstAvailabilityAt <= closingTime(cutoff);
+      get('availability-control').hidden = !hasData;
+      get('use-availability').checked = hasData && (availabilityPreference ?? enoughAvailabilityHistory(sales, cutoff));
     }
 
     function paintRows() {
@@ -734,6 +783,7 @@
       displayedCutoff = cutoff;
       shown = [];
       if (!cutoff || cutoff < sales.first || cutoff > get('date').max) {
+        paintAvailability(null);
         get('rows').replaceChildren();
         get('title').textContent = 'Выберите дату закрытия';
         get('summary').textContent = 'Доступный период: ' + display(sales.first) + ' — ' + display(get('date').max) + '.';
@@ -742,6 +792,7 @@
         paintBacktest(null);
         return;
       }
+      paintAvailability(cutoff);
       const close = closingTime(cutoff);
       const target = day(cutoff, 2), dates = priorWeekdays(target);
       for (const [sku, history] of sales.bySku) {
@@ -771,7 +822,9 @@
       const cutoff = displayedCutoff;
       if (get('date').value !== cutoff) return;
       resetOrder();
-      const payload = boostInput(sales, cutoff);
+      const useAvailability = get('use-availability').checked;
+      const method = useAvailability ? 'boosting_calendar_availability' : 'boosting_calendar';
+      const payload = boostInput(sales, cutoff, useAvailability);
       const skus = new Set(shown.map(row => row.sku));
       const body = JSON.stringify(payload);
       if (payload.rows.length > 15000 || skus.size > 100 || new TextEncoder().encode(body).length > 2 * 1024 * 1024) {
@@ -796,7 +849,7 @@
           throw new Error(typeof data?.error === 'string' ? data.error : 'Сервер расчёта недоступен. Повторите попытку.');
         }
         if (request === controller && get('date').value === cutoff) {
-          boost = {state: 'success', result: boostResult(data, cutoff, skus)};
+          boost = {state: 'success', result: boostResult(data, cutoff, skus, method)};
         }
       } catch (error) {
         if (request !== controller || get('date').value !== cutoff) return;
@@ -819,6 +872,7 @@
     function apply(raw, name) {
       const validated = readSales(raw);
       cancelBoost();
+      availabilityPreference = null;
       sales = validated;
       source = name;
       const date = get('date');
@@ -836,11 +890,26 @@
     const csv = rows => rows.map(row => row.map(quote).join(';')).join('\r\n') + '\r\n';
     get('open').onclick = () => get('file').click();
     get('example').onclick = () => { sequence++; apply(example, 'Учебный пример · вымышленные продажи'); };
+    const external = JSON.parse(document.getElementById('external-study-json').textContent);
+    document.getElementById('external-run').onclick = () => {
+      document.getElementById('forecast-tab').click();
+      sequence++;
+      apply(external.sales, 'FreshRetailNet · продажи в условных штуках · учебный склад');
+      get('boost-run').focus();
+    };
+    document.getElementById('external-sales').onclick = () => download(external.sales, 'freshretail-demo-sales.csv');
+    document.getElementById('external-actuals').onclick = () => download(external.actuals, 'freshretail-demo-actuals.csv');
     get('template').onclick = () => download(example, 'sales-forecast-example.csv');
     const changeCutoff = () => { if (displayedCutoff !== get('date').value) forecast(); };
     get('date').oninput = changeCutoff;
     get('date').onchange = changeCutoff;
     get('sort').onchange = () => { if (shown.length) paintRows(); };
+    get('use-availability').onchange = event => {
+      availabilityPreference = event.target.checked;
+      cancelBoost();
+      paintBoost();
+      paintRows();
+    };
     get('boost-run').onclick = runBoost;
     get('review-order').onclick = () => {
       if (!boost.result) return;

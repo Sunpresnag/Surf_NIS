@@ -1,0 +1,60 @@
+{
+  "input_sha256": "1c5477ed48cd6c5e8f5e53d57f0054940eccbe990420687efcedc8016d26e3fe",
+  "train_start": "2024-03-28",
+  "train_label_cutoff": "2024-06-10",
+  "test_days": 21,
+  "test_start": "2024-06-12",
+  "test_end": "2024-07-02",
+  "source_splits": {
+    "eval": {
+      "first": "2024-06-26",
+      "last": "2024-07-02"
+    },
+    "train": {
+      "first": "2024-03-28",
+      "last": "2024-06-25"
+    }
+  },
+  "skus": [
+    "S0-P411",
+    "S0-P38",
+    "S0-P379",
+    "S0-P633",
+    "S0-P686",
+    "S0-P72",
+    "S0-P548",
+    "S0-P638",
+    "S0-P600",
+    "S0-P699",
+    "S0-P496",
+    "S0-P644",
+    "S0-P740",
+    "S0-P631",
+    "S0-P834",
+    "S0-P296",
+    "S0-P310",
+    "S0-P596",
+    "S0-P580",
+    "S0-P4"
+  ],
+  "hgb_training_rows": 920,
+  "surf_scale_start": "2024-01-01",
+  "surf_scale_end": "2024-06-10",
+  "units": "synthetic integer pieces scaled by rank to pre-cutoff 2024 Surf daily-sales means; not real items",
+  "imputed_additional_qty": 97,
+  "test_observed_stockout_hours": 2606,
+  "stress_seed": 20261205,
+  "stress_opportunities": {
+    "delay_1d": 51,
+    "full": 316,
+    "fill_70pct": 40,
+    "delay_2d": 13
+  },
+  "verified_balances": [
+    "on_hand",
+    "demand",
+    "ordered_and_in_transit",
+    "receipts_due"
+  ],
+  "raw_operations": "Hourly sales and stockout are from source; opportunities, shelf lives, orders, stock, receipts, and waste are simulated."
+}

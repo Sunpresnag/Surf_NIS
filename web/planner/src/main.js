@@ -52,7 +52,10 @@
  function setAddress(){
   const state=new URLSearchParams({date:day.target_date,sku:selected,view:section,filter});
   if(expanded)state.set('open','1');
-  if(section==='results')state.set('method',id('srf-method').value);
+  if(section==='results'){
+   if(id('external-study').hidden)state.set('method',id('srf-method').value);
+   else state.set('study','external');
+  }
   try{history.replaceState(null,'','#'+state.toString())}catch{}
  }
  function feedback(text='',bad=false){feed.textContent=text;feed.classList.toggle('error',bad)}
@@ -285,6 +288,16 @@
   if(event.key==='Escape'&&!timingNote.hidden){event.preventDefault();dismissTiming()}
  });
  for(const view of views)id(view+'-tab').onclick=()=>switchSection(view);
+ function selectStudy(external){
+  id('external-study').hidden=!external;
+  id('surf-study').hidden=external;
+  id('study-surf').setAttribute('aria-pressed',String(!external));
+  id('study-external').setAttribute('aria-pressed',String(external));
+  setAddress();
+ }
+ id('study-surf').onclick=()=>selectStudy(false);
+ id('study-external').onclick=()=>selectStudy(true);
+ selectStudy(pars.get('study')==='external');
  id('srf-method').addEventListener('change',setAddress);
  id('plan-tab').parentElement.addEventListener('keydown',event=>{
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;

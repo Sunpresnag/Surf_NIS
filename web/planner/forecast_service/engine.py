@@ -19,12 +19,14 @@ sys.path[:0] = [str(ROOT / "outputs" / module) for module in (
 from recommend_order import DAY, ProjectedLot, recommend
 from run_forecast import BOOSTING, EVENTS, HISTORY, LAGS, design_matrix
 
+import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from threadpoolctl import threadpool_limits
 
 
 METHOD = "boosting_calendar"
+AVAILABILITY_METHOD = "boosting_calendar_availability"
 MODEL = "HistGradientBoostingRegressor"
 MAX_BODY = 2 * 1024 * 1024
 MAX_ROWS = 15_000
@@ -34,6 +36,8 @@ MAX_STOCK_LOTS = 100
 MAX_QUANTITY = 9_007_199_254_740_991
 MIN_TRAINING = 2 * BOOSTING["min_samples_leaf"]
 HISTORY_DAYS = 28
+AVAILABILITY_HOURS = 16
+AVAILABILITY_FEATURES = ("stockout_share_d", "stockout_share_mean_7", "stockout_share_mean_28")
 LEAD = 2 * DAY
 MOSCOW = ZoneInfo("Europe/Moscow")
 ISO_DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
@@ -50,6 +54,7 @@ class InputError(ValueError):
 class Sale:
     quantity: int
     available_at: datetime
+    stockout_hours: int | None = None
 
 
 @dataclass(frozen=True)
@@ -103,9 +108,18 @@ def parse_quantity(value, field):
     return int(value)
 
 
+def parse_stockout_hours(value):
+    if value is not None and (type(value) is not int or not 0 <= value <= AVAILABILITY_HOURS):
+        raise InputError(f"В stockout_hours укажите целое число от 0 до {AVAILABILITY_HOURS}, null или пропустите поле.")
+    return value
+
+
 def parse_upload(payload):
     if not isinstance(payload, dict) or not isinstance(payload.get("rows"), list):
         raise InputError("Передайте дату отсечения cutoff и массив строк rows.")
+    use_availability = payload.get("use_availability", False)
+    if type(use_availability) is not bool:
+        raise InputError("Поле use_availability должно быть true или false.")
     cutoff = parse_date(payload.get("cutoff"))
     rows = payload["rows"]
     if len(rows) > MAX_ROWS:
@@ -119,11 +133,12 @@ def parse_upload(payload):
         sku = parse_sku(row.get("sku"))
         quantity = parse_quantity(row.get("quantity"), "quantity")
         available_at = parse_availability(row.get("available_at"), day)
+        stockout_hours = parse_stockout_hours(row.get("stockout_hours")) if use_availability else None
         if day > cutoff or available_at > cutoff_at:
             continue
         if day in known[sku]:
             raise InputError("В данных есть несколько строк с одним артикулом и датой продаж.")
-        known[sku][day] = Sale(quantity, available_at)
+        known[sku][day] = Sale(quantity, available_at, stockout_hours)
     if len(known) > MAX_PRODUCTS:
         raise InputError(f"В расчёте может быть не более {MAX_PRODUCTS} артикулов.")
     return cutoff, known
@@ -191,17 +206,29 @@ def recommend_order(cutoff, sales, forecast_quantity, inventory):
                         result.unmet_following_morning, result.unmet_target_morning)
 
 
-def features(sku, sales, as_of, target):
+def stockout_features(shares):
+    """Summarize 28 known daily shares, starting with the order date."""
+    if len(shares) != HISTORY_DAYS:
+        raise ValueError(f"Expected {HISTORY_DAYS} consecutive availability shares")
+    values = (shares[0], sum(shares[:7]) / 7, sum(shares) / HISTORY_DAYS)
+    return dict(zip(AVAILABILITY_FEATURES, values, strict=True))
+
+
+def features(sku, sales, as_of, target, *, use_availability=False):
     as_of_at = close(as_of)
-    history = []
+    history, shares = [], []
     for offset in range(HISTORY_DAYS):
         record = sales.get(as_of - timedelta(days=offset))
         if record is None or record.available_at > as_of_at:
             return None
         history.append(record.quantity)
+        if use_availability:
+            if record.stockout_hours is None:
+                return None
+            shares.append(record.stockout_hours / AVAILABILITY_HOURS)
     weekday = target.weekday()
     sales_features = [history[lag] for lag in LAGS] + [sum(history[:7]) / 7, sum(history) / HISTORY_DAYS]
-    return {
+    row = {
         "target_date": target,
         "sku_id": sku,
         "target_weekday": weekday,
@@ -211,10 +238,14 @@ def features(sku, sales, as_of, target):
         **dict(zip(HISTORY, sales_features, strict=True)),
         **dict.fromkeys(EVENTS, 0),
     }
+    if use_availability:
+        row.update(stockout_features(shares))
+    return row
 
 
 def forecast(payload):
     cutoff, known = parse_upload(payload)
+    use_availability = payload.get("use_availability", False)
     inventory = parse_inventory(payload["inventory"], cutoff, known) if "inventory" in payload else None
     target = cutoff + LEAD
     training = []
@@ -223,10 +254,10 @@ def forecast(payload):
     for sku in sorted(known):
         sales = known[sku]
         for day in sorted(sales):
-            row = features(sku, sales, day - LEAD, day)
+            row = features(sku, sales, day - LEAD, day, use_availability=use_availability)
             if row is not None:
                 training.append({**row, "quantity": sales[day].quantity})
-        row = features(sku, sales, cutoff, target)
+        row = features(sku, sales, cutoff, target, use_availability=use_availability)
         predictions[sku] = {"sku": sku, "forecast": None,
                             "status": "insufficient_history" if row is None else "insufficient_training"}
         if row is not None:
@@ -235,9 +266,12 @@ def forecast(payload):
     if candidates and len(training) >= MIN_TRAINING:
         training.sort(key=lambda row: (row["target_date"], row["sku_id"]))
         n_train = len(training)
-        matrix, _, columns = design_matrix(pd.DataFrame([*training, *candidates]))
+        frame = pd.DataFrame([*training, *candidates])
+        matrix, _, columns = design_matrix(frame)
         # The shared encoder expects the research holiday field. No such input is supplied here.
         matrix = matrix[:, [name != "target_is_holiday" for name in columns]]
+        if use_availability:
+            matrix = np.column_stack([matrix, frame[list(AVAILABILITY_FEATURES)].to_numpy(dtype=float)])
         labels = [row["quantity"] for row in training]
         with threadpool_limits(limits=1):
             model = HistGradientBoostingRegressor(**BOOSTING).fit(matrix[:n_train], labels)
@@ -250,7 +284,8 @@ def forecast(payload):
     if inventory is not None:
         for sku, prediction in predictions.items():
             prediction["order"] = recommend_order(cutoff, known[sku], prediction["forecast"], inventory.get(sku))
-    return {"method": METHOD, "model": MODEL, "cutoff": cutoff.isoformat(), "target": target.isoformat(),
+    method = AVAILABILITY_METHOD if use_availability else METHOD
+    return {"method": method, "model": MODEL, "cutoff": cutoff.isoformat(), "target": target.isoformat(),
             "training_rows": len(training), "predictions": list(predictions.values())}
 
 
