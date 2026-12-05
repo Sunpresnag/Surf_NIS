@@ -1,0 +1,194 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_01-AS-IS" targetNamespace="https://example.org/nis/surf/01-AS-IS" exporter="Surf Coffee Seasons · НИС" exporterVersion="1">
+  <bpmn:message id="OrderMessage" name="Заказ через портал" />
+  <bpmn:message id="DeliveryMessage" name="Уведомление или предъявление поставки" />
+  <bpmn:process id="Process_01-AS-IS" name="Как управляющий заказывает готовую еду" isExecutable="false">
+    <bpmn:documentation>Текущий процесс одной кофейни по описанию интервью. Один экземпляр процесса соответствует одному циклу закупки. Основание: рабочий отчёт НИС, § 2.1.2, шаги A1–A8. Время подбора и ввода со слов участника интервью — 10–15 минут.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_01-AS-IS">
+      <bpmn:lane id="Manager" name="Управляющий">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Day</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Compare</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Choose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Enter</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Next</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Staff" name="Сотрудник кофейни">
+        <bpmn:flowNodeRef>Wait</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Receive</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Sell</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Очередной заказ">
+      <bpmn:outgoing>Flow_Start_Day</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Day" name="Учесть день поставки">
+      <bpmn:incoming>Flow_Start_Day</bpmn:incoming>
+      <bpmn:outgoing>Flow_Day_Compare</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Compare" name="Сверить остаток, продажи и заказы">
+      <bpmn:incoming>Flow_Day_Compare</bpmn:incoming>
+      <bpmn:outgoing>Flow_Compare_Choose</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Choose" name="Выбрать количество по каждой позиции">
+      <bpmn:incoming>Flow_Compare_Choose</bpmn:incoming>
+      <bpmn:outgoing>Flow_Choose_Enter</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Enter" name="Внести заказ в электронный портал">
+      <bpmn:documentation>Формальное принятие заказа порталом и порядок подтверждения поставщиком требуют сверки.</bpmn:documentation>
+      <bpmn:incoming>Flow_Choose_Enter</bpmn:incoming>
+      <bpmn:outgoing>Flow_Enter_Wait</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="Wait" name="Поставка прибыла">
+      <bpmn:incoming>Flow_Enter_Wait</bpmn:incoming>
+      <bpmn:outgoing>Flow_Wait_Receive</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MDef_Wait" messageRef="DeliveryMessage" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Receive" name="Принять товар">
+      <bpmn:incoming>Flow_Wait_Receive</bpmn:incoming>
+      <bpmn:outgoing>Flow_Receive_Sell</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Sell" name="Продать товар, учесть остатки и списания">
+      <bpmn:incoming>Flow_Receive_Sell</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sell_Next</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Next" name="Учесть продажи в следующем заказе">
+      <bpmn:incoming>Flow_Sell_Next</bpmn:incoming>
+      <bpmn:outgoing>Flow_Next_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End" name="Цикл завершён">
+      <bpmn:incoming>Flow_Next_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Start_Day" sourceRef="Start" targetRef="Day" />
+    <bpmn:sequenceFlow id="Flow_Day_Compare" sourceRef="Day" targetRef="Compare" />
+    <bpmn:sequenceFlow id="Flow_Compare_Choose" sourceRef="Compare" targetRef="Choose" />
+    <bpmn:sequenceFlow id="Flow_Choose_Enter" sourceRef="Choose" targetRef="Enter" />
+    <bpmn:sequenceFlow id="Flow_Enter_Wait" sourceRef="Enter" targetRef="Wait" />
+    <bpmn:sequenceFlow id="Flow_Wait_Receive" sourceRef="Wait" targetRef="Receive" />
+    <bpmn:sequenceFlow id="Flow_Receive_Sell" sourceRef="Receive" targetRef="Sell" />
+    <bpmn:sequenceFlow id="Flow_Sell_Next" sourceRef="Sell" targetRef="Next" />
+    <bpmn:sequenceFlow id="Flow_Next_End" sourceRef="Next" targetRef="End" />
+    <bpmn:textAnnotation id="NoteAS">
+      <bpmn:text>Доставка, приёмка и учёт требуют сверки с кофейней.
+Роли сотрудников и точный порядок этих шагов уточняются.</bpmn:text>
+    </bpmn:textAnnotation>
+  </bpmn:process>
+  <bpmn:collaboration id="Collab_01-AS-IS">
+    <bpmn:participant id="Shop" name="Кофейня" processRef="Process_01-AS-IS" />
+    <bpmn:participant id="Supplier" name="Поставщик · порядок подтверждения и доставки требует сверки" />
+    <bpmn:messageFlow id="MessageFlow_Enter_Supplier" name="Заказ" sourceRef="Enter" targetRef="Supplier" messageRef="OrderMessage" />
+    <bpmn:messageFlow id="MessageFlow_Supplier_Wait" name="Поставка" sourceRef="Supplier" targetRef="Wait" messageRef="DeliveryMessage" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram_01-AS-IS">
+    <bpmndi:BPMNPlane id="Plane_01-AS-IS" bpmnElement="Collab_01-AS-IS">
+      <bpmndi:BPMNShape id="Shop_di" bpmnElement="Shop" isHorizontal="true">
+        <dc:Bounds x="28" y="95" width="1184" height="374" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Supplier_di" bpmnElement="Supplier" isHorizontal="true">
+        <dc:Bounds x="420" y="512" width="726" height="45" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Manager_di" bpmnElement="Manager" isHorizontal="true">
+        <dc:Bounds x="55" y="95" width="1157" height="232" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Staff_di" bpmnElement="Staff" isHorizontal="true">
+        <dc:Bounds x="55" y="327" width="1157" height="142" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="108" y="139" width="32" height="32" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="92" y="181" width="70" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Day_di" bpmnElement="Day">
+        <dc:Bounds x="190" y="123" width="137" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Compare_di" bpmnElement="Compare">
+        <dc:Bounds x="385" y="123" width="174" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Choose_di" bpmnElement="Choose">
+        <dc:Bounds x="615" y="123" width="181" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Enter_di" bpmnElement="Enter">
+        <dc:Bounds x="858" y="123" width="202" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wait_di" bpmnElement="Wait">
+        <dc:Bounds x="944" y="375" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="857" y="423" width="145" height="22" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Receive_di" bpmnElement="Receive">
+        <dc:Bounds x="672" y="364" width="157" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sell_di" bpmnElement="Sell">
+        <dc:Bounds x="400" y="364" width="190" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Next_di" bpmnElement="Next">
+        <dc:Bounds x="229" y="238" width="172" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <dc:Bounds x="127" y="254" width="32" height="32" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="91" y="296" width="105" height="19" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NoteAS_di" bpmnElement="NoteAS">
+        <dc:Bounds x="458" y="246" width="474" height="52" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Day_di" bpmnElement="Flow_Start_Day">
+        <di:waypoint x="140" y="155" />
+        <di:waypoint x="190" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Day_Compare_di" bpmnElement="Flow_Day_Compare">
+        <di:waypoint x="327" y="155" />
+        <di:waypoint x="385" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Compare_Choose_di" bpmnElement="Flow_Compare_Choose">
+        <di:waypoint x="559" y="155" />
+        <di:waypoint x="615" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Choose_Enter_di" bpmnElement="Flow_Choose_Enter">
+        <di:waypoint x="796" y="155" />
+        <di:waypoint x="858" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Enter_Wait_di" bpmnElement="Flow_Enter_Wait">
+        <di:waypoint x="962" y="187" />
+        <di:waypoint x="962" y="375" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Wait_Receive_di" bpmnElement="Flow_Wait_Receive">
+        <di:waypoint x="944" y="393" />
+        <di:waypoint x="829" y="393" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Receive_Sell_di" bpmnElement="Flow_Receive_Sell">
+        <di:waypoint x="672" y="393" />
+        <di:waypoint x="590" y="393" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sell_Next_di" bpmnElement="Flow_Sell_Next">
+        <di:waypoint x="400" y="393" />
+        <di:waypoint x="315" y="393" />
+        <di:waypoint x="315" y="302" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Next_End_di" bpmnElement="Flow_Next_End">
+        <di:waypoint x="229" y="270" />
+        <di:waypoint x="159" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Enter_Supplier_di" bpmnElement="MessageFlow_Enter_Supplier">
+        <di:waypoint x="1060" y="155" />
+        <di:waypoint x="1120" y="155" />
+        <di:waypoint x="1120" y="512" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1127" y="231" width="58" height="22" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Supplier_Wait_di" bpmnElement="MessageFlow_Supplier_Wait">
+        <di:waypoint x="1027" y="512" />
+        <di:waypoint x="1027" y="393" />
+        <di:waypoint x="980" y="393" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1034" y="444" width="75" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

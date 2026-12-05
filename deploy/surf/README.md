@@ -17,6 +17,18 @@ python3 "$DEPLOY_TOOL" dry-run --page web/planner/index.html --sha256 "$RELEASE_
 python3 "$DEPLOY_TOOL" apply   --page web/planner/index.html --sha256 "$RELEASE_SHA"
 ```
 
+Для воспроизведения проверенной сборки из коммита `597b8be8b516aeb3b2b6490f049d0abbaa752447` откройте на сервере корень копии этого релиза и выполните:
+
+```sh
+(
+  set -eu
+  deploy_tool=deploy/surf/static-host.py
+  release_sha=416a41a297e9ccfd5dc5626f72ac2209c67cc092a1eb2f3955b8470ab2291705
+  python3 "$deploy_tool" dry-run --sha256 "$release_sha"
+  python3 "$deploy_tool" apply --sha256 "$release_sha"
+)
+```
+
 Dry-run сверяет SHA страницы, файлы и mounts, проверяет существующие виртуальные хосты, валидирует полный конфиг Caddy в текущем контейнере. Файлы страницы, конфигурация на диске и активная конфигурация сохраняются как есть. Применение работает под общей для этого скрипта блокировкой.
 
 При первом применении добавляется один помеченный блок с точным именем `surf.rdan.cc` и корнем `/srv/surf`. Caddyfile записывается **с сохранением inode**, поскольку существующий Caddy может иметь bind mount именно на файл. Проверка сверяет байты файла из контейнера перед reload. При последующей публикации меняется только HTML через временный файл рядом с целевым, `fsync` и атомарный `replace`. Перезагрузка Caddy для обычного обновления контента не требуется.

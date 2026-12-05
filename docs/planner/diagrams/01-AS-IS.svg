@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="625" viewBox="0 0 1240 625" font-family="Arial, DejaVu Sans, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Как управляющий заказывает готовую еду</title>
+  <desc id="desc">Текущий процесс одной кофейни по описанию интервью. Один экземпляр процесса соответствует одному циклу закупки.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#484e74" stroke="#484e74" stroke-width="1.2" />
+    </marker>
+    <marker id="msgarr" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#fff" stroke="#946544" stroke-width="1.2" />
+    </marker>
+    <marker id="circle" viewBox="0 0 12 12" refX="5" refY="6" markerWidth="6" markerHeight="6" orient="auto">
+      <circle cx="5" cy="6" r="3.8" fill="#fff" stroke="#946544" stroke-width="1.3" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="625" fill="#fff" />
+  <text x="27" y="42" text-anchor="start" fill="#282b60" font-size="29" font-weight="650">
+    <tspan x="27" dy="0">Как управляющий заказывает готовую еду</tspan>
+  </text>
+  <text x="28" y="69" text-anchor="start" fill="#525671" font-size="15" font-weight="450">
+    <tspan x="28" dy="0">Текущий процесс одной кофейни по описанию интервью. Один экземпляр процесса соответствует одному циклу закупки.</tspan>
+  </text>
+  <rect x="28" y="95" width="1184" height="374" fill="#fff" stroke="#707497" stroke-width="1.4" />
+  <rect x="28" y="95" width="27" height="374" fill="#e9e9f1" />
+  <text x="0" y="0" text-anchor="middle" fill="#282b60" font-size="14" font-weight="620" transform="translate(46 282.0) rotate(-90)">
+    <tspan x="0" dy="0">Кофейня</tspan>
+  </text>
+  <rect x="420" y="512" width="726" height="45" fill="#faf9f5" stroke="#707497" stroke-width="1.4" />
+  <text x="783.0" y="539.94" text-anchor="middle" fill="#282b60" font-size="17" font-weight="620">
+    <tspan x="783.0" dy="0">Поставщик · порядок подтверждения и доставки требует сверки</tspan>
+  </text>
+  <rect x="55" y="95" width="1157" height="232" fill="none" stroke="#a6a8bb" />
+  <rect x="55" y="95" width="28" height="232" fill="#f0f1f5" />
+  <text x="0" y="0" text-anchor="middle" fill="#282b60" font-size="14" font-weight="580" transform="translate(74 211.0) rotate(-90)">
+    <tspan x="0" dy="0">Управляющий</tspan>
+  </text>
+  <rect x="55" y="327" width="1157" height="142" fill="none" stroke="#a6a8bb" />
+  <rect x="55" y="327" width="28" height="142" fill="#f0f1f5" />
+  <text x="0" y="0" text-anchor="middle" fill="#282b60" font-size="14" font-weight="580" transform="translate(74 398.0) rotate(-90)">
+    <tspan x="0" dy="0">Сотрудник кофейни</tspan>
+  </text>
+  <polyline points="140,155 190,155" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="327,155 385,155" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="559,155 615,155" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="796,155 858,155" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="962,187 962,375" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="944,393 829,393" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="672,393 590,393" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="400,393 315,393 315,302" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="229,270 159,270" fill="none" stroke="#484e74" stroke-width="1.9" marker-end="url(#arrow)" />
+  <polyline points="1060,155 1120,155 1120,512" fill="none" stroke="#946544" stroke-width="1.9" marker-end="url(#msgarr)" stroke-dasharray="6 4" marker-start="url(#circle)" />
+  <rect x="1127" y="231" width="58" height="22" fill="#fff" rx="4" />
+  <text x="1156.0" y="246.16" text-anchor="middle" fill="#755338" font-size="13" font-weight="450">
+    <tspan x="1156.0" dy="0">Заказ</tspan>
+  </text>
+  <polyline points="1027,512 1027,393 980,393" fill="none" stroke="#946544" stroke-width="1.9" marker-end="url(#msgarr)" stroke-dasharray="6 4" marker-start="url(#circle)" />
+  <rect x="1034" y="444" width="75" height="18" fill="#fff" rx="4" />
+  <text x="1071.5" y="457.16" text-anchor="middle" fill="#755338" font-size="13" font-weight="450">
+    <tspan x="1071.5" dy="0">Поставка</tspan>
+  </text>
+  <circle cx="124.0" cy="155.0" r="14.4" stroke="#42496d" stroke-width="1.7" fill="#fff" />
+  <text x="127.0" y="197.94" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
+    <tspan x="127.0" dy="0">Очередной</tspan>
+    <tspan x="127.0" dy="17.08">заказ</tspan>
+  </text>
+  <rect x="190" y="123" width="137" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="258.5" y="150.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="258.5" dy="0">Учесть день</tspan>
+    <tspan x="258.5" dy="18.3">поставки</tspan>
+  </text>
+  <rect x="385" y="123" width="174" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="472.0" y="150.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="472.0" dy="0">Сверить остаток,</tspan>
+    <tspan x="472.0" dy="18.3">продажи и заказы</tspan>
+  </text>
+  <rect x="615" y="123" width="181" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="705.5" y="150.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="705.5" dy="0">Выбрать количество</tspan>
+    <tspan x="705.5" dy="18.3">по каждой позиции</tspan>
+  </text>
+  <rect x="858" y="123" width="202" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="959.0" y="150.65" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="959.0" dy="0">Внести заказ</tspan>
+    <tspan x="959.0" dy="18.3">в электронный портал</tspan>
+  </text>
+  <circle cx="962.0" cy="393.0" r="16.4" stroke="#42496d" stroke-width="1.7" fill="#fff" />
+  <circle cx="962.0" cy="393.0" r="13.1" stroke="#42496d" fill="none" stroke-width="1.3" />
+  <rect x="955.0" y="388.0" width="14" height="10" stroke="#42496d" fill="none" />
+  <polyline points="955.0,388.0 962.0,393.0 969.0,388.0" fill="none" stroke="#42496d" />
+  <text x="929.5" y="438.48" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
+    <tspan x="929.5" dy="0">Поставка прибыла</tspan>
+  </text>
+  <rect x="672" y="364" width="157" height="60" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="750.5" y="398.8" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="750.5" dy="0">Принять товар</tspan>
+  </text>
+  <rect x="400" y="364" width="190" height="60" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="495.0" y="389.65000000000003" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="495.0" dy="0">Продать товар, учесть</tspan>
+    <tspan x="495.0" dy="18.3">остатки и списания</tspan>
+  </text>
+  <rect x="229" y="238" width="172" height="64" rx="10" fill="#f7f7fb" stroke="#525a7d" stroke-width="1.7" />
+  <text x="315.0" y="265.65000000000003" text-anchor="middle" fill="#282b60" font-size="15" font-weight="520">
+    <tspan x="315.0" dy="0">Учесть продажи</tspan>
+    <tspan x="315.0" dy="18.3">в следующем заказе</tspan>
+  </text>
+  <circle cx="143.0" cy="270.0" r="14.4" stroke="#42496d" stroke-width="3.5" fill="#fff" />
+  <text x="143.5" y="309.98" text-anchor="middle" fill="#282b60" font-size="14" font-weight="450">
+    <tspan x="143.5" dy="0">Цикл завершён</tspan>
+  </text>
+  <rect x="458" y="246" width="474" height="52" fill="#f5f4ed" rx="6" />
+  <polyline points="464,246 458,246 458,298 464,298" fill="none" stroke="#908465" stroke-width="1.5" />
+  <text x="468" y="263" text-anchor="start" fill="#605b4e" font-size="13" font-weight="450">
+    <tspan x="468" dy="0">Доставка, приёмка и учёт требуют сверки с кофейней.</tspan>
+    <tspan x="468" dy="15.86">Роли сотрудников и точный порядок этих шагов уточняются.</tspan>
+  </text>
+  <text x="28" y="607" text-anchor="start" fill="#61647c" font-size="13" font-weight="450">
+    <tspan x="28" dy="0">Основание: рабочий отчёт НИС, § 2.1.2, шаги A1–A8. Время подбора и ввода со слов участника интервью — 10–15 минут.</tspan>
+  </text>
+</svg>

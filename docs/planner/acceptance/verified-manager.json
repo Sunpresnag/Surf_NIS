@@ -1,0 +1,29 @@
+{
+  "M01": {
+    "forecast": 2.8251939397244787,
+    "stock": 1,
+    "incoming": 3,
+    "order": 4,
+    "receipt": "2025-01-01T11:00:00+03:00"
+  },
+  "M02": {
+    "stock": 0,
+    "order": 1
+  },
+  "M03": "Укажите причину изменения рекомендации.",
+  "M04": {
+    "sku_id": "SURF_004",
+    "recommended_order_qty": "4",
+    "quantity": "3",
+    "manager_reason": "Контрольная корректировка",
+    "receipt_at": "2025-01-01T11:00:00+03:00"
+  },
+  "M05": {
+    "status": "missing_stock_snapshot",
+    "stock": null,
+    "order": null,
+    "forecast": 2.8251939397244787,
+    "csv_rows": 0
+  },
+  "M06": "not_admitted"
+}

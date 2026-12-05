@@ -1,0 +1,131 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="865" viewBox="0 0 1220 865" font-family="Arial, DejaVu Sans, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Из чего состоит решение</title>
+  <desc id="desc">Локальная ИАС, сборка статического демонстрационного HTML и работа с собственным CSV пользователя.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#484e74" stroke="#484e74" stroke-width="1.2" />
+    </marker>
+    <marker id="msgarr" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#fff" stroke="#946544" stroke-width="1.2" />
+    </marker>
+    <marker id="circle" viewBox="0 0 12 12" refX="5" refY="6" markerWidth="6" markerHeight="6" orient="auto">
+      <circle cx="5" cy="6" r="3.8" fill="#fff" stroke="#946544" stroke-width="1.3" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1220" height="865" fill="#fff" />
+  <text x="32" y="46" text-anchor="start" fill="#282b60" font-size="32" font-weight="640">
+    <tspan x="32" dy="0">От исходных данных к решению управляющего</tspan>
+  </text>
+  <text x="33" y="75" text-anchor="start" fill="#555c78" font-size="16" font-weight="450">
+    <tspan x="33" dy="0">Одна кофейня. Ниже показаны два места выполнения расчётов и способ передачи данных между ними.</tspan>
+  </text>
+  <rect x="30" y="102" width="1160" height="270" rx="14" fill="#f2f4f2" stroke="#c9cad7" stroke-width="1.3" />
+  <text x="50" y="135" text-anchor="start" fill="#282b60" font-size="21" font-weight="630">
+    <tspan x="50" dy="0">Локальная ИАС · Python и SQLite</tspan>
+  </text>
+  <text x="50" y="159" text-anchor="start" fill="#555c78" font-size="14" font-weight="450">
+    <tspan x="50" dy="0">Первичный расчёт работает с версией выпуска и снимком данных на закрытие выбранного дня D.</tspan>
+  </text>
+  <rect x="52" y="204" width="205" height="127" rx="10" fill="#fff" stroke="#8f95ad" stroke-width="1.3" />
+  <text x="68" y="230" text-anchor="start" fill="#282b60" font-size="16" font-weight="620">
+    <tspan x="68" dy="0">Учебный выпуск D+2</tspan>
+  </text>
+  <text x="68" y="255" text-anchor="start" fill="#555c78" font-size="14" font-weight="450">
+    <tspan x="68" dy="0">Продажи, партии,</tspan>
+    <tspan x="68" dy="20">сроки годности, заказы</tspan>
+    <tspan x="68" dy="20">в пути и календарь.</tspan>
+  </text>
+  <rect x="296" y="204" width="230" height="127" rx="10" fill="#fff" stroke="#8f95ad" stroke-width="1.3" />
+  <text x="312" y="230" text-anchor="start" fill="#282b60" font-size="16" font-weight="620">
+    <tspan x="312" dy="0">Импорт → SQLite</tspan>
+  </text>
+  <text x="312" y="255" text-anchor="start" fill="#555c78" font-size="14" font-weight="450">
+    <tspan x="312" dy="0">Проверка ключей и дат.</tspan>
+    <tspan x="312" dy="20">Запись версии выпуска,</tspan>
+    <tspan x="312" dy="20">источников и их хешей.</tspan>
+  </text>
+  <rect x="568" y="204" width="277" height="127" rx="10" fill="#fff" stroke="#8f95ad" stroke-width="1.3" />
+  <text x="584" y="230" text-anchor="start" fill="#282b60" font-size="16" font-weight="620">
+    <tspan x="584" dy="0">Срез D и расчёт заказа</tspan>
+  </text>
+  <text x="584" y="255" text-anchor="start" fill="#555c78" font-size="14" font-weight="450">
+    <tspan x="584" dy="0">Python читает прогноз на D+2</tspan>
+    <tspan x="584" dy="20">из архива. Правило FIFO учитывает</tspan>
+    <tspan x="584" dy="20">годность, остатки и приёмки.</tspan>
+  </text>
+  <rect x="887" y="204" width="281" height="127" rx="10" fill="#fff" stroke="#8f95ad" stroke-width="1.3" />
+  <text x="903" y="230" text-anchor="start" fill="#282b60" font-size="16" font-weight="620">
+    <tspan x="903" dy="0">Локальный прототип</tspan>
+  </text>
+  <text x="903" y="255" text-anchor="start" fill="#555c78" font-size="14" font-weight="450">
+    <tspan x="903" dy="0">Streamlit показывает рекомендацию.</tspan>
+    <tspan x="903" dy="20">Решение сохраняется в SQLite.</tspan>
+    <tspan x="903" dy="20">Положительные строки — в CSV.</tspan>
+  </text>
+  <polyline points="257,266 296,266" fill="none" stroke="#484e74" stroke-width="2.0" marker-end="url(#arrow)" />
+  <polyline points="526,266 568,266" fill="none" stroke="#484e74" stroke-width="2.0" marker-end="url(#arrow)" />
+  <polyline points="845,266 887,266" fill="none" stroke="#484e74" stroke-width="2.0" marker-end="url(#arrow)" />
+  <rect x="30" y="416" width="1160" height="345" rx="14" fill="#f4f4f8" stroke="#c9cad7" stroke-width="1.3" />
+  <text x="50" y="449" text-anchor="start" fill="#282b60" font-size="21" font-weight="630">
+    <tspan x="50" dy="0">Демонстрация · один HTML-файл в браузере</tspan>
+  </text>
+  <text x="50" y="473" text-anchor="start" fill="#555c78" font-size="14" font-weight="450">
+    <tspan x="50" dy="0">Готовый HTML можно открыть локально или разместить как статическую страницу. Для просмотра сервер расчётов не требуется.</tspan>
+  </text>
+  <polyline points="696,331 696,393 15,393 15,558 52,558" fill="none" stroke="#484e74" stroke-width="2.0" marker-end="url(#arrow)" />
+  <text x="233" y="388" text-anchor="start" fill="#555c78" font-size="13" font-weight="560">
+    <tspan x="233" dy="0">Сборка добавляет в HTML рассчитанные срезы и закрытую историю</tspan>
+  </text>
+  <rect x="52" y="510" width="308" height="105" rx="10" fill="#fff" stroke="#8f95ad" stroke-width="1.3" />
+  <text x="68" y="536" text-anchor="start" fill="#282b60" font-size="16" font-weight="620">
+    <tspan x="68" dy="0">Планирование на учебном выпуске</tspan>
+  </text>
+  <text x="68" y="561" text-anchor="start" fill="#555c78" font-size="14" font-weight="450">
+    <tspan x="68" dy="0">Дата и SKU выбирают готовый срез.</tspan>
+    <tspan x="68" dy="20">Показаны прогноз, наличие и заказ.</tspan>
+  </text>
+  <rect x="52" y="645" width="308" height="88" rx="10" fill="#fff" stroke="#8f95ad" stroke-width="1.3" />
+  <text x="68" y="671" text-anchor="start" fill="#282b60" font-size="16" font-weight="620">
+    <tspan x="68" dy="0">Ручное решение</tspan>
+  </text>
+  <text x="68" y="696" text-anchor="start" fill="#555c78" font-size="14" font-weight="450">
+    <tspan x="68" dy="0">Правка в браузере → CSV для переноса.</tspan>
+  </text>
+  <polyline points="204,615 204,645" fill="none" stroke="#484e74" stroke-width="2.0" marker-end="url(#arrow)" />
+  <rect x="394" y="510" width="333" height="130" rx="10" fill="#fff" stroke="#8f95ad" stroke-width="1.3" />
+  <text x="410" y="536" text-anchor="start" fill="#282b60" font-size="16" font-weight="620">
+    <tspan x="410" dy="0">Сравнение правил закупки</tspan>
+  </text>
+  <text x="410" y="561" text-anchor="start" fill="#555c78" font-size="14" font-weight="450">
+    <tspan x="410" dy="0">Готовые показатели отдельной симуляции</tspan>
+    <tspan x="410" dy="20">2025 года из таблиц эксперимента.</tspan>
+    <tspan x="410" dy="20">Метрики помогают выбрать правило.</tspan>
+  </text>
+  <rect x="784" y="510" width="382" height="95" rx="10" fill="#fff" stroke="#8f95ad" stroke-width="1.3" />
+  <text x="800" y="536" text-anchor="start" fill="#282b60" font-size="16" font-weight="620">
+    <tspan x="800" dy="0">Собственный файл продаж</tspan>
+  </text>
+  <text x="800" y="561" text-anchor="start" fill="#555c78" font-size="14" font-weight="450">
+    <tspan x="800" dy="0">Пользователь выбирает CSV на устройстве.</tspan>
+    <tspan x="800" dy="20">Браузер проверяет даты, коды и количества.</tspan>
+  </text>
+  <rect x="784" y="632" width="382" height="101" rx="10" fill="#fff" stroke="#8f95ad" stroke-width="1.3" />
+  <text x="800" y="658" text-anchor="start" fill="#282b60" font-size="16" font-weight="620">
+    <tspan x="800" dy="0">Прогноз по продажам из CSV</tspan>
+  </text>
+  <text x="800" y="683" text-anchor="start" fill="#555c78" font-size="14" font-weight="450">
+    <tspan x="800" dy="0">Медиана прошлых одноимённых дней недели.</tspan>
+    <tspan x="800" dy="20">Для заказа нужны остатки, поставки и годность.</tspan>
+  </text>
+  <polyline points="975,605 975,632" fill="none" stroke="#484e74" stroke-width="2.0" marker-end="url(#arrow)" />
+  <text x="33" y="799" text-anchor="start" fill="#282b60" font-size="18" font-weight="620">
+    <tspan x="33" dy="0">Источники и передача заказа</tspan>
+  </text>
+  <text x="33" y="825" text-anchor="start" fill="#555c78" font-size="15" font-weight="450">
+    <tspan x="33" dy="0">Выгрузки из iiko или 1С требуют согласованного формата. Подключение к этим системам и отправка заказа в портал в демо отсутствуют.</tspan>
+  </text>
+  <text x="33" y="851" text-anchor="start" fill="#555c78" font-size="13" font-weight="450">
+    <tspan x="33" dy="0">Основание: рабочий отчёт НИС, § 2.3.1; surf_seasons_ias/manager.py; расчётные таблицы surf_seasons_sprint; сборка HTML-демонстрации.</tspan>
+  </text>
+</svg>

@@ -1,0 +1,53 @@
+{
+  "H01": [
+    "42",
+    "9",
+    "35,1"
+  ],
+  "H02": {
+    "risk": 9,
+    "excluded": 5,
+    "editable": 0
+  },
+  "H03": {
+    "order": "41",
+    "blocked": "Укажи причину изменения для товара «Сэндвич Sando с красной рыбой»."
+  },
+  "H04": {
+    "file": "Surf-Seasons-2025-01-01.csv",
+    "verifiedFields": [
+      "SURF_004",
+      "01.01.2025 11:00 МСК",
+      4,
+      3,
+      "Контрольная корректировка"
+    ]
+  },
+  "H05": {
+    "draftAfterReload": "3",
+    "receiptAfterWeek": "2025-01-08",
+    "restored": "3",
+    "calendar": "Расчёт на 20 января, 23:00 · поставка 22 января, 11:00"
+  },
+  "H06": {
+    "period": "02.04.2025",
+    "rows": "Демо-сэндвич\n\t8\t4 / 4\n\nДемо-боул\n\tМало истории\t3 / 4"
+  },
+  "H07": {
+    "forecast": "2,5",
+    "includedSku": "A",
+    "hiddenFutureSku": "B"
+  },
+  "H08": {
+    "emptyRejected": true,
+    "duplicateRejected": true,
+    "previousForecast": "2,5"
+  },
+  "H09": {
+    "widths": [
+      390,
+      390
+    ],
+    "errors": []
+  }
+}
