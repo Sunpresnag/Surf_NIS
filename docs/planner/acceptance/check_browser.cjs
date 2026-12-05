@@ -15,8 +15,14 @@ async function checkBrowser(page, address) {
   const initial = [await text('#order-count'),await text('#risk-count'),await text('#sales-count')];
   assert(initial.join('|')==='42|9|35,1','H01: неверные контрольные показатели');
   result.H01=initial;
-  await el('#risk-shortcut').click(); const risk=await el('#lines tr.item').count();
-  await el('[data-filter=out]').click(); const out=await el('#lines tr.item').count();
+  const disclosure=el('#lines .item[data-sku=SURF_004] .sku-button');
+  assert(await disclosure.getAttribute('aria-expanded')==='true','H01: расчёт выбранного товара закрыт');
+  await disclosure.click();
+  assert(await disclosure.getAttribute('aria-expanded')==='false','H01: расчёт не сворачивается');
+  await disclosure.click();
+  assert(await disclosure.getAttribute('aria-expanded')==='true','H01: расчёт не раскрывается');
+  await el('#risk-shortcut').click(); const risk=await el('#lines .item').count();
+  await el('[data-filter=out]').click(); const out=await el('#lines .item').count();
   assert(risk===9 && out===5 && await el('#lines .qty').count()===0,'H02: состав исключений или редактируемость');
   result.H02={risk,excluded:out,editable:0};
   await el('[data-filter=active]').click();await el('#search').fill('SURF_004');
@@ -33,8 +39,14 @@ async function checkBrowser(page, address) {
   assert(line?.includes('"2025-01-01T11:00:00+03:00"')&&line.endsWith(';"4";"3";"Контрольная корректировка"'),'H04: строка CSV');
   result.H04={file:download.suggestedFilename(),verifiedFields:['SURF_004','01.01.2025 11:00 МСК',4,3,'Контрольная корректировка']};
   await page.reload();assert(await qty.inputValue()==='3' && await why.inputValue()==='Контрольная корректировка','H05: черновик после перезагрузки');
+  const openCalendar=async()=>{
+    if (!await el('#delivery-calendar').isVisible()) await el('#date-toggle').click();
+  };
+  await openCalendar();
   await el('#next').click();assert(await el('#pick').inputValue()==='2025-01-08','H05: календарь');
+  await openCalendar();
   await el('#prev').click();assert(await el('#pick').inputValue()==='2025-01-01' && await qty.inputValue()==='3','H05: возврат к черновику');
+  await openCalendar();
   await el('#pick').fill('2025-01-22');await el('#pick').dispatchEvent('change');
   await expectText('#cutoff','20 января');
   result.H05={draftAfterReload:'3',receiptAfterWeek:'2025-01-08',restored:'3',calendar:await text('#cutoff')};
@@ -59,6 +71,34 @@ async function checkBrowser(page, address) {
   await el('#results-tab').click();widths.push(await page.evaluate(()=>document.documentElement.scrollWidth));
   assert(widths.every(n=>n===390)&&errors.length===0,'H09: ошибки браузера или ширина страницы');
   result.H09={widths,errors};
+
+  const methods=['base','guard','boost'];
+  const compact=value=>value.replace(/\s/g,'');
+  const chart=kind=>`[data-role="${kind}-chart"]`;
+  const chartRow=(kind,method)=>`${chart(kind)} [data-method="${method}"]`;
+  const rule=el('select[data-role=rule]');
+  const radio=method=>el(`input[name=srf-rule][value="${method}"]`);
+  for (const [kind,expected] of [['share',['34,26%','34,18%','59,90%']],['waste',['3285','3291','1287']]]) {
+    assert(await el(`${chart(kind)} [data-method]:visible`).count()===methods.length,`H10: состав диаграммы ${kind}`);
+    for (const [index,method] of methods.entries()) {
+      assert(compact(await text(`${chartRow(kind,method)} .srf-r-value`))===expected[index],`H10: значение на диаграмме ${kind}, ${method}`);
+    }
+  }
+  assert(await rule.inputValue()==='base' && await radio('base').isChecked(),'H10: календарная база по умолчанию');
+  await radio('guard').check();
+  assert(await rule.inputValue()==='guard','H10: список обновился после выбора защитного минимума');
+  assert(compact(await text('[data-role=gain]'))==='+2780₽','H10: экономика защитного минимума');
+  await rule.selectOption('boost');
+  assert(await radio('boost').isChecked(),'H10: выбор бустинга синхронизирован');
+  for (const kind of ['share','waste']) {
+    assert(await el(chartRow(kind,'boost')).getAttribute('aria-current')==='true',`H10: выбранная методика не выделена на диаграмме ${kind}`);
+  }
+  assert(await radio('minmax').isDisabled(),'H10: Min–Max доступен без расчёта');
+  const minmax=el('details[data-role=minmax]');
+  await minmax.locator('summary').click();
+  assert(await minmax.evaluate(node=>node.open) && await rule.inputValue()==='boost','H10: пояснение Min–Max изменило методику');
+  assert(errors.length===0,'H10: ошибки браузера при смене методики');
+  result.H10={methods, selected:'boost',minmaxAvailable:false};
   return result;
 }
 module.exports=checkBrowser;

@@ -44,6 +44,7 @@ def assemble():
         'JOURNAL':json_script(summary),'PLANNING':json_script(planning),'PAST':json_script(past),
         'FONT':base64.b64encode((HERE/'assets/golos-text.woff2').read_bytes()).decode('ascii'),
         'OFL':(HERE/'assets/OFL.txt').read_text(encoding='utf-8'),
+        'SCREENCSS':resource('screen.css'),'ICONS':resource('icons.html'),
         'DETAILCSS':resource('product-detail.css'),'DETAILJS':resource('product-detail.js'),
         'RESULTS':resource('results.html'),'OWN':resource('sales-import.html'),
         'SOURCE':resource('sources.html'),'MAINJS':resource('main.js')

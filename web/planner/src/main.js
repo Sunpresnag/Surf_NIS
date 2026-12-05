@@ -13,10 +13,20 @@
  const asDate = iso => new Date(iso+'T12:00:00Z');
  const showDate=(iso,options)=>asDate(iso).toLocaleDateString('ru-RU',{...options,timeZone:'UTC'}).replace(/ г\.$/,'');
  const dayMonth = iso=>showDate(iso,{day:'numeric',month:'long'});
+ const weekdaysInOrder = ['воскресенье','понедельник','вторник','среду','четверг','пятницу','субботу'];
+ const weekday = iso => weekdaysInOrder[asDate(iso).getUTCDay()];
  const shift=(iso,count)=>{const d=asDate(iso);d.setUTCDate(d.getUTCDate()+count);return d.toISOString().slice(0,10)};
  const make=(tag,txt,cls)=>{const node=document.createElement(tag);if(txt!=null)node.textContent=txt;if(cls)node.className=cls;return node};
+ const icon = name => {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(namespace,'svg'), use = document.createElementNS(namespace,'use');
+  svg.setAttribute('class','sf-icon');svg.setAttribute('aria-hidden','true');
+  use.setAttribute('href','#sf-icon-'+name);svg.append(use);return svg;
+ };
  const pars=new URLSearchParams(location.hash.slice(1));
- let day=days.get(pars.get('date'))||planning.days[0], selected=products.has(pars.get('sku'))?pars.get('sku'):'SURF_004', filter=['active','risk','out'].includes(pars.get('filter'))?pars.get('filter'):'active', section='plan';
+ const exampleOrder = new Map(['SURF_025','SURF_004','SURF_026','SURF_023'].map((sku,index)=>[sku,index]));
+ let day=days.get(pars.get('date'))||planning.days[0], selected=products.has(pars.get('sku'))?pars.get('sku'):'SURF_025', filter=['active','risk','out'].includes(pars.get('filter'))?pars.get('filter'):'active', section='plan';
+ let expanded = pars.get('open') !== '0';
  const drafts=new Map(), lines=id('lines'), pane=id('product-pane'), feed=id('feedback'), pick=id('pick');
  pick.min=dateKeys[0];pick.max=dateKeys[dateKeys.length-1];
  function recordKey(row){return 'surf-plan/2/'+day.run_id+'/'+row.sku_id}
@@ -33,7 +43,7 @@
   drafts.set(k,draft);return draft;
  }
  function persist(row){try{localStorage.setItem(recordKey(row),JSON.stringify(draftOf(row)))}catch{}}
- function setAddress(){const state=new URLSearchParams({date:day.target_date,sku:selected,view:section,filter});try{history.replaceState(null,'','#'+state.toString())}catch{}}
+ function setAddress(){const state=new URLSearchParams({date:day.target_date,sku:selected,view:section,filter});if(!expanded)state.set('open','0');try{history.replaceState(null,'','#'+state.toString())}catch{}}
  function feedback(text='',bad=false){feed.textContent=text;feed.classList.toggle('error',bad)}
  const isQty=s=>/^\d{1,4}$/.test(s);
  function updatedSummary(){
@@ -46,11 +56,20 @@
   const predicted=allowed.filter(r=>r.forecast_sales_qty!=null);
   id('sales-count').textContent=format(predicted.reduce((s,r)=>s+r.forecast_sales_qty,0));
   id('sales-coverage').textContent=dayMonth(day.target_date)+' · по '+predicted.length+' товарам';
-  const nr=allowed.filter(risk).length;id('risk-count').textContent=nr;id('risk-unit').textContent=unit(nr,'товар','товаров','товара');
+  const nr=allowed.filter(risk).length, excluded=day.rows.length-allowed.length;
+  id('risk-count').textContent=nr;
+  id('risk-count').hidden=!nr;
+  const riskUnit=unit(nr,'товар','товаров','товара');
+  id('risk-unit').textContent=nr?riskUnit:'';
+  id('risk-message').textContent=nr?(riskUnit==='товар'?'До поставки может закончиться ':'До поставки могут закончиться '):'До поставки ожидается достаточный запас';
+  id('risk-banner').classList.toggle('quiet-risk',!nr);
+  id('risk-shortcut').hidden=!nr;
+  id('out-label').textContent=excluded+' '+unit(excluded,'товар','товаров','товара')+' без расчёта';
  }
  function drawCal(){
   const current=day.target_date,d=asDate(current),monday=shift(current,-((d.getUTCDay()+6)%7));
-  id('cutoff').textContent='Расчёт на '+dayMonth(day.date)+', 23:00 · поставка '+dayMonth(current)+', 11:00';
+  id('plan-title').textContent='Заказ на '+weekday(current)+', '+dayMonth(current);
+  id('cutoff').textContent='Поставка в 11:00 · расчёт в '+weekday(day.date)+(day===planning.days[0]?'':', '+dayMonth(day.date))+' в 23:00';
   id('cal-month').textContent=showDate(current,{month:'long',year:'numeric'});pick.value=current;
   const events=day.events||[],holiday=day.calendar?.holiday_name||'';
   id('day-context').hidden=!holiday&&!events.length;id('day-context').open=false;
@@ -69,51 +88,150 @@
   const query=id('search').value.toLocaleLowerCase('ru').trim();
   return day.rows.filter(r=>(filter==='out'?!valid(r):filter==='risk'?risk(r):valid(r))&&
    (r.sku_id+' '+products.get(r.sku_id).product_name).toLocaleLowerCase('ru').includes(query))
-   .sort((a,b)=>filter==='risk'?b.shortage_before_delivery-a.shortage_before_delivery: (b.recommended_order_qty??0)-(a.recommended_order_qty??0)||products.get(a.sku_id).product_name.localeCompare(products.get(b.sku_id).product_name,'ru'));
+   .sort((a,b)=>{
+    if(filter==='risk')return b.shortage_before_delivery-a.shortage_before_delivery;
+    const exampleRank = day===planning.days[0]&&filter==='active'
+      ? (exampleOrder.get(a.sku_id)??exampleOrder.size)-(exampleOrder.get(b.sku_id)??exampleOrder.size) : 0;
+    return exampleRank||(b.recommended_order_qty??0)-(a.recommended_order_qty??0)||products.get(a.sku_id).product_name.localeCompare(products.get(b.sku_id).product_name,'ru');
+   });
  }
- function showDetail(){
-  const row=day.rows.find(r=>r.sku_id===selected);if(!row){pane.replaceChildren(make('p','Выбери товар из списка.'));return}
-  const hist=planning.history.filter(r=>r.sku_id===selected&&r.date<=day.date);
-  const prev=past.filter(r=>r.sku_id===selected&&r.date<=day.date);
-  window.renderProduct(pane,{day,row,product:products.get(selected),history:hist,previousForecasts:prev});
+ function showHistory(row,product){
+  const hist=planning.history.filter(r=>r.sku_id===row.sku_id&&r.date<=day.date);
+  const prev=past.filter(r=>r.sku_id===row.sku_id&&r.date<=day.date);
+  window.renderProduct(pane,{day,row,product,history:hist,previousForecasts:prev});
+  id('product-history').showModal();
  }
- function chooseSKU(sku,scroll){selected=sku;highlight();showDetail();setAddress();if(scroll&&matchMedia('(max-width:730px)').matches){pane.scrollIntoView({block:'start'});pane.focus({preventScroll:true})}}
- function highlight(){for(const tr of lines.querySelectorAll('tr.item')){const on=tr.dataset.sku===selected;tr.classList.toggle('active',on);tr.querySelector('.sku-button').setAttribute('aria-pressed',String(on))}}
- function drawList(){
-  const counts={active:day.rows.filter(valid).length,risk:day.rows.filter(risk).length,out:day.rows.filter(r=>!valid(r)).length};
-  document.querySelectorAll('[data-filter]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.filter===filter));b.querySelector('.count').textContent=counts[b.dataset.filter]});
-  const rows=filtered();if(!rows.some(r=>r.sku_id===selected))selected=rows[0]?.sku_id||'';
-  lines.replaceChildren();
-  if(!rows.length){const tr=make('tr'),td=make('td',filter==='risk'&&!id('search').value?'На эту дату модель не ожидает нехватки до приёмки.':'Подходящих товаров нет.','empty');td.colSpan=4;tr.append(td);lines.append(tr)}
-  for(const row of rows){
-   const sku=row.sku_id,p=products.get(sku),tr=make('tr',null,'item'),name=make('td'),b=make('button',p.product_name,'sku-button');
-   tr.dataset.sku=sku;b.type='button';b.addEventListener('click',()=>chooseSKU(sku,true));name.append(b);
-   if(filter==='risk')name.append(make('small','Ожидаемая нехватка ≈ '+format(row.shortage_before_delivery,2)+' шт.','tagrisk'));
-   if(!valid(row))name.append(make('small',planning.statuses[row.status]||'Нет расчёта','reason-origin'));
-   tr.append(name,make('td',format(row.closing_stock_qty)),make('td',format(row.forecast_sales_qty)));const qcell=make('td');tr.append(qcell);lines.append(tr);
-   if(!valid(row)){qcell.textContent='—';continue}
-   const draft=draftOf(row),q=make('input',null,'qty');q.type='text';q.inputMode='numeric';q.maxLength=4;q.autocomplete='off';q.value=draft.qty;q.dataset.qty=sku;q.setAttribute('aria-label','К заказу — '+p.product_name);qcell.append(q);
-   const ex=make('tr',null,'ex-row'),td=make('td'),lab=make('label'),why=make('input',null,'why');why.type='text';why.maxLength=240;why.value=draft.reason;why.placeholder='Причина изменения';why.dataset.why=sku;why.setAttribute('aria-label','Причина изменения — '+p.product_name);td.colSpan=4;lab.append(make('span','Расчёт: '+row.recommended_order_qty+' шт.'),why);td.append(lab);ex.append(td);lines.append(ex);
-   const sync=()=>{const ok=isQty(q.value);const isChanged=ok&&Number(q.value)!==row.recommended_order_qty;ex.hidden=!isChanged;q.classList.toggle('changed',isChanged);q.setAttribute('aria-invalid',String(!ok))};sync();
-   q.addEventListener('focus',()=>{if(selected!==sku)chooseSKU(sku,false)});
+ function highlight(){
+  for(const item of lines.querySelectorAll('.item')){
+   const on=expanded&&item.dataset.sku===selected;
+   item.classList.toggle('active',on);
+   item.querySelector('.sku-button').setAttribute('aria-expanded',String(on));
+   item.querySelector('.item-details').hidden=!on;
+  }
+ }
+ function orderBreakdown(row,product){
+  const panel=make('div',null,'item-details');panel.id='details-'+row.sku_id;
+  if(valid(row)){
+   const calc=make('div',null,'item-calc'+(risk(row)?'':' no-risk'));
+   if(risk(row)){
+    const warning=make('div',null,'calc-warning'), copy=make('div');
+    const heading=make('strong','До 11:00 возможна нехватка');
+    heading.append(make('span','≈ '+format(row.shortage_before_delivery,2)+' шт.','calc-amount'));
+    copy.append(heading,
+     make('p','Новая партия поступит позже.'));
+    warning.append(icon('warning'),copy);calc.append(warning);
+   }
+   const explanation=make('div',null,'calc-explanation'), summary=make('p',null,'calc-copy'), copy=make('span');
+   const afternoon=row.need_after_receipt, morning=row.need_next_morning, total=afternoon+morning;
+   copy.append('После поставки ',make('strong',format(afternoon,2)));
+   if(product.shelf_life_days>1)copy.append(' + утром '+dayMonth(shift(day.target_date,1))+' ',make('strong',format(morning,2)));
+   copy.append(' = потребность ≈ ',make('strong',format(total,2)),' → ',make('strong',row.recommended_order_qty+' шт.'));
+   summary.append(icon('box'),copy);explanation.append(summary);
+   if(total>0){
+    const bar=make('div',null,'calc-track');bar.setAttribute('aria-hidden','true');
+    for(const quantity of [afternoon,morning]){
+     if(!quantity)continue;
+     const share=quantity/total;
+     const part=make('span',share>=.15?format(quantity,2)+' шт.':'','calc-part');
+     part.style.width=share*100+'%';bar.append(part);
+    }
+    explanation.append(bar);
+   }
+   calc.append(explanation);panel.append(calc);
+  }else{
+   panel.append(make('p',planning.statuses[row.status]||'Для этого товара заказ не формируется.','empty'));
+  }
+  const meta=make('div',null,'details-meta'), historyButton=make('button','Партии и история продаж','textbtn');
+  historyButton.type='button';historyButton.addEventListener('click',()=>showHistory(row,product));
+  if(valid(row))meta.append(make('span','К 11:00 ожидаемый остаток '+format(row.stock_before_receipt,2)+' шт.'));
+  meta.append(historyButton);panel.append(meta);
+  return panel;
+ }
+ function orderCard(row,maxForecast){
+  const sku=row.sku_id, product=products.get(sku), item=make('article',null,'item'), header=make('div',null,'item-heading');
+  item.dataset.sku=sku;
+  const toggle=make('button',null,'sku-button'), title=make('span',null,'sku-title');
+  toggle.type='button';toggle.setAttribute('aria-controls','details-'+sku);toggle.setAttribute('aria-label',product.product_name);
+  toggle.addEventListener('click',()=>{expanded=selected!==sku||!expanded;selected=sku;highlight();setAddress()});
+  title.append(make('span',product.product_name));
+  if(!valid(row))title.append(make('small',planning.statuses[row.status]||'Нет расчёта','reason-origin'));
+  const forecast=make('span',null,'item-forecast'), chevron=make('span',null,'item-chevron');
+  if(row.forecast_sales_qty==null){
+   forecast.textContent='Прогноз недоступен';
+  }else{
+   const caption=make('span'), track=make('span',null,'item-track'), bar=make('i');
+   caption.append('Прогноз продаж за весь день: ',make('strong',format(row.forecast_sales_qty)+' шт.'));
+   track.setAttribute('aria-hidden','true');bar.style.width=row.forecast_sales_qty/maxForecast*100+'%';
+   track.append(bar);forecast.append(caption,track);
+  }
+  chevron.append(icon('chevron-down'));toggle.append(title,forecast,chevron);header.append(toggle);item.append(header);
+  const qcell=make('div',null,'qty-cell');header.append(qcell);
+  if(valid(row)){
+   const draft=draftOf(row), field=make('label',null,'qty-label'), entry=make('span',null,'qty-entry'), q=make('input',null,'qty');
+   q.type='text';q.inputMode='numeric';q.maxLength=4;q.autocomplete='off';q.value=draft.qty;q.dataset.qty=sku;q.setAttribute('aria-label','К заказу — '+product.product_name);
+   entry.append(q,make('span','шт.'));field.append('Заказать',entry);qcell.append(field);
+   const ex=make('label',null,'ex-row'), why=make('input',null,'why');
+   why.type='text';why.maxLength=240;why.value=draft.reason;why.placeholder='Причина изменения';why.dataset.why=sku;why.setAttribute('aria-label','Причина изменения — '+product.product_name);
+   ex.append(make('span','Расчёт: '+row.recommended_order_qty+' шт.'),why);item.append(ex);
+   const sync=()=>{
+    const ok=isQty(q.value), changed=ok&&Number(q.value)!==row.recommended_order_qty;
+    ex.hidden=!changed;q.classList.toggle('changed',changed);q.setAttribute('aria-invalid',String(!ok));
+    q.style.width=Math.max(2,q.value.length+.2)+'ch';
+   };
+   sync();
    q.addEventListener('input',()=>{draft.qty=q.value;persist(row);sync();feedback();updatedSummary()});
    why.addEventListener('input',()=>{draft.reason=why.value;persist(row);why.removeAttribute('aria-invalid');feedback()});
+  }else{
+   qcell.append(make('span','—','qty-unavailable'));
   }
-  highlight();id('list-hint').textContent=filter==='out'?'Для этих товаров заказ не формируется.':filter==='risk'?'Модель ожидает нехватку до 11:00. Новая поставка поступит позже.':'Количество в штуках. Нажми на товар, чтобы посмотреть расчёт.';
+  item.append(orderBreakdown(row,product));
+  return item;
  }
- function refresh(){drawCal();updatedSummary();drawList();showDetail();setAddress()}
+ function drawList(){
+  document.querySelectorAll('[data-filter]').forEach(button=>{
+   const active=button.dataset.filter===filter;
+   button.setAttribute('aria-pressed',String(active));
+   if(button.dataset.filter==='active')button.hidden=active;
+  });
+  id('order-list-title').textContent={active:'Обзор всех товаров',risk:'Товары с риском нехватки',out:'Товары без расчёта'}[filter];
+  const rows=filtered();
+  if(!rows.some(r=>r.sku_id===selected)){selected=rows[0]?.sku_id||'';expanded=true}
+  const maxForecast=Math.max(1,...day.rows.map(row=>row.forecast_sales_qty??0));
+  lines.replaceChildren(...rows.map(row=>orderCard(row,maxForecast)));
+  if(!rows.length)lines.append(make('p',filter==='risk'&&!id('search').value?'Модель не ожидает нехватки до приёмки.':'Подходящих товаров нет.','empty'));
+  highlight();
+ }
+ function refresh(){drawCal();updatedSummary();drawList();setAddress()}
  function chooseDay(k){if(!days.has(k))return;day=days.get(k);feedback();refresh()}
  function switchSection(s){
-  section=s;id('plan').hidden=s!=='plan';id('results').hidden=s!=='results';id('plan-tab').setAttribute('aria-selected',String(s==='plan'));id('results-tab').setAttribute('aria-selected',String(s==='results'));setAddress();
+  section=s;id('plan').hidden=s!=='plan';id('results').hidden=s!=='results';id('order-steps').hidden=s!=='plan';
+  for(const view of ['plan','results']){
+   const tab=id(view+'-tab');tab.setAttribute('aria-selected',String(view===s));tab.tabIndex=view===s?0:-1;
+  }
+  setAddress();
  }
- document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;drawList();showDetail();setAddress()});
- id('search').oninput=()=>{drawList();showDetail();setAddress()};
- id('risk-shortcut').onclick=()=>{filter='risk';id('search').value='';drawList();showDetail();setAddress();id('order-list').scrollIntoView({block:'nearest'})};
+ document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{
+  filter=button.dataset.filter;id('search').value='';drawList();setAddress();
+  if(button.hidden)id('search').focus();
+ });
+ id('search').oninput=()=>{drawList();setAddress()};
+ id('date-toggle').onclick=()=>{
+  const calendar=id('delivery-calendar');calendar.hidden=!calendar.hidden;
+  id('date-toggle').setAttribute('aria-expanded',String(!calendar.hidden));
+ };
  pick.onchange=()=>{if(days.has(pick.value))chooseDay(pick.value);else{pick.value=day.target_date;feedback('Доступны поставки с 1 по 28 января 2025 года.',true)}};
  id('plan-tab').onclick=()=>switchSection('plan');id('results-tab').onclick=()=>switchSection('results');
- id('back-table').onclick=()=>{id('order-list').scrollIntoView();lines.querySelector('.active .sku-button')?.focus({preventScroll:true})};
+ id('plan-tab').parentElement.addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  event.preventDefault();
+  const next=event.key==='Home'?'plan':event.key==='End'?'results':section==='plan'?'results':'plan';
+  switchSection(next);id(next+'-tab').focus();
+ });
  for(const [button,dialog] of [['sales-open','own-sales'],['sources-open','source']]){
-  const el=id(dialog);el.setAttribute('aria-label',el.querySelector('h2').textContent);id(button).onclick=()=>el.showModal();
+  id(button).onclick=()=>id(dialog).showModal();
+ }
+ for(const dialog of ['own-sales','source','product-history']){
+  const el=id(dialog);el.setAttribute('aria-label',el.querySelector('h2').textContent);
   el.querySelector('[data-close]').onclick=()=>el.close();el.addEventListener('click',e=>{if(e.target===el){const box=el.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)el.close()}})
  }
  function csvCell(x){const s=String(x??'');return '"'+(/^[=+@\-\t\r]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"'}
@@ -121,7 +239,7 @@
   const ready=day.rows.filter(valid);const records=[['Артикул','Товар','Расчёт на','Приёмка','Прогноз продаж, шт.','Рекомендация, шт.','К заказу, шт.','Причина изменения']];
   for(const r of ready){const draft=draftOf(r),ok=isQty(draft.qty),reasonRequired=ok&&Number(draft.qty)!==r.recommended_order_qty;
    if(!ok||reasonRequired&&!draft.reason.trim()){
-    id('search').value='';filter='active';selected=r.sku_id;drawList();showDetail();setAddress();
+    id('search').value='';filter='active';selected=r.sku_id;expanded=true;drawList();setAddress();
     const field=lines.querySelector(ok?'[data-why="'+r.sku_id+'"]':'[data-qty="'+r.sku_id+'"]');if(field){field.setAttribute('aria-invalid','true');field.focus()}
     feedback(ok?'Укажи причину изменения для товара «'+products.get(r.sku_id).product_name+'».':'Введи целое количество от 0 до 9 999.',true);return;
    }
