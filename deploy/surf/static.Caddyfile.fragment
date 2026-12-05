@@ -2,5 +2,6 @@ surf.rdan.cc {
     encode zstd gzip
     root * /srv/surf
     header X-Content-Type-Options nosniff
+    reverse_proxy /api/forecast 172.19.0.1:8793
     file_server
 }

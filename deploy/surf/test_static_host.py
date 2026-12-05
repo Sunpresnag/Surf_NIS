@@ -49,8 +49,8 @@ class DeployTest(unittest.TestCase):
             return (self.root/'public/surf/index.html').read_bytes()
         self.failTest(str(args))
 
-    def invoke(self,data=b'first',apply=True):
-        return host.run_deploy(self.root,data,hashlib.sha256(data).hexdigest(),apply)
+    def invoke(self,data=b'first',apply=True,static_only=False):
+        return host.run_deploy(self.root,data,hashlib.sha256(data).hexdigest(),apply,static_only)
 
     def test_create_update_repeat(self):
         self.invoke(apply=False)
@@ -73,6 +73,20 @@ class DeployTest(unittest.TestCase):
         self.assertEqual(self.config.stat().st_ino,self.inode)
         self.assertFalse((self.root/'public/surf/index.html').exists())
         self.assertFalse((self.root/'.surf-planner/state.json').exists())
+
+    def test_scoped_api_upgrade_and_static_rollback(self):
+        self.invoke(static_only=True)
+        static = self.config.read_bytes()
+        self.assertNotIn(b'/api/forecast',static)
+        self.assertIn('Surf routes',self.invoke(b'second',apply=False))
+        self.assertEqual(self.config.read_bytes(),static)
+        self.invoke(b'second')
+        self.assertIn(b'reverse_proxy /api/forecast 172.19.0.1:8793',self.config.read_bytes())
+        self.assertTrue(self.config.read_bytes().startswith(self.original))
+        self.invoke(static_only=True)
+        self.assertEqual(self.config.read_bytes(),static)
+        self.assertEqual(self.config.stat().st_ino,self.inode)
+        self.assertEqual(self.reloads,3)
 
     def test_manual_change_is_preserved(self):
         self.invoke()

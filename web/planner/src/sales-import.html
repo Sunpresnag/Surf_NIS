@@ -6,10 +6,11 @@
   border: 1px solid var(--sf-accent); border-radius: 10px; background: var(--sf-accent);
   color: #fff; padding: 8px 15px; min-height: 42px; font-size: .92rem; font-weight: 580;
 }
-#sales-lab .ss-primary:hover { background: #4b388f; }
+#sales-lab .ss-primary:hover:not(:disabled) { background: #4b388f; }
+#sales-lab .ss-primary:disabled { opacity: .64; cursor: default; }
 #sales-lab .ss-settings label { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 #sales-lab [hidden] { display: none !important; }
-#sales-lab .ss-scroll { overflow: auto; max-height: min(52vh, 500px); border: 1px solid var(--sf-line, #d8d1e5); border-radius: 12px; }
+#sales-lab .ss-scroll { min-width: 0; overflow: auto; max-height: min(52vh, 500px); border: 1px solid var(--sf-line, #d8d1e5); border-radius: 12px; }
 #sales-lab table { font-variant-numeric: tabular-nums; width: 100%; border-collapse: collapse; font-size: .92em; }
 #sales-lab th, #sales-lab td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--sf-line, #d8d1e5); }
 #sales-lab th { background: var(--sf-surface, #fffaf8); position: sticky; top: 0; z-index: 1; }
@@ -24,6 +25,13 @@
 }
 #sales-lab .ss-missing { font-size: .9em; color: var(--sf-muted, #51466a); }
 #sales-lab .ss-results { display: grid; gap: 12px; min-width: 0; }
+#sales-lab .ss-boost {
+  display: grid; gap: 8px; padding: 14px; border: 1px solid var(--sf-line, #d8d1e5);
+  border-radius: 12px; background: var(--sf-lavender, #ebe1f6);
+}
+#sales-lab #ss-boost-status { font-size: .9rem; line-height: 1.4; overflow-wrap: anywhere; }
+#sales-lab #ss-boost-status[data-state="error"] { color: #842d15; }
+#sales-lab td[data-role="boost"][data-status="ok"] { font-weight: 690; }
 #sales-lab .ss-backtest {
   display: grid; gap: 10px; padding: 14px; border: 1px solid var(--sf-line, #d8d1e5);
   border-radius: 12px; background: var(--sf-surface, #fffaf8);
@@ -39,7 +47,7 @@
 }
 </style>
 <div id="sales-lab">
-  <p>Файл обрабатывается в браузере. Для каждого расчёта учитываются данные, доступные к 23:00 МСК в выбранный день закрытия.</p>
+  <p>Файл читается в браузере. По кнопке «Рассчитать бустинг» на сервер этого сайта передаются артикулы, даты, объёмы продаж и время готовности строк, известных к выбранному закрытию. Остатки и границы Min–Max обрабатываются в браузере.</p>
   <div class="ss-actions">
     <button class="ss-primary" type="button" id="ss-open">Выбрать CSV</button>
     <button class="low-link" type="button" id="ss-example">Попробовать на примере</button>
@@ -51,6 +59,7 @@
     <ul>
       <li><code>date, sku, quantity</code> — дата продажи, артикул и целое число штук. Одна строка на товар и дату. Ноль означает день без продаж. Для неизвестных продаж пропустите строку.</li>
       <li><code>available_at</code> — необязательное время готовности дневных данных с часовым поясом, например <code>2025-03-31T23:15:00+03:00</code>. Если поле пустое, данные считаются доступными в 23:00 МСК в день продажи.</li>
+      <li>Для прогноза бустинга по товару нужны 28 известных дней подряд до даты закрытия включительно. Для обучения модели нужны не менее 80 строк с полной историей по всем товарам. За расчёт принимается до 15 000 известных строк по 100 товарам.</li>
       <li>Для Min–Max заполните на строке даты закрытия D <code>projected_usable_qty, min_qty, max_qty</code>. Первый показатель — ожидаемые пригодные штуки на D+2 в 11:00, после утренних продаж и до новой поставки. Границы запаса задаёте вы. Если запас ниже минимума, заказ пополняет его до максимума с округлением вверх. Иначе заказ равен нулю. При пропуске любого из трёх значений заказ остаётся пустым.</li>
     </ul>
   </details>
@@ -58,15 +67,24 @@
   <div class="ss-results" id="ss-results" hidden>
     <div class="ss-settings">
       <label>Дата закрытия <input type="date" id="ss-date"></label>
-      <label>Порядок <select id="ss-sort"><option value="forecast">По прогнозу ↓</option><option value="sku">По артикулу</option></select></label>
+      <label>Порядок <select id="ss-sort"><option value="forecast">По бустингу ↓</option><option value="median">По медиане ↓</option><option value="sku">По артикулу</option></select></label>
     </div>
     <h3 id="ss-title"></h3>
     <p class="muted" id="ss-summary" aria-live="polite"></p>
-    <div class="ss-scroll"><table aria-label="Прогноз продаж и заказ по товарам"><thead><tr><th scope="col">Товар</th><th scope="col">Прогноз, шт.</th><th scope="col">Дней с данными</th><th scope="col">Заказ Min–Max, шт.</th></tr></thead><tbody id="ss-rows"></tbody></table></div>
-    <p class="muted">Прогноз — медиана за четыре предыдущих таких же дня недели. Раскройте артикул для проверки дат и чисел. Заказ Min–Max использует указанный вами запас и границы.</p>
+    <div class="ss-boost">
+      <div class="ss-actions"><button class="ss-primary" type="button" id="ss-boost-run">Рассчитать бустинг</button></div>
+      <p id="ss-boost-status" role="status" data-state="idle"></p>
+    </div>
+    <div class="ss-scroll">
+      <table aria-label="Бустинг, медиана и расчёт заказа по товарам">
+        <thead><tr><th scope="col">Товар</th><th scope="col">Бустинг, шт.</th><th scope="col">Медиана, шт.</th><th scope="col">Дней для медианы</th><th scope="col">Заказ Min–Max, шт.</th></tr></thead>
+        <tbody id="ss-rows"></tbody>
+      </table>
+    </div>
+    <p class="muted">Медиана показывает независимый ориентир по четырём предыдущим таким же дням недели. Раскройте артикул для проверки исходных значений и расчёта Min–Max.</p>
     <div class="ss-actions"><button class="low-link" type="button" id="ss-export">Скачать прогноз CSV</button></div>
     <section class="ss-backtest" id="ss-backtest" aria-labelledby="ss-backtest-title">
-      <h3 id="ss-backtest-title">Проверка прогноза по истории</h3>
+      <h3 id="ss-backtest-title">Проверка базовых методов по истории</h3>
       <p class="muted" id="ss-backtest-status" aria-live="polite"></p>
       <dl id="ss-backtest-metrics" hidden>
         <div><dt>Пар «товар × день»</dt><dd id="ss-backtest-count"></dd></div>
@@ -263,6 +281,51 @@
     return {examples, medianMAE: medianError / examples.length, naiveMAE: naiveError / examples.length};
   }
 
+  const BOOST_METHODS = {
+    boosting_calendar: 'с календарём',
+    boosting_events: 'с календарём и событиями'
+  };
+  const BOOST_STATUS = {
+    insufficient_history: 'Мало истории',
+    insufficient_training: 'Мало данных для обучения',
+    not_calculated: '—',
+    loading: '…',
+    error: 'Ошибка расчёта'
+  };
+
+  function boostInput(sales, cutoff) {
+    const rows = [], close = closingTime(cutoff);
+    for (const [sku, history] of sales.bySku) {
+      for (const [date, record] of history) {
+        if (date > cutoff || record.availableAt > close) continue;
+        rows.push({date, sku, quantity: record.qty, available_at: new Date(record.availableAt).toISOString()});
+      }
+    }
+    return {cutoff, rows};
+  }
+
+  function boostResult(data, cutoff, skus) {
+    const error = 'Сервер вернул неполный или некорректный результат.';
+    if (!data || !Object.hasOwn(BOOST_METHODS, data.method) || data.model !== 'HistGradientBoostingRegressor' ||
+        data.cutoff !== cutoff || data.target !== day(cutoff, 2) ||
+        !Number.isSafeInteger(data.training_rows) || data.training_rows < 0 ||
+        !Array.isArray(data.predictions) || data.predictions.length !== skus.size) {
+      throw new Error(error);
+    }
+    const predictions = new Map();
+    for (const row of data.predictions) {
+      if (!row || !skus.has(row.sku) || predictions.has(row.sku)) throw new Error(error);
+      if (row.status === 'ok') {
+        if (!Number.isFinite(row.forecast) || row.forecast < 0) throw new Error(error);
+      } else if (row.forecast !== null ||
+                 (row.status !== 'insufficient_history' && row.status !== 'insufficient_training')) {
+        throw new Error(error);
+      }
+      predictions.set(row.sku, row);
+    }
+    return {method: data.method, model: data.model, trainingRows: data.training_rows, predictions};
+  }
+
   function init() {
     const get = id => document.getElementById('ss-' + id);
     const example = JSON.parse(document.getElementById('sales-example-json').textContent);
@@ -277,6 +340,7 @@
       timeZone: 'Europe/Moscow', dateStyle: 'short', timeStyle: 'short'
     });
     let sales = null, source = '', sequence = 0, shown = [], evaluation = null;
+    let displayedCutoff = '', request = null, boost = {state: 'idle'};
     const skuCompare = new Intl.Collator('ru', {numeric: true});
 
     function download(raw, name) {
@@ -305,43 +369,56 @@
       get('backtest-naive').textContent = number.format(evaluation.naiveMAE);
     }
 
-    function forecast() {
-      const cutoff = get('date').value;
+    function predictionFor(sku) {
+      return boost.result?.predictions.get(sku) ?? {
+        status: boost.state === 'idle' ? 'not_calculated' : boost.state, forecast: null
+      };
+    }
+
+    function paintBoost() {
+      const status = get('boost-status');
+      status.dataset.state = boost.state;
+      get('boost-run').disabled = !!request || !shown.length;
+      const result = boost.result;
+      if (result) {
+        const ready = [...result.predictions.values()].filter(row => row.status === 'ok').length;
+        status.textContent = result.model + ' ' + BOOST_METHODS[result.method] + ' · Строк обучения: ' +
+          number.format(result.trainingRows) + ' · Прогноз есть для ' + ready + ' из ' + result.predictions.size + ' товаров.';
+      } else if (boost.state === 'loading') {
+        status.textContent = 'Модель обучается на продажах из CSV и рассчитывает прогноз D+2.';
+      } else if (boost.state === 'error') {
+        status.textContent = boost.message;
+      } else {
+        status.textContent = shown.length ? 'Бустинг ещё не рассчитан.' : 'К этой дате закрытия нет доступных продаж.';
+      }
+    }
+
+    function cancelBoost() {
+      request?.abort();
+      request = null;
+      boost = {state: 'idle'};
+    }
+
+    function paintRows() {
+      const cutoff = displayedCutoff;
       const body = get('rows');
-      body.replaceChildren();
-      shown = [];
-      if (!cutoff || cutoff < sales.first || cutoff > get('date').max) {
-        get('title').textContent = 'Выберите дату закрытия';
-        get('summary').textContent = 'Доступный период: ' + display(sales.first) + ' — ' + display(get('date').max) + '.';
-        get('export').disabled = true;
-        paintBacktest(null);
-        return;
-      }
-      const close = closingTime(cutoff);
       const target = day(cutoff, 2), dates = priorWeekdays(target);
-      for (const [sku, history] of sales.bySku) {
-        let known = false;
-        for (const [date, record] of history) {
-          if (date <= cutoff && record.availableAt <= close) {
-            known = true;
-            break;
-          }
+      const criterion = get('sort').value;
+      const sortValue = row => criterion === 'median' ? row.median : predictionFor(row.sku).forecast;
+      shown.sort((a, b) => {
+        if (criterion !== 'sku') {
+          const left = sortValue(a), right = sortValue(b);
+          if ((left === null) !== (right === null)) return left === null ? 1 : -1;
+          if (left !== right) return right - left;
         }
-        if (!known) continue;
-        const estimate = medianForecast(history, dates, close);
-        shown.push({sku, ...estimate, rule: minMax(history.get(cutoff), close)});
-      }
-      shown.sort((a, b) => get('sort').value === 'sku' ? skuCompare.compare(a.sku, b.sku) :
-        Number(a.median === null) - Number(b.median === null) || (b.median ?? 0) - (a.median ?? 0) || skuCompare.compare(a.sku, b.sku));
-      get('title').textContent = 'Продажи на ' + display(target);
-      const forecastCount = shown.filter(row => row.median !== null).length;
-      const orderCount = shown.filter(row => row.rule.order !== null).length;
-      get('summary').textContent = source + ' · Данные до ' + display(cutoff) + ', 23:00 МСК. Прогноз — ' +
-        forecastCount + ' из ' + shown.length + ' · Заказ Min–Max — ' + orderCount + ' из ' + shown.length + '.';
+        return skuCompare.compare(a.sku, b.sku);
+      });
+      const openSkus = new Set([...body.querySelectorAll('details[open] summary')].map(summary => summary.textContent));
       const table = document.createDocumentFragment();
       for (const r of shown) {
         const tr = newEl('tr', ''), td = newEl('td', ''), details = newEl('details', ''), list = newEl('ul', '');
         const history = sales.bySku.get(r.sku);
+        details.open = openSkus.has(r.sku);
         details.append(newEl('summary', r.sku));
         dates.forEach((date, index) => {
           const record = history.get(date);
@@ -362,21 +439,113 @@
         }
         details.append(list);
         td.append(details);
-        const value = newEl('td', r.median === null ? 'Мало истории' : number.format(r.median));
+        const prediction = predictionFor(r.sku);
+        const estimate = newEl('td', prediction.status === 'ok' ? number.format(prediction.forecast) : BOOST_STATUS[prediction.status]);
+        estimate.dataset.role = 'boost';
+        estimate.dataset.status = prediction.status;
+        const median = newEl('td', r.median === null ? 'Мало истории' : number.format(r.median));
+        median.dataset.role = 'median';
         const order = newEl('td', r.rule.order === null ? 'Нет данных' : number.format(r.rule.order));
         order.dataset.role = 'order';
-        if (r.median === null) value.className = 'ss-missing';
+        if (prediction.status !== 'ok') estimate.className = 'ss-missing';
+        if (r.median === null) median.className = 'ss-missing';
         if (r.rule.order === null) order.className = 'ss-missing';
-        tr.append(td, value, newEl('td', r.n + ' / 4'), order);
+        tr.append(td, estimate, median, newEl('td', r.n + ' / 4'), order);
         table.append(tr);
       }
-      body.append(table);
+      body.replaceChildren(table);
+    }
+
+    function forecast() {
+      const cutoff = get('date').value;
+      if (displayedCutoff !== cutoff) cancelBoost();
+      displayedCutoff = cutoff;
+      shown = [];
+      if (!cutoff || cutoff < sales.first || cutoff > get('date').max) {
+        get('rows').replaceChildren();
+        get('title').textContent = 'Выберите дату закрытия';
+        get('summary').textContent = 'Доступный период: ' + display(sales.first) + ' — ' + display(get('date').max) + '.';
+        get('export').disabled = true;
+        paintBoost();
+        paintBacktest(null);
+        return;
+      }
+      const close = closingTime(cutoff);
+      const target = day(cutoff, 2), dates = priorWeekdays(target);
+      for (const [sku, history] of sales.bySku) {
+        let known = false;
+        for (const [date, record] of history) {
+          if (date <= cutoff && record.availableAt <= close) {
+            known = true;
+            break;
+          }
+        }
+        if (!known) continue;
+        const estimate = medianForecast(history, dates, close);
+        shown.push({sku, ...estimate, rule: minMax(history.get(cutoff), close)});
+      }
+      get('title').textContent = 'Продажи на ' + display(target);
+      const orderCount = shown.filter(row => row.rule.order !== null).length;
+      get('summary').textContent = source + ' · Данные до ' + display(cutoff) + ', 23:00 МСК. Товаров: ' +
+        shown.length + ' · Заказ Min–Max: ' + orderCount + ' из ' + shown.length + '.';
       get('export').disabled = !shown.length;
+      paintRows();
+      paintBoost();
       paintBacktest(cutoff);
+    }
+
+    async function runBoost() {
+      if (request || !shown.length) return;
+      const cutoff = displayedCutoff;
+      if (get('date').value !== cutoff) return;
+      const payload = boostInput(sales, cutoff);
+      const skus = new Set(shown.map(row => row.sku));
+      const body = JSON.stringify(payload);
+      if (payload.rows.length > 15000 || skus.size > 100 || new TextEncoder().encode(body).length > 2 * 1024 * 1024) {
+        boost = {state: 'error', message: 'В запросе слишком много данных. Для бустинга сократите выгрузку до 15 000 строк, 100 товаров и 2 МБ после подготовки.'};
+        paintBoost();
+        paintRows();
+        return;
+      }
+      const controller = new AbortController();
+      request = controller;
+      boost = {state: 'loading'};
+      paintBoost();
+      paintRows();
+      const timeout = setTimeout(() => controller.abort(), 30000);
+      try {
+        const response = await fetch('/api/forecast', {
+          method: 'POST', mode: 'same-origin', headers: {'Content-Type': 'application/json'},
+          body, signal: controller.signal
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(typeof data?.error === 'string' ? data.error : 'Сервер расчёта недоступен. Повторите попытку.');
+        }
+        if (request === controller && get('date').value === cutoff) {
+          boost = {state: 'success', result: boostResult(data, cutoff, skus)};
+        }
+      } catch (error) {
+        if (request !== controller || get('date').value !== cutoff) return;
+        const message = error.name === 'AbortError' ? 'Расчёт занял слишком много времени. Повторите попытку.' :
+          error instanceof TypeError ? 'Сервер расчёта недоступен. Повторите попытку на сайте.' : error.message;
+        boost = {state: 'error', message};
+      } finally {
+        clearTimeout(timeout);
+        if (request === controller) {
+          request = null;
+          if (get('date').value !== cutoff) forecast();
+          else {
+            paintBoost();
+            paintRows();
+          }
+        }
+      }
     }
 
     function apply(raw, name) {
       const validated = readSales(raw);
+      cancelBoost();
       sales = validated;
       source = name;
       const date = get('date');
@@ -395,22 +564,30 @@
     get('open').onclick = () => get('file').click();
     get('example').onclick = () => { sequence++; apply(example, 'Учебный пример · вымышленные продажи'); };
     get('template').onclick = () => download(example, 'sales-forecast-example.csv');
-    get('date').onchange = forecast;
-    get('sort').onchange = forecast;
+    const changeCutoff = () => { if (displayedCutoff !== get('date').value) forecast(); };
+    get('date').oninput = changeCutoff;
+    get('date').onchange = changeCutoff;
+    get('sort').onchange = () => { if (shown.length) paintRows(); };
+    get('boost-run').onclick = runBoost;
 
     get('export').onclick = () => {
       const cutoff = get('date').value, target = day(cutoff, 2);
       const out = [[
-        'Дата закрытия', 'Дата прогноза', 'Артикул', 'Прогноз продаж, шт.', 'Наблюдений', 'Статус',
+        'Дата закрытия', 'Дата прогноза', 'Артикул', 'Медиана продаж, шт.', 'Наблюдений', 'Статус медианы',
         ...priorWeekdays(target).map(date => 'Продано ' + date + ', шт.'),
-        'Пригодный остаток до поставки, шт.', 'Минимум, шт.', 'Максимум, шт.', 'Заказ Min–Max, шт.', 'Статус заказа', 'Момент закрытия'
+        'Пригодный остаток до поставки, шт.', 'Минимум, шт.', 'Максимум, шт.', 'Заказ Min–Max, шт.', 'Статус заказа', 'Момент закрытия',
+        'Прогноз бустинга, шт.', 'Статус бустинга', 'Метод бустинга', 'Строк обучения'
       ]];
-      for (const r of shown) out.push([
-        cutoff, target, safeSku(r.sku), decimal(r.median), r.n, r.median === null ? 'Мало истории' : 'Рассчитан',
-        ...r.values.map(decimal),
-        decimal(r.rule.usable), decimal(r.rule.minimum), decimal(r.rule.maximum), decimal(r.rule.order),
-        r.rule.order === null ? 'Нет данных' : 'Рассчитан', cutoff + CLOSING_TIME
-      ]);
+      for (const r of shown) {
+        const prediction = predictionFor(r.sku);
+        out.push([
+          cutoff, target, safeSku(r.sku), decimal(r.median), r.n, r.median === null ? 'Мало истории' : 'Рассчитан',
+          ...r.values.map(decimal),
+          decimal(r.rule.usable), decimal(r.rule.minimum), decimal(r.rule.maximum), decimal(r.rule.order),
+          r.rule.order === null ? 'Нет данных' : 'Рассчитан', cutoff + CLOSING_TIME,
+          decimal(prediction.forecast), prediction.status, boost.result?.method ?? '', boost.result?.trainingRows ?? ''
+        ]);
+      }
       download(csv(out), 'sales-forecast-' + target + '.csv');
     };
 

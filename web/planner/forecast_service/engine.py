@@ -1,0 +1,186 @@
+"""Fit the repository's D+2 calendar boosting configuration to one upload."""
+
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta, timezone
+from functools import lru_cache
+import json
+from math import isfinite
+from pathlib import Path
+import re
+import sys
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "outputs/surf_seasons_d2_models"))
+
+from run_forecast import BOOSTING, EVENTS, HISTORY, LAGS, design_matrix
+
+import pandas as pd
+from sklearn.ensemble import HistGradientBoostingRegressor
+from threadpoolctl import threadpool_limits
+
+
+METHOD = "boosting_calendar"
+MODEL = "HistGradientBoostingRegressor"
+MAX_BODY = 2 * 1024 * 1024
+MAX_ROWS = 15_000
+MAX_PRODUCTS = 100
+MAX_SKU_LENGTH = 80
+MAX_QUANTITY = 9_007_199_254_740_991
+MIN_TRAINING = 2 * BOOSTING["min_samples_leaf"]
+HISTORY_DAYS = 28
+LEAD = timedelta(days=2)
+MOSCOW = ZoneInfo("Europe/Moscow")
+ISO_DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+ISO_TIMESTAMP = re.compile(
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]{1,6})?)?(?:Z|[+-][0-9]{2}:[0-9]{2})"
+)
+
+
+class InputError(ValueError):
+    """The request cannot be evaluated as an uploaded sales panel."""
+
+
+@dataclass(frozen=True)
+class Sale:
+    quantity: int
+    available_at: datetime
+
+
+@lru_cache(maxsize=1024)
+def close(day):
+    return datetime.combine(day, time(23), tzinfo=MOSCOW).astimezone(timezone.utc)
+
+
+def parse_date(value):
+    if not isinstance(value, str) or not ISO_DAY.fullmatch(value):
+        raise InputError("Дата должна быть в формате YYYY-MM-DD.")
+    try:
+        day = date.fromisoformat(value)
+        if not 2 <= day.year <= 9998:
+            raise ValueError
+    except ValueError:
+        raise InputError("Некорректная календарная дата.") from None
+    return day
+
+
+def parse_availability(value, day):
+    if not isinstance(value, str) or not ISO_TIMESTAMP.fullmatch(value):
+        raise InputError("Укажите available_at в формате ISO 8601 с часовым поясом.")
+    try:
+        instant = datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
+    except (ValueError, OverflowError):
+        raise InputError("Некорректное время available_at.") from None
+    if instant < close(day):
+        raise InputError("Время available_at не может предшествовать закрытию дня продаж в 23:00 МСК.")
+    return instant
+
+
+def parse_upload(payload):
+    if not isinstance(payload, dict) or not isinstance(payload.get("rows"), list):
+        raise InputError("Передайте дату отсечения cutoff и массив строк rows.")
+    cutoff = parse_date(payload.get("cutoff"))
+    rows = payload["rows"]
+    if len(rows) > MAX_ROWS:
+        raise InputError(f"Загрузите не более {MAX_ROWS:,} строк.".replace(",", " "))
+    cutoff_at = close(cutoff)
+    known = defaultdict(dict)
+    for row in rows:
+        if not isinstance(row, dict):
+            raise InputError("Каждая строка должна содержать date, sku, quantity и available_at.")
+        day = parse_date(row.get("date"))
+        sku, quantity = row.get("sku"), row.get("quantity")
+        if (not isinstance(sku, str) or not 1 <= len(sku) <= MAX_SKU_LENGTH
+                or sku != sku.strip() or not sku.isprintable()):
+            raise InputError(f"Укажите артикул длиной от 1 до {MAX_SKU_LENGTH} символов без внешних пробелов.")
+        if type(quantity) not in (int, float) or not 0 <= quantity <= MAX_QUANTITY or int(quantity) != quantity:
+            raise InputError("Количество продаж должно быть целым неотрицательным числом.")
+        available_at = parse_availability(row.get("available_at"), day)
+        if day > cutoff or available_at > cutoff_at:
+            continue
+        if day in known[sku]:
+            raise InputError("В данных есть несколько строк с одним артикулом и датой продаж.")
+        known[sku][day] = Sale(int(quantity), available_at)
+    if len(known) > MAX_PRODUCTS:
+        raise InputError(f"В расчёте может быть не более {MAX_PRODUCTS} артикулов.")
+    return cutoff, known
+
+
+def features(sku, sales, as_of, target):
+    as_of_at = close(as_of)
+    history = []
+    for offset in range(HISTORY_DAYS):
+        record = sales.get(as_of - timedelta(days=offset))
+        if record is None or record.available_at > as_of_at:
+            return None
+        history.append(record.quantity)
+    weekday = target.weekday()
+    sales_features = [history[lag] for lag in LAGS] + [sum(history[:7]) / 7, sum(history) / HISTORY_DAYS]
+    return {
+        "target_date": target,
+        "sku_id": sku,
+        "target_weekday": weekday,
+        "target_month": target.month,
+        "target_is_day_off": int(weekday >= 5),
+        "target_is_holiday": 0,
+        **dict(zip(HISTORY, sales_features, strict=True)),
+        **dict.fromkeys(EVENTS, 0),
+    }
+
+
+def forecast(payload):
+    cutoff, known = parse_upload(payload)
+    target = cutoff + LEAD
+    training = []
+    candidates = []
+    predictions = {}
+    for sku in sorted(known):
+        sales = known[sku]
+        for day in sorted(sales):
+            row = features(sku, sales, day - LEAD, day)
+            if row is not None:
+                training.append({**row, "quantity": sales[day].quantity})
+        row = features(sku, sales, cutoff, target)
+        predictions[sku] = {"sku": sku, "forecast": None,
+                            "status": "insufficient_history" if row is None else "insufficient_training"}
+        if row is not None:
+            candidates.append(row)
+
+    if candidates and len(training) >= MIN_TRAINING:
+        training.sort(key=lambda row: (row["target_date"], row["sku_id"]))
+        n_train = len(training)
+        matrix, _, columns = design_matrix(pd.DataFrame([*training, *candidates]))
+        # The shared encoder expects the research holiday field. No such input is supplied here.
+        matrix = matrix[:, [name != "target_is_holiday" for name in columns]]
+        labels = [row["quantity"] for row in training]
+        with threadpool_limits(limits=1):
+            model = HistGradientBoostingRegressor(**BOOSTING).fit(matrix[:n_train], labels)
+            forecasts = model.predict(matrix[n_train:])
+        for row, value in zip(candidates, forecasts, strict=True):
+            if not isfinite(value):
+                raise RuntimeError("Non-finite model output")
+            predictions[row["sku_id"]].update(forecast=max(0.0, float(value)), status="ok")
+
+    return {"method": METHOD, "model": MODEL, "cutoff": cutoff.isoformat(), "target": target.isoformat(),
+            "training_rows": len(training), "predictions": list(predictions.values())}
+
+
+def main():
+    if sys.argv[1:] == ["--check"]:
+        return 0
+    try:
+        payload = sys.stdin.buffer.read(MAX_BODY + 1)
+        if len(payload) > MAX_BODY:
+            raise InputError("Размер запроса не должен превышать 2 МиБ.")
+        result = forecast(json.loads(payload.decode("utf-8")))
+    except (json.JSONDecodeError, UnicodeDecodeError, RecursionError):
+        result = {"error": "Передайте корректный JSON в кодировке UTF-8."}
+    except InputError as error:
+        result = {"error": str(error)}
+    print(json.dumps(result, ensure_ascii=False, allow_nan=False))
+    return 2 if "error" in result else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

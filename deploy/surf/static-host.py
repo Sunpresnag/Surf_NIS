@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install or update the single Surf planner page on the existing RDAN Caddy."""
+"""Install the Surf planner page and its scoped forecast route on RDAN Caddy."""
 import argparse
 import fcntl
 import hashlib
@@ -21,8 +21,10 @@ SERVE = '/srv/surf/index.html'
 BEGIN = '# BEGIN SURF PLANNER'
 END = '# END SURF PLANNER'
 FRAGMENT = Path(__file__).with_name('static.Caddyfile.fragment')
-EXPECTED_FRAGMENT = ('surf.rdan.cc {\n    encode zstd gzip\n    root * /srv/surf\n'
-                     '    header X-Content-Type-Options nosniff\n    file_server\n}\n')
+STATIC_FRAGMENT = ('surf.rdan.cc {\n    encode zstd gzip\n    root * /srv/surf\n'
+                   '    header X-Content-Type-Options nosniff\n    file_server\n}\n')
+EXPECTED_FRAGMENT = STATIC_FRAGMENT.replace(
+    '    file_server\n', '    reverse_proxy /api/forecast 172.19.0.1:8793\n    file_server\n')
 
 
 def require(condition, message):
@@ -88,15 +90,18 @@ def edit_bind_mount(path, expected, updated):
         os.fsync(f.fileno())
 
 
-def configuration(original, managed):
+def configuration(original, managed, static_only=False):
     fragment = FRAGMENT.read_text()
     require(fragment == EXPECTED_FRAGMENT, 'Unexpected Surf Caddy fragment')
     text = original.decode()
-    block = BEGIN + '\n' + fragment + END + '\n'
+    prefix, suffix = BEGIN + '\n', END + '\n'
+    block = prefix + (STATIC_FRAGMENT if static_only else fragment) + suffix
     if managed:
-        require(text.count(BEGIN) == text.count(END) == text.count(block) == 1,
+        supported = [prefix + variant + suffix for variant in (STATIC_FRAGMENT, fragment)]
+        current = [variant for variant in supported if text.count(variant) == 1]
+        require(text.count(BEGIN) == text.count(END) == len(current) == 1,
                 'Managed Caddy block is absent or has local edits')
-        outside = text.replace(block, '')
+        outside = text.replace(current[0], '', 1)
     else:
         require(BEGIN not in text and END not in text, 'Found a Surf block without its state')
         outside = text
@@ -104,7 +109,7 @@ def configuration(original, managed):
     require(not re.search(r'(?<![\w.-])surf\.rdan\.cc(?![\w.-])', active, re.I),
             'An unmanaged Surf host already exists')
     if managed:
-        return original
+        return text.replace(current[0], block, 1).encode()
     gap = b'\n' if original.endswith(b'\n') else b'\n\n'
     return original + gap + block.encode()
 
@@ -122,7 +127,7 @@ def check_mounts(root):
             require(str(rest) != '.', 'index.html must inherit a directory mount for atomic updates')
 
 
-def run_deploy(root, page, expected_hash, apply):
+def run_deploy(root, page, expected_hash, apply, static_only=False):
     require(len(expected_hash) == 64 and digest(page) == expected_hash,
             'Page SHA-256 differs from the expected release checksum')
     config, site_dir, private = root/'Caddyfile', root/'public/surf', root/'.surf-planner'
@@ -143,18 +148,18 @@ def run_deploy(root, page, expected_hash, apply):
     if site_dir.exists():
         require(site_dir.is_dir() and all(p.name=='index.html' for p in site_dir.iterdir()),
                 'Surf public folder contains unmanaged entries')
-    candidate = configuration(original, state is not None)
+    candidate = configuration(original, state is not None, static_only)
     if state is None:
         # Search adapted JSON as well, including hostnames introduced by Caddy imports.
-        adapted = json.loads(docker_cmd(['caddy','adapt','--config','-','--adapter','caddyfile'],original))
+        adapted = json.loads(docker_cmd(['caddy','adapt','--config','/dev/stdin','--adapter','caddyfile'],original))
         require('"'+HOST+'"' not in json.dumps(adapted).lower(), 'Surf host already appears in adapted configuration')
     # Stdin is read with /etc/caddy as cwd so relative Caddyfile imports keep their base.
-    docker_cmd(['caddy','validate','--config','-','--adapter','caddyfile'],candidate)
+    docker_cmd(['caddy','validate','--config','/dev/stdin','--adapter','caddyfile'],candidate)
     if old == page and candidate == original:
         require(docker_cmd(['cat',SERVE]) == page, 'Container page differs')
         return 'Already at the requested page SHA-256.'
     if not apply:
-        return ('Dry run passed. Would update page' + (' and register Surf host.' if candidate != original else '.'))
+        return ('Dry run passed. Would update page' + (' and Surf routes.' if candidate != original else '.'))
     private.mkdir(mode=0o700,exist_ok=True)
     require(stat.S_IMODE(private.stat().st_mode) & 0o077 == 0, 'State directory must be private')
     backup = private / ('backup-'+uuid4().hex)
@@ -213,11 +218,12 @@ def main():
     parser.add_argument('mode',choices=('dry-run','apply'))
     parser.add_argument('--page',type=Path,default=Path('web/planner/index.html'))
     parser.add_argument('--sha256',required=True,help='expected 64-character SHA-256 of the approved page')
+    parser.add_argument('--static-only',action='store_true',help='install the previous static-only route')
     args=parser.parse_args()
     fd=os.open(ROOT,os.O_RDONLY)
     try:
         fcntl.flock(fd,fcntl.LOCK_EX)
-        print(run_deploy(ROOT,args.page.read_bytes(),args.sha256.lower(),args.mode=='apply'))
+        print(run_deploy(ROOT,args.page.read_bytes(),args.sha256.lower(),args.mode=='apply',args.static_only))
     finally:
         os.close(fd)
 

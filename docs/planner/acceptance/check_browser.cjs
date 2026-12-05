@@ -1,5 +1,7 @@
-/* node docs/planner/acceptance/check_browser.cjs web/planner/index.html — требуется установленный playwright. */
-async function checkBrowser(page, address) {
+/* node docs/planner/acceptance/check_browser.cjs HTML [API_URL] или URL — требуется playwright. */
+const forecastPath='/api/forecast';
+
+async function checkBrowser(page, address, {checkBoost=false}={}) {
   const result = {}, errors = [];
   page.on('pageerror', err => errors.push(err.message));
   const el = selector => page.locator(selector);
@@ -8,7 +10,7 @@ async function checkBrowser(page, address) {
   const expectText = async (selector, expected) => {
     await page.waitForFunction(([selector,expected]) => document.querySelector(selector)?.textContent.includes(expected), [selector,expected]);
   };
-  const upload = raw => el('#ss-file').setInputFiles({name:'demo.csv',mimeType:'text/csv',buffer:Buffer.from(raw)});
+  const upload = (raw,name='demo.csv') => el('#ss-file').setInputFiles({name,mimeType:'text/csv',buffer:Buffer.from(raw)});
   const downloadFrom = async selector => {
     const [download]=await Promise.all([page.waitForEvent('download'),el(selector).click()]);
     const chunks=[];
@@ -157,21 +159,21 @@ async function checkBrowser(page, address) {
   const skuRow=sku=>el('#ss-rows tr').filter({has:page.getByText(sku,{exact:true})});
   await forecastOn('2025-03-31','02.04.2025');
   const orderForA=skuRow('A').locator('[data-role=order]');
-  assert(await skuRow('A').locator('td').nth(1).innerText()==='2,5','H11: прогноз использовал данные после 23:00 или потерял своевременную строку');
+  assert(await skuRow('A').locator('[data-role=median]').innerText()==='2,5','H11: прогноз использовал данные после 23:00 или потерял своевременную строку');
   assert(compact(await orderForA.innerText()).replace('шт.','')==='7','H11: Min–Max не округлил заказ 9 − 2,5 вверх');
-  assert(await skuRow('C').locator('td').nth(1).innerText()==='Мало истории','H11: в прогноз попала строка, доступная в 23:01');
+  assert(await skuRow('C').locator('[data-role=median]').innerText()==='Мало истории','H11: в прогноз попала строка, доступная в 23:01');
   await skuRow('C').locator('summary').click();
   assert((await skuRow('C').innerText()).includes('опубликовано позже'),'H11: причина пропуска поздней строки не видна');
   assert(await skuRow('B').count()===0,'H11: в прогноз попал будущий товар');
   const forecastFile=await downloadFrom('#ss-export');
   const quotedRow=cells=>cells.map(cell=>`"${cell}"`).join(';');
   const forecastRow=quotedRow(['2025-03-31','2025-04-02','A','2,5','4','Рассчитан','0','2','3','6',
-    '2,5','4','9','7','Рассчитан','2025-03-31T23:00:00+03:00']);
+    '2,5','4','9','7','Рассчитан','2025-03-31T23:00:00+03:00','','not_calculated','','']);
   assert(forecastFile.file==='sales-forecast-2025-04-02.csv' && forecastFile.contents.split(/\r?\n/).includes(forecastRow),
     'H11: дата D+2, история и заказ в CSV прогноза');
 
   await forecastOn('2025-04-07','09.04.2025');
-  assert(await skuRow('A').locator('td').nth(1).innerText()==='3,5','H11: неверный прогноз после изменения даты закрытия');
+  assert(await skuRow('A').locator('[data-role=median]').innerText()==='3,5','H11: неверный прогноз после изменения даты закрытия');
   assert(compact(await orderForA.innerText()).replace('шт.','')==='0','H11: при запасе, равном минимуму, появился заказ');
   const pairCount=await text('#ss-backtest-count');
   const medianMae=await text('#ss-backtest-median');
@@ -185,6 +187,69 @@ async function checkBrowser(page, address) {
   assert(await page.evaluate(()=>document.documentElement.scrollWidth)===390,'H11: CSV-прогноз расширяет мобильную страницу');
   assert(errors.length===0,'H11: ошибки браузера при проверке CSV-прогноза');
   result.H11={forecast:'2,5',order:7,orderAtMin:0,pairCount,medianMae,baselineMae,forecastFile:forecastFile.file,backtestFile:backtestFile.file};
+
+  if (checkBoost) {
+    const cutoff='2025-03-31',target='2025-04-02';
+    const fixture=(quantity,extra=[])=>{
+      const entries=['date;sku;quantity'];
+      for (const date=new Date('2024-10-01'); date.toISOString().slice(0,10)<=cutoff; date.setUTCDate(date.getUTCDate()+1)) {
+        entries.push(`${date.toISOString().slice(0,10)};A;${quantity}`);
+      }
+      for (const date of ['2025-03-05','2025-03-12','2025-03-19','2025-03-26']) entries.push(`${date};C;5`);
+      return [...entries,...extra].join('\n');
+    };
+    const loadAndTrain=async(raw,name,referenceQty)=>{
+      await upload(raw,name);
+      await expectText('#ss-summary',name);
+      await forecastOn(cutoff,'02.04.2025');
+      await el('#ss-boost-status[data-state=idle]').waitFor();
+      const [response]=await Promise.all([
+        page.waitForResponse(item=>new URL(item.url()).pathname===forecastPath && item.request().method()==='POST'),
+        el('#ss-boost-run').click()
+      ]);
+      assert(response.ok(),`H12: HTTP ${response.status()} от API бустинга`);
+      const request=response.request().postDataJSON();
+      assert(request.cutoff===cutoff && request.rows.some(row=>row.sku==='A' && row.date===cutoff && row.quantity===referenceQty),
+        'H12: API не получил выбранную дату и содержимое загруженного CSV');
+      const payload=await response.json();
+      assert(payload.cutoff===cutoff && payload.target===target && payload.model==='HistGradientBoostingRegressor' &&
+        payload.method==='boosting_calendar' && payload.training_rows>=80,'H12: API вернул другой метод, период или пустое обучение');
+      await el('#ss-boost-status[data-state=success]').waitFor();
+      const rich=payload.predictions.find(row=>row.sku==='A'), sparse=payload.predictions.find(row=>row.sku==='C');
+      assert(rich?.status==='ok' && rich.forecast===referenceQty,'H12: контрольная постоянная история дала неверный прогноз');
+      assert(sparse?.status==='insufficient_history' && sparse.forecast===null,'H12: модель вернула прогноз по неполной истории');
+      const richCell=skuRow('A').locator('[data-role=boost][data-status=ok]');
+      const displayed=Number(compact(await richCell.innerText()).replace('шт.','').replace(',','.'));
+      assert(displayed===rich.forecast,'H12: основная колонка отличается от ответа API');
+      const sparseCell=skuRow('C').locator('[data-role=boost][data-status=insufficient_history]');
+      assert(await sparseCell.isVisible() && (await sparseCell.innerText()).includes('Мало истории') &&
+        await skuRow('C').locator('[data-role=median]').innerText()==='5','H12: бустинг для редких данных подменился медианой');
+      return {forecast:rich.forecast,trainingRows:payload.training_rows};
+    };
+
+    const before=await loadAndTrain(fixture(3),'hgb-before.csv',3);
+    const futureRows=['2025-04-02;A;900','2025-04-02;FUTURE;999'];
+    const withFuture=await loadAndTrain(fixture(3,futureRows),'hgb-with-future.csv',3);
+    assert(before.forecast===withFuture.forecast && before.trainingRows===withFuture.trainingRows && await skuRow('FUTURE').count()===0,
+      'H12: будущие продажи повлияли на прогноз, обучение или состав товаров');
+    const changed=await loadAndTrain(fixture(11,futureRows),'hgb-changed.csv',11);
+    assert(changed.forecast!==before.forecast,'H12: прогноз не изменился после замены истории');
+
+    const boostFile=await downloadFrom('#ss-export');
+    const [columns,...rows]=boostFile.contents.trim().split(/\r?\n/).map(line=>line.replaceAll('"','').split(';'));
+    const boostColumn=columns.indexOf('Прогноз бустинга, шт.');
+    assert(boostColumn>=0 && columns.slice(boostColumn).join(';')==='Прогноз бустинга, шт.;Статус бустинга;Метод бустинга;Строк обучения',
+      'H12: CSV не содержит реквизиты прогноза бустинга');
+    const richCsv=rows.find(row=>row[2]==='A'), sparseCsv=rows.find(row=>row[2]==='C');
+    assert(boostFile.file==='sales-forecast-2025-04-02.csv' && richCsv?.slice(boostColumn).join(';')===
+      `${changed.forecast};ok;boosting_calendar;${changed.trainingRows}`,'H12: CSV бустинга отличается от ответа API');
+    assert(sparseCsv?.[3]==='5' && sparseCsv?.[boostColumn]==='' && sparseCsv?.[boostColumn+1]==='insufficient_history',
+      'H12: CSV выдал медиану за прогноз бустинга для редких данных');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth)===390,'H12: колонка бустинга расширяет мобильную страницу');
+    assert(errors.length===0,'H12: ошибки браузера при обучении бустинга');
+    result.H12={before:before.forecast,withFuture:withFuture.forecast,changed:changed.forecast,trainingRows:changed.trainingRows,
+      sparseBoost:null,sparseMedian:5,file:boostFile.file};
+  }
   return result;
 }
 module.exports=checkBrowser;
@@ -192,23 +257,35 @@ module.exports=checkBrowser;
 if (require.main===module) {
   const fs=require('node:fs/promises'), path=require('node:path');
   async function main() {
-    if(!process.argv[2])throw new Error('Укажите путь к HTML-файлу кабинета.');
-    const filename=path.resolve(process.argv[2]),root=path.dirname(filename);
+    const [target,apiAddress]=process.argv.slice(2);
+    if(!target)throw new Error('Укажите путь к HTML-файлу или URL кабинета.');
+    const live=/^https?:\/\//i.test(target);
+    if(live && apiAddress)throw new Error('Для URL кабинета используется API на том же домене.');
+    const api=apiAddress?new URL(apiAddress):null;
     const origin='http://surf-demo.test';
+    const address=live?new URL(target):new URL('/',origin);
+    address.hash='';
     const {chromium}=require('playwright');
     const browser=await chromium.launch();
     try{
       const ctx=await browser.newContext({acceptDownloads:true});
       const page=await ctx.newPage();
-      await page.route('**/*',async route=>{
-        const url=new URL(route.request().url());
-        if(url.origin!==origin) return route.abort();
-        const rel=decodeURIComponent(url.pathname).replace(/^\/+/, '');
-        const file=rel?path.resolve(root,rel):filename;
-        if(!file.startsWith(root+path.sep))return route.abort();
-        try{await route.fulfill({path:file});}catch{await route.fulfill({status:404,body:''});}
-      });
-      console.log(JSON.stringify(await checkBrowser(page,origin+'/'),null,2));
+      if(!live){
+        const filename=path.resolve(target),root=path.dirname(filename);
+        await page.route('**/*',async route=>{
+          const request=route.request(),url=new URL(request.url());
+          if(url.origin!==origin) return route.abort();
+          if(api && url.pathname===forecastPath && request.method()==='POST'){
+            const response=await route.fetch({url:api.href});
+            return route.fulfill({response});
+          }
+          const rel=decodeURIComponent(url.pathname).replace(/^\/+/, '');
+          const file=rel?path.resolve(root,rel):filename;
+          if(!file.startsWith(root+path.sep))return route.abort();
+          try{await route.fulfill({path:file});}catch{await route.fulfill({status:404,body:''});}
+        });
+      }
+      console.log(JSON.stringify(await checkBrowser(page,address.href,{checkBoost:live||Boolean(api)}),null,2));
     }finally{await browser.close();}
   }
   main().catch(e=>{console.error(e.message);process.exitCode=1;});

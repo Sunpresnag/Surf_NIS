@@ -1,0 +1,26 @@
+[Unit]
+Description=Surf sales forecast
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/surf-forecast
+Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+ExecStart=/opt/surf-forecast/.venv/bin/python /opt/surf-forecast/web/planner/forecast_service/server.py --host 172.19.0.1 --port 8793
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+UMask=0077
+MemoryMax=384M
+CPUQuota=80%
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

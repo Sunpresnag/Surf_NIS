@@ -31,7 +31,7 @@
   },
   "H06": {
     "period": "02.04.2025",
-    "rows": "Демо-сэндвич\n\t8\t4 / 4\t7\n\nДемо-боул\n\tМало истории\t3 / 4\tНет данных"
+    "rows": "Демо-боул\n\t—\tМало истории\t3 / 4\tНет данных\n\nДемо-сэндвич\n\t—\t8\t4 / 4\t7"
   },
   "H07": {
     "forecast": "2,5",
@@ -73,5 +73,14 @@
     "baselineMae": "2",
     "forecastFile": "sales-forecast-2025-04-02.csv",
     "backtestFile": "sales-backtest-through-2025-04-07.csv"
+  },
+  "H12": {
+    "before": 3,
+    "withFuture": 3,
+    "changed": 11,
+    "trainingRows": 153,
+    "sparseBoost": null,
+    "sparseMedian": 5,
+    "file": "sales-forecast-2025-04-02.csv"
   }
 }
